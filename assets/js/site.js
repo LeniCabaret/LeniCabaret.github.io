@@ -672,13 +672,13 @@
           statusEl.className = 'form-status success';
           contactForm.reset();
         } else {
-          const errorMsg = data.message || 'Une erreur est survenue lors de l\'envoi.';
-          statusEl.textContent = `Erreur : ${errorMsg}`;
+          // Le message de l'API est en anglais : il reste dans la console, le visiteur lit un texte en français.
+          statusEl.textContent = 'Le message n\'a pas pu être envoyé. Réessayez ou écrivez-moi directement par e-mail.';
           statusEl.className = 'form-status error';
           console.error('Erreur API Web3Forms :', data);
         }
       } catch (err) {
-        statusEl.textContent = 'Erreur de connexion. Veuillez réessayer ou m\'écrire directement par email.';
+        statusEl.textContent = 'Erreur de connexion. Veuillez réessayer ou m\'écrire directement par e-mail.';
         statusEl.className = 'form-status error';
         console.error('Erreur réseau lors de la transmission du message :', err);
       } finally {

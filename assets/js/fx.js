@@ -30,11 +30,13 @@
   function demarrage() {
     if (reduit || lireSession('lc01-boot')) return;
     ecrireSession('lc01-boot', '1');
-    var nomTheme = (document.documentElement.dataset.theme || 'sombre').replace(/-/g, ' ');
+    var idTheme = document.documentElement.dataset.theme || 'sombre';
+    var listeThemes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
+    var nomTheme = listeThemes.reduce(function (n, th) { return th.id === idTheme ? th.nom : n; }, idTheme);
     var lignes = [
       'BIOS LC-01 · contrôle mémoire ............ OK',
       'Montage de /alternance /projets /e5 ...... OK',
-      'Chargement du thème « ' + nomTheme + ' » ...... OK',
+      'Chargement du thème «\u00a0' + nomTheme + '\u00a0» ...... OK',
       'Démarrage de la supervision .............. OK',
       'Bienvenue.'
     ];
