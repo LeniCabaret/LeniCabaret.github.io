@@ -58,7 +58,7 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   overflow-x: clip;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 img, svg {
@@ -180,6 +180,8 @@ a:hover {
 }
 
 .nav-btn {
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1703,7 +1705,7 @@ th {
 
 .e5-full-table thead th.cell-center {
   padding: 12px 4px;
-  min-width: 82px;
+  min-width: 76px;
   font-size: 11px;
 }
 
@@ -1794,7 +1796,7 @@ section[id] {
    Téléphone : les tableaux et la frise deviennent des fiches, sans défilement latéral
    ========================================================================== */
 
-@media screen and (max-width: 700px) {
+@media screen and (max-width: 920px) {
   .projects-table,
   .switch-table,
   .e5-full-table {
@@ -1988,16 +1990,6 @@ section[id] {
     display: none;
   }
 
-  /* Carte de chaleur : titre au-dessus des cases */
-  .heatmap-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .heatmap-head .heatmap-row-title {
-    display: none;
-  }
-
   /* Frise : intitulé au-dessus de la barre, les 12 années tiennent dans l'écran */
   .gantt-board {
     min-width: 0;
@@ -2023,6 +2015,27 @@ section[id] {
   .gantt-label {
     grid-column: 1 / -1;
     padding: 0;
+  }
+}
+
+/* Tableaux d'architecture sur petit écran : textes resserrés */
+@media screen and (max-width: 480px) {
+  .arch-table th,
+  .arch-table td {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+}
+
+/* Carte de chaleur sur téléphone : titre au-dessus des cases */
+@media screen and (max-width: 600px) {
+  .heatmap-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .heatmap-head .heatmap-row-title {
+    display: none;
   }
 }
 
