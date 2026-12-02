@@ -9,19 +9,22 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 ## Structure du projet
 
 ```text
-atelier/
+.
 ├── src/
 │   ├── index.html            # Page d'accueil : dashboard de supervision (métriques, alternance, projets, heatmap E5, Gantt, contact)
 │   ├── e5.html               # Tableau de synthèse E5 officiel (22 réalisations, 6 compétences, galerie des captures, visionneuse)
 │   ├── mini-si-albatros.html # Fiche projet détaillée Mini-SI Albatros (architecture, AD/GPO, Docker, PRA restic, incidents, retex)
-│   └── index.dc.html         # Ancienne maquette « Baie de brassage » (conservée comme archive documentaire)
+│   └── 404.html              # Page « introuvable »
 ├── assets/
 │   ├── css/
 │   │   ├── site.css          # Feuille de styles principale (variables CSS, mise en page, responsive, accessibilité)
-│   │   └── themes.css        # Module de thèmes externe (fourni séparément)
+│   │   ├── themes.css        # Les 17 thèmes
+│   │   └── fx.css            # Effets : démarrage, palette de commandes, console, schéma réseau
 │   ├── js/
 │   │   ├── site.js           # Interactions : calculs dynamiques d'uptime, animations, visionneuse de captures, formulaire
-│   │   └── themes.js         # Sélecteur de thèmes et fond animé (fourni séparément)
+│   │   ├── themes.js         # Sélecteur de thèmes et fond animé
+│   │   ├── fond-worker.js    # Fond animé dans un Web Worker
+│   │   └── fx*.js            # Effets, console de l'accueil, schéma réseau Albatros
 │   ├── fonts/                # Polices locales (Geist et Geist Mono en WOFF2)
 │   ├── docs/                 # Documents téléchargeables (Tableau E5 .xlsx, rapport Sony Pictures .pdf)
 │   └── img/                  # Logos (Loste Tradi-France), favicon et captures d'écran des projets
@@ -34,7 +37,7 @@ atelier/
 
 ## Règles et principes de conception
 
-- **Source de vérité :** Données rigoureusement issues de la maquette originale et du fichier de synthèse officiel `portfolio-xlsx.txt`.
+- **Source de vérité :** Le tableau de synthèse officiel `assets/docs/tableau-synthese-e5-leni-cabaret.xlsx` ; les pages doivent dire la même chose que lui.
 - **Calculs dynamiques :** L'uptime (âge) est calculé dynamiquement en JavaScript à partir du 20/07/1998 (jamais écrit en dur). Les années de bénévolat sont également calculées depuis 2016.
 - **Confidentialité :** Aucun numéro de téléphone sur l'ensemble du site.
 - **Accessibilité :**
@@ -43,7 +46,7 @@ atelier/
   - Textes alternatifs (`alt`) sur toutes les images.
   - Respect strict des préférences utilisateur (`prefers-reduced-motion: reduce`).
 - **Visionneuse d'images :** Basée sur la balise native accessible `<dialog>` avec gestion du clavier (Échap pour fermer, flèches gauche/droite pendant la consultation).
-- **Responsive design :** Aucun débordement horizontal testé sur écrans 360 px, 390 px, 768 px et 1280 px.
+- **Responsive design :** Aucun débordement horizontal. Sous 700 px, les tableaux deviennent des fiches et la frise passe sous ses intitulés.
 
 ---
 
