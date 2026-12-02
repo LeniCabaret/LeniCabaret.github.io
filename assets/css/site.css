@@ -274,10 +274,12 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .panel-title-badge {
+  flex: none;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: normal;
@@ -1222,6 +1224,7 @@ h1 {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+  object-position: left top;
   background: var(--surface);
   display: block;
 }
@@ -1687,6 +1690,346 @@ html.no-js .animate-on-scroll {
     flex: none;
     width: auto;
     white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   Lisibilité : en-têtes de tableaux, légendes, ligne visée
+   ========================================================================== */
+
+th {
+  overflow-wrap: normal;
+}
+
+.e5-full-table thead th.cell-center {
+  padding: 12px 4px;
+  min-width: 82px;
+  font-size: 11px;
+}
+
+.e5-full-table tr[id] {
+  scroll-margin-top: 150px;
+}
+
+.e5-full-table tr:target td {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+}
+
+.e5-full-table tr:target td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+.etat-legende,
+.heatmap-cles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.etat-legende > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heatmap-cles {
+  margin: 0;
+}
+
+.heatmap-cells .heatmap-cell,
+.heatmap-head .heatmap-cells > span {
+  width: 28px;
+}
+
+.heatmap-row.heatmap-head {
+  background: transparent;
+  border-color: transparent;
+  padding-block: 0;
+}
+
+.heatmap-head .heatmap-row-title,
+.heatmap-head .heatmap-cells > span {
+  font: 600 10px var(--font-mono);
+  color: var(--muted);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.heatmap-head .heatmap-row-title {
+  text-align: left;
+}
+
+.e5-cles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.e5-cles dt {
+  display: inline;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.e5-cles dt::after {
+  content: " : ";
+}
+
+.e5-cles dd {
+  display: inline;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Téléphone : les tableaux et la frise deviennent des fiches, sans défilement latéral
+   ========================================================================== */
+
+@media screen and (max-width: 700px) {
+  .projects-table,
+  .switch-table,
+  .e5-full-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .projects-table thead,
+  .switch-table thead,
+  .e5-full-table thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .projects-table tbody,
+  .switch-table tbody,
+  .e5-full-table tbody,
+  .e5-full-table caption {
+    display: block;
+  }
+
+  .e5-full-table caption {
+    text-align: left;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* Projets */
+  .projects-table tr {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 8px 10px;
+    padding: 14px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+  }
+
+  .projects-table td {
+    display: block;
+    grid-column: 2;
+    padding: 0;
+    border: 0;
+  }
+
+  .projects-table td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 2px;
+  }
+
+  .projects-table td:nth-child(2) {
+    grid-row: 1;
+  }
+
+  .projects-table td:nth-child(3),
+  .projects-table td:nth-child(4) {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .projects-table td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  .projects-table td:nth-child(5) .btn {
+    width: 100%;
+  }
+
+  .project-preview-thumb {
+    max-width: 100%;
+  }
+
+  /* Réalisations en alternance */
+  .switch-table tr {
+    display: grid;
+    grid-template-columns: 30px auto minmax(0, 1fr);
+    gap: 2px 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .switch-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .switch-table td:first-child {
+    grid-row: 1 / span 2;
+  }
+
+  .switch-table td:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+
+  .switch-table td:nth-child(3),
+  .switch-table td:nth-child(4) {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .switch-table td:nth-child(4)::before {
+    content: "· ";
+  }
+
+  /* Tableau E5 : une fiche par réalisation, seules les compétences mobilisées */
+  .e5-full-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 6px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+  }
+
+  .e5-full-table tr.group-row {
+    padding: 8px 0 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .e5-full-table .group-row th {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .e5-full-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .e5-full-table td:first-child {
+    width: 100%;
+  }
+
+  .e5-full-table td:nth-child(2) {
+    width: 100%;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .e5-full-table td:nth-child(2):empty,
+  .e5-full-table td.cell-center:has(.pill-unchecked) {
+    display: none;
+  }
+
+  .e5-full-table td.cell-center {
+    padding: 2px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .e5-full-table .pill-checked {
+    display: none;
+  }
+
+  .e5-full-table td:nth-child(3)::after { content: "Patrimoine"; }
+  .e5-full-table td:nth-child(4)::after { content: "Assistance"; }
+  .e5-full-table td:nth-child(5)::after { content: "Présence en ligne"; }
+  .e5-full-table td:nth-child(6)::after { content: "Projet"; }
+  .e5-full-table td:nth-child(7)::after { content: "Service"; }
+  .e5-full-table td:nth-child(8)::after { content: "Dév. pro"; }
+
+  /* Chiffres clés : deux par ligne */
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stats-grid .stat-tile {
+    padding: 12px;
+  }
+
+  .stats-grid .stat-sparkline {
+    display: none;
+  }
+
+  /* Carte de chaleur : titre au-dessus des cases */
+  .heatmap-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .heatmap-head .heatmap-row-title {
+    display: none;
+  }
+
+  /* Frise : intitulé au-dessus de la barre, les 12 années tiennent dans l'écran */
+  .gantt-board {
+    min-width: 0;
+  }
+
+  .gantt-header-years,
+  .gantt-row {
+    grid-template-columns: 0 repeat(12, minmax(0, 1fr));
+    column-gap: 2px;
+    row-gap: 6px;
+  }
+
+  .gantt-header-years {
+    font-size: 9px;
+  }
+
+  .gantt-header-years > span:first-child {
+    visibility: hidden;
+    overflow: hidden;
+    font-size: 0;
+  }
+
+  .gantt-label {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .gantt-header-years {
+    font-size: 8px;
+    letter-spacing: -0.04em;
   }
 }
 

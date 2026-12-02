@@ -8,7 +8,7 @@
  },
  {
   "src": "assets/img/projets/mini-si/mini-si-02.webp",
-  "alt": "ipconfig -all sur SRV-DC01",
+  "alt": "ipconfig /all sur SRV-DC01",
   "w": 1600,
   "h": 1465,
   "ko": 107
@@ -78,14 +78,14 @@
  },
  {
   "src": "assets/img/projets/mini-si/mini-si-12.webp",
-  "alt": "gpresult sur WKS-01",
+  "alt": "gpresult /r sur WKS-01 le 24/09, avant correction : aucune GPO appliquée",
   "w": 1600,
   "h": 1479,
   "ko": 85
  },
  {
   "src": "assets/img/projets/mini-si/mini-si-13.webp",
-  "alt": "gpresult -r sur WKS-01 le 08/10, GPO-Proxy-Standard appliquée",
+  "alt": "gpresult /r sur WKS-01 le 08/10, GPO-Proxy-Standard appliquée",
   "w": 1571,
   "h": 1310,
   "ko": 92
@@ -99,7 +99,7 @@
  },
  {
   "src": "assets/img/projets/mini-si/mini-si-15.webp",
-  "alt": "gpupdate -force, netsh winhttp show proxy et gpresult -r après alignement",
+  "alt": "gpupdate /force, netsh winhttp show proxy et gpresult /r après alignement",
   "w": 1600,
   "h": 1355,
   "ko": 103

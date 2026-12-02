@@ -52,6 +52,7 @@
 
 /* Bouton de la palette dans la barre du haut */
 .fx-palette-bouton {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -249,7 +250,7 @@
 
 @media (max-width: 760px) {
   .fx-console-sortie { height: 180px; font-size: 13px; }
-  .fx-palette-bouton span,
+  .fx-palette-bouton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .fx-palette-bouton kbd { display: none; }
 }
 

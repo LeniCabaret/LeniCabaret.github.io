@@ -28,7 +28,8 @@
 
   /* ---------- 1. Séquence de démarrage ---------- */
   function demarrage() {
-    if (reduit || lireSession('lc01-boot')) return;
+    // Accueil seulement, et jamais quand on vise une section précise : un lien direct doit s'afficher tout de suite.
+    if (reduit || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
     ecrireSession('lc01-boot', '1');
     var idTheme = document.documentElement.dataset.theme || 'sombre';
     var listeThemes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
@@ -232,8 +233,8 @@
     if (nav) {
       var bouton = el('button', 'fx-palette-bouton');
       bouton.type = 'button';
-      bouton.setAttribute('aria-label', 'Ouvrir la palette de commandes (Ctrl+K)');
-      bouton.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd>';
+      bouton.title = 'Ouvrir la palette de commandes (Ctrl+K)';
+      bouton.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd>';
       bouton.addEventListener('click', ouvrir);
       nav.appendChild(bouton);
     }

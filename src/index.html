@@ -121,7 +121,7 @@
             <span class="hist-bar" style="height: 87.5%" title="Entreprise 2e année : 7 réalisations"></span>
           </div>
         </div>
-        <p class="stat-desc">8 en formation · 14 en entreprise</p>
+        <p class="stat-desc">8 en formation · 14 en milieu professionnel</p>
       </article>
 
       <!-- Tuile Anglais C1 Cambridge -->
@@ -308,7 +308,7 @@
         <table class="projects-table">
           <thead>
             <tr>
-              <th scope="col" style="width: 44px">État</th>
+              <th scope="col" style="width: 64px">État</th>
               <th scope="col">Projet</th>
               <th scope="col">Contexte</th>
               <th scope="col">Outils &amp; Technologies</th>
@@ -318,7 +318,7 @@
           <tbody>
             <!-- Mini-SI Albatros -->
             <tr>
-              <td><span class="voyant voyant-green" aria-hidden="true" title="Opérationnel"></span></td>
+              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="sr-only">Terminé</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Mini-SI Albatros</span>
@@ -334,24 +334,24 @@
 
             <!-- E6 MicroTech -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="En cours"></span></td>
+              <td><span class="voyant voyant-amber" aria-hidden="true" title="En cours"></span><span class="sr-only">En cours</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">E6 MicroTech : pare-feu d'une PME de 50 salariés</span>
                   <span class="tag-tools">FortiGate MT-FW01 · 11 VLAN · Politique « tout bloquer, autoriser le nécessaire »</span>
-                  <img src="assets/img/projets/microtech-regles-extrait.jpg" alt="Politiques du FortiGate : deux règles de test acceptent le ping, tout le reste est refusé" class="project-preview-thumb" width="400" height="150" loading="lazy" decoding="async">
+                  <img src="assets/img/projets/microtech-regles-extrait.jpg" alt="Politiques du FortiGate : deux règles de test acceptent le ping, tout le reste est refusé" class="project-preview-thumb" width="776" height="192" loading="lazy" decoding="async">
                 </div>
               </td>
               <td>Formation BTS SIO, en cours · Responsable du pare-feu FortiGate</td>
               <td>FortiGate 100D, VLAN, DHCP, Cisco 2960-XR, Git</td>
               <td>
-                <a href="e5.html" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="assets/img/projets/microtech-regles-extrait.jpg" target="_blank" rel="noopener" class="btn btn-secondary">Agrandir l'extrait des règles &rarr;<span class="sr-only"> (nouvel onglet)</span></a>
               </td>
             </tr>
 
             <!-- Cyberattaque Sony Pictures -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span></td>
+              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="sr-only">Terminé</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Analyse de la cyberattaque de Sony Pictures</span>
@@ -367,7 +367,7 @@
 
             <!-- Domaine Windows avec GLPI et LDAP -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span></td>
+              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="sr-only">Terminé</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Domaine Windows avec GLPI et LDAP</span>
@@ -377,13 +377,13 @@
               <td>Formation BTS SIO (01/01/26 au 31/01/26)</td>
               <td>Windows Server 2025, Active Directory, DHCP, DNS, Ubuntu Server, GLPI, LDAP</td>
               <td>
-                <a href="e5.html" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-ad" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
               </td>
             </tr>
 
             <!-- pfSense entre deux sous-réseaux -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span></td>
+              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="sr-only">Terminé</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">pfSense entre deux sous-réseaux</span>
@@ -393,13 +393,13 @@
               <td>Formation BTS SIO (01/01/26 au 28/02/26)</td>
               <td>pfSense, Debian, Windows Server, DNS, DHCP, routage statique</td>
               <td>
-                <a href="e5.html" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-pfsense" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
               </td>
             </tr>
 
             <!-- Superviseur JER -->
             <tr>
-              <td><span class="voyant voyant-amber" aria-hidden="true" title="Bêta 0.6"></span></td>
+              <td><span class="voyant voyant-amber" aria-hidden="true" title="Bêta 0.6"></span><span class="sr-only">Bêta 0.6</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Superviseur JER</span>
@@ -409,13 +409,13 @@
               <td>Projet personnel &amp; bénévolat (bêta 0.6) · EPN Bretagne Porte de Loire Communauté</td>
               <td>C#, .NET, WinForms, tests automatisés, installateur &amp; version portable</td>
               <td>
-                <a href="e5.html" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-superviseur" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
               </td>
             </tr>
 
             <!-- Parsec Multiview -->
             <tr>
-              <td><span class="voyant voyant-amber" aria-hidden="true" title="Actif"></span></td>
+              <td><span class="voyant voyant-green" aria-hidden="true" title="Actif"></span><span class="sr-only">Actif</span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Parsec Multiview</span>
@@ -425,12 +425,17 @@
               <td>Projet personnel &amp; outillage helpdesk</td>
               <td>PowerShell, WinForms, API Win32</td>
               <td>
-                <a href="e5.html" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-parsec" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="etat-legende" aria-hidden="true">
+        <span><span class="voyant voyant-green"></span> Actif</span>
+        <span><span class="voyant voyant-amber"></span> En cours ou en bêta</span>
+        <span><span class="voyant voyant-blue"></span> Terminé</span>
+      </p>
     </section>
 
     <!-- 6. Panneau Compétences techniques -->
@@ -469,11 +474,15 @@
         Aperçu des 22 réalisations du portefeuille d'épreuve E5 et mobilisation des 6 compétences du référentiel SISR.
       </p>
 
-      <div class="heatmap-grid" aria-label="Carte de chaleur des réalisations E5">
+      <div class="heatmap-grid" role="group" aria-label="Carte de chaleur des réalisations E5">
+        <div class="heatmap-row heatmap-head" aria-hidden="true">
+          <span class="heatmap-row-title">Réalisation</span>
+          <div class="heatmap-cells"><span title="Patrimoine">PAT</span><span title="Assistance">ASS</span><span title="Présence en ligne">WEB</span><span title="Projet">PRJ</span><span title="Service">SER</span><span title="Développement professionnel">PRO</span></div>
+        </div>
         <!-- 1 à 8 : Formation -->
         <div class="heatmap-row">
           <span class="heatmap-row-title">01. SRV-WIN : AD DS, DHCP &amp; DNS</span>
-          <div class="heatmap-cells" aria-label="Compétences : Patrimoine, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Patrimoine, Service">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -484,7 +493,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">02. SRV-LNX : Serveur GLPI</span>
-          <div class="heatmap-cells" aria-label="Compétences : Patrimoine, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Patrimoine, Service">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -495,7 +504,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">03. Page web dynamique publiée en ligne</span>
-          <div class="heatmap-cells" aria-label="Compétence : Présence en ligne">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Présence en ligne">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell active" title="Présence en ligne mobilisée"></span>
@@ -506,7 +515,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">04. Configuration routeur pfSense</span>
-          <div class="heatmap-cells" aria-label="Compétence : Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -517,7 +526,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">05. Déploiement mini-SI Albatros (AD, Docker, PRA)</span>
-          <div class="heatmap-cells" aria-label="Compétences : Projet, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Projet, Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -528,7 +537,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">06. Veille technologique : Game-Based Learning</span>
-          <div class="heatmap-cells" aria-label="Compétence : Dév. pro">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Dév. pro">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -539,7 +548,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">07. Création et hébergement du portfolio en ligne</span>
-          <div class="heatmap-cells" aria-label="Compétences : Présence en ligne, Dév. pro">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Présence en ligne, Dév. pro">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell active" title="Présence en ligne mobilisée"></span>
@@ -550,7 +559,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">08. Certifications en ligne (Cisco, ANSSI, PIX)</span>
-          <div class="heatmap-cells" aria-label="Compétence : Dév. pro">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Dév. pro">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -563,7 +572,7 @@
         <!-- 9 à 15 : Entreprise 1re année -->
         <div class="heatmap-row">
           <span class="heatmap-row-title">09. GPO &amp; script pack Office</span>
-          <div class="heatmap-cells" aria-label="Compétences : Assistance, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Assistance, Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -574,7 +583,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">10. Mise à jour des entrées GLPI</span>
-          <div class="heatmap-cells" aria-label="Compétence : Patrimoine">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Patrimoine">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -585,7 +594,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">11. Renouvellement tri-annuel du parc</span>
-          <div class="heatmap-cells" aria-label="Compétences : Patrimoine, Projet, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Patrimoine, Projet, Service">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -596,7 +605,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">12. Macro Excel contacts CRM vers Outlook</span>
-          <div class="heatmap-cells" aria-label="Compétences : Assistance, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Assistance, Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -607,7 +616,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">13. Script PowerShell Parsec Multiview</span>
-          <div class="heatmap-cells" aria-label="Compétences : Assistance, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Assistance, Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -618,7 +627,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">14. Procédures en logigrammes</span>
-          <div class="heatmap-cells" aria-label="Compétence : Assistance">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Assistance">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -629,7 +638,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">15. Traitement des tickets utilisateurs L1/L2</span>
-          <div class="heatmap-cells" aria-label="Compétence : Assistance">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Assistance">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -642,7 +651,7 @@
         <!-- 16 à 22 : Entreprise 2e année -->
         <div class="heatmap-row">
           <span class="heatmap-row-title">16. Étude MFA via Windows Hello (parc de 2 000 postes)</span>
-          <div class="heatmap-cells" aria-label="Compétences : Patrimoine, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Patrimoine, Service">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -653,7 +662,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">17. Préparation et enrôlement de nouveaux PDA (MDM)</span>
-          <div class="heatmap-cells" aria-label="Compétences : Patrimoine, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Patrimoine, Service">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -664,7 +673,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">18. Superviseur JER en application complète</span>
-          <div class="heatmap-cells" aria-label="Compétences : Projet, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Projet, Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -675,7 +684,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">19. Préparation et déploiement de postes (master)</span>
-          <div class="heatmap-cells" aria-label="Compétences : Patrimoine, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Patrimoine, Service">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -686,7 +695,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">20. Gestion des comptes &amp; droits Active Directory</span>
-          <div class="heatmap-cells" aria-label="Compétence : Patrimoine">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Patrimoine">
             <span class="heatmap-cell active" title="Patrimoine mobilisé"></span>
             <span class="heatmap-cell" title="Assistance"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -697,7 +706,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">21. Mise en service casques VR Meta Quest 2</span>
-          <div class="heatmap-cells" aria-label="Compétences : Assistance, Service">
+          <div class="heatmap-cells" role="img" aria-label="Compétences : Assistance, Service">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -708,7 +717,7 @@
         </div>
         <div class="heatmap-row">
           <span class="heatmap-row-title">22. Diagnostic des pannes emaXR &amp; SteamVR</span>
-          <div class="heatmap-cells" aria-label="Compétence : Assistance">
+          <div class="heatmap-cells" role="img" aria-label="Compétence : Assistance">
             <span class="heatmap-cell" title="Patrimoine"></span>
             <span class="heatmap-cell active" title="Assistance mobilisée"></span>
             <span class="heatmap-cell" title="Présence en ligne"></span>
@@ -718,6 +727,8 @@
           </div>
         </div>
       </div>
+
+      <p class="heatmap-cles">PAT : patrimoine informatique · ASS : incidents et assistance · WEB : présence en ligne · PRJ : mode projet · SER : service aux utilisateurs · PRO : développement professionnel</p>
 
       <div class="heatmap-legend">
         <span class="legend-item"><span class="heatmap-cell active"></span> Compétence mobilisée</span>
@@ -734,7 +745,7 @@
         <span>Chronologie d'activité · Barres de Gantt</span>
         <span class="panel-title-badge">2016 &rarr; 2027</span>
       </h2>
-      <div class="gantt-wrapper">
+      <div class="gantt-wrapper" tabindex="0" role="region" aria-label="Chronologie de 2016 à 2027">
         <div class="gantt-board">
           <div class="gantt-header-years">
             <span>Activité / Expérience</span>
@@ -845,8 +856,8 @@
             J'anime les sessions de jeu en réseau des espaces publics numériques de Bretagne Porte de Loire Communauté. J'y apprends à rendre la technique compréhensible pour tous les publics. Quand un besoin revenait à chaque session, j'ai construit l'outil qui manquait.
           </p>
           <div class="btn-group">
-            <a href="e5.html" class="btn btn-secondary">Superviseur JER</a>
-            <a href="e5.html" class="btn btn-secondary">Parsec Multiview</a>
+            <a href="e5.html#r-superviseur" class="btn btn-secondary">Superviseur JER dans le tableau E5</a>
+            <a href="e5.html#r-parsec" class="btn btn-secondary">Parsec Multiview dans le tableau E5</a>
           </div>
         </div>
         <div class="host-specs-grid" style="margin: 0">

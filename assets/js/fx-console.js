@@ -93,9 +93,12 @@
       lien('→ télécharger l\'Excel', 'assets/docs/tableau-synthese-e5-leni-cabaret.xlsx');
     },
     competences: function () {
-      var cartes = document.querySelectorAll('#competences .panel, #competences article, #competences [class*="skill"]');
+      var cartes = document.querySelectorAll('#competences .spec-item');
       if (!cartes.length) { lien('→ voir la section Compétences', '#competences'); return; }
-      cartes.forEach(function (c) { ecrire('  ' + c.textContent.replace(/\s+/g, ' ').trim()); });
+      cartes.forEach(function (c) {
+        var cle = c.querySelector('.spec-key'), val = c.querySelector('.spec-val');
+        if (cle && val) ecrire('  ' + cle.textContent.trim() + ' : ' + val.textContent.trim());
+      });
     },
     contact: function () {
       ecrire('cabaret.leni@gmail.com · github.com/LeniCabaret');
