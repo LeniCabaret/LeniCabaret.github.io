@@ -2104,8 +2104,14 @@ section[id] {
     transform: none !important;
   }
 
-  /* Cartes et panneaux lisibles sur fond blanc sans coupure */
-  .panel,
+  /* Cartes lisibles sur fond blanc sans coupure ; les grands panneaux, eux, peuvent
+     passer d'une page à l'autre (sinon la première page reste presque vide) */
+  .panel {
+    background: #ffffff !important;
+    border: 1px solid #cccccc !important;
+    color: #000000 !important;
+  }
+
   .stat-tile,
   .incident-card,
   .spec-item,
@@ -2174,5 +2180,55 @@ section[id] {
 
   a[href^="#"]::after {
     content: "";
+  }
+
+  /* Compétences cochées : une croix, car les aplats de couleur ne s'impriment pas */
+  .pill-checked {
+    border: 0 !important;
+    width: auto;
+    height: auto;
+  }
+
+  .pill-checked::after {
+    content: "X";
+    font-weight: 700;
+  }
+
+  .pill-unchecked {
+    display: none !important;
+  }
+
+  .heatmap-cell,
+  .gantt-bar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .heatmap-cell {
+    border: 1px solid #999999 !important;
+  }
+
+  .heatmap-cell.active,
+  .gantt-bar {
+    background: #333333 !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .e5-full-table,
+  .e5-full-table thead th,
+  .projects-table,
+  .gantt-board {
+    min-width: 0 !important;
+  }
+
+  .e5-full-table thead th {
+    position: static;
+    font-size: 8pt !important;
+    padding: 4px 2px !important;
+  }
+
+  .e5-full-table abbr {
+    text-decoration: none;
   }
 }
