@@ -1800,7 +1800,7 @@ section[id] {
    Téléphone : les tableaux et la frise deviennent des fiches, sans défilement latéral
    ========================================================================== */
 
-@media screen and (max-width: 920px) {
+@media screen and (max-width: 940px) {
   .projects-table,
   .switch-table,
   .e5-full-table {

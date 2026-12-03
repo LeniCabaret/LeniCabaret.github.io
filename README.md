@@ -46,7 +46,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
   - Textes alternatifs (`alt`) sur toutes les images.
   - Respect strict des préférences utilisateur (`prefers-reduced-motion: reduce`).
 - **Visionneuse d'images :** Basée sur la balise native accessible `<dialog>` avec gestion du clavier (Échap pour fermer, flèches gauche/droite pendant la consultation).
-- **Responsive design :** Aucun débordement horizontal. Sous 700 px, les tableaux deviennent des fiches et la frise passe sous ses intitulés.
+- **Responsive design :** Aucun débordement horizontal. Jusqu'à 940 px, les tableaux deviennent des fiches et la frise passe sous ses intitulés.
 
 ---
 

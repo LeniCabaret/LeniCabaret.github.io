@@ -107,9 +107,9 @@
           <span class="voyant voyant-green" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
-          <div class="stat-number">19<span class="stat-unit">s</span></div>
+          <div class="stat-number">14<span class="stat-unit">s</span></div>
         </div>
-        <p class="stat-desc">17 048 fichiers restaurés en 19 s (premier test)</p>
+        <p class="stat-desc">17 643 fichiers restaurés en 14 s (test du 08/10)</p>
       </article>
 
       <article class="stat-tile">
@@ -196,7 +196,7 @@
               </tr>
               <tr>
                 <td>MinIO (stockage S3 des sauvegardes)</td>
-                <td>9000, 9001</td>
+                <td>9000 (API) ; 9001 publié, sans console</td>
               </tr>
             </tbody>
           </table>
@@ -313,11 +313,11 @@
         </figure>
 
         <figure class="capture-card">
-          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/mini-si/mini-si-12.webp" data-gallery-alt="gpresult /r sur WKS-01 le 24/09, avant correction : aucune GPO appliquée" data-gallery-caption="gpresult /r sur WKS-01 le 24/09, avant correction : aucune GPO appliquée" aria-haspopup="dialog" aria-label="Agrandir : gpresult /r sur WKS-01 le 24/09, avant correction">
-            <img src="assets/img/projets/mini-si/mini-si-12.webp" alt="gpresult /r sur WKS-01 le 24/09, avant correction : aucune GPO appliquée" width="1600" height="1479" loading="lazy" decoding="async">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/mini-si/mini-si-12.webp" data-gallery-alt="gpresult /r sur WKS-01 le 24/09" data-gallery-caption="gpresult /r sur WKS-01 le 24/09" aria-haspopup="dialog" aria-label="Agrandir : gpresult /r sur WKS-01 le 24/09">
+            <img src="assets/img/projets/mini-si/mini-si-12.webp" alt="gpresult /r sur WKS-01 le 24/09" width="1600" height="1479" loading="lazy" decoding="async">
             <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
           </button>
-          <figcaption class="capture-caption">gpresult /r sur WKS-01 le 24/09, avant correction : aucune GPO appliquée</figcaption>
+          <figcaption class="capture-caption">gpresult /r sur WKS-01 le 24/09</figcaption>
         </figure>
 
         <figure class="capture-card">
@@ -350,7 +350,7 @@
     <section class="panel project-section" aria-labelledby="supervision-title">
       <h2 id="supervision-title">Supervision et logs</h2>
       <p style="margin: 0; color: var(--text)">
-        Zabbix : trois causes trouvées à l'indisponibilité de l'agent (interfaces en 127.0.0.1, agent qui n'autorisait que 127.0.0.1, nom d'hôte en minuscules) ; corrigées, Zabbix Agent 2 installé sur SRV-DC01 : hôtes disponibles.
+        Zabbix : trois causes trouvées à l'indisponibilité de l'agent (interfaces en 127.0.0.1, agent qui n'autorisait que 127.0.0.1, nom d'hôte en minuscules) ; corrigées, Zabbix Agent 2 installé sur SRV-DC01 : SRV-DC01 et Zabbix server disponibles, SRV-LNX01 resté gris (doublon).
       </p>
       <p style="margin: 0; color: var(--text)">
         Grafana : deux dashboards, « Santé SI Albatros » (volume de logs, trafic proxy, erreurs 5xx, accès refusés) et « Logs Conteneurs et Proxy ».
@@ -379,7 +379,7 @@
         restic sauvegarde les volumes GLPI et Zabbix vers le bucket MinIO « backups » (rétention 7 jours et 4 semaines, dépôt chiffré).
       </p>
       <p style="margin: 0; color: var(--text)">
-        Restauration testée : 17 048 fichiers en 19 s ; test complet du 08/10 avec GLPI installé (447 tables).
+        Restauration testée le 08/10, avec GLPI installé : 17 643 fichiers (718,5 Mio) en 14 s, 447 tables.
       </p>
       <p style="margin: 0; color: var(--text)">
         Objectifs RPO &le; 24 h, RTO &le; 30 min ; RTO mesuré : 41 s.
@@ -398,11 +398,11 @@
       </div>
       <div class="incident-card">
         <h3>2. Base GLPI détruite</h3>
-        <p>Restauration complète via restic, redémarrage propre de la stack de conteneurs.</p>
+        <p>Premier essai le 07/10 : restauration restic, mais l'instantané ne contenait pas encore de données GLPI (installation non terminée). Test complet refait le 08/10 après installation : 17 643 fichiers en 14 s, 447 tables.</p>
       </div>
       <div class="incident-card">
         <h3>3. Panne du proxy Squid</h3>
-        <p>Détection dans les flux de logs Loki/Grafana, relance du service, vérification des accès depuis WKS-01.</p>
+        <p>Conteneur redémarré le 08/10 : arrêt puis relance lisibles dans les logs Squid (Grafana Explore), accès revérifié depuis WKS-01.</p>
       </div>
     </section>
 
