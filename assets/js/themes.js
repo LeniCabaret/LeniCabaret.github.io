@@ -49,7 +49,7 @@
     'volcan': { bg: '#140C0A', surface: '#1E1310', accent: '#FF6A2B', accentEnd: '#FFC14D', text: '#FFF1EA' },
     'abysses': { bg: '#050E1A', surface: '#0A1626', accent: '#22E5D0', accentEnd: '#7C5CFF', text: '#E6F6FF' },
     'halloween': { bg: '#120D1A', surface: '#1D1429', accent: '#FF7700', accentEnd: '#7C3AED', text: '#F6F2FA' },
-    'noel': { bg: '#0A170E', surface: '#13261A', accent: '#FF4D4D', accentEnd: '#FFD700', text: '#F5FAF6' }
+    'noel': { bg: '#0A170E', surface: '#13261A', accent: '#FF6B6B', accentEnd: '#FFD700', text: '#F5FAF6' }
   };
 
   var THEMES_ANIMES = {

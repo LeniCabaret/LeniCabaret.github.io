@@ -125,7 +125,7 @@
     historique.push(brut);
     position = historique.length;
     var morceaux = brut.split(/\s+/), nom = morceaux[0].toLowerCase(), arg = morceaux.slice(1).join(' ');
-    var fn = commandes[nom];
+    var fn = Object.prototype.hasOwnProperty.call(commandes, nom) ? commandes[nom] : null;
     if (!fn) { ecrire('Commande introuvable : ' + nom + '. Tapez « help ».', 'fx-console-erreur'); return; }
     try { fn(arg); } catch (err) {
       ecrire('Erreur pendant « ' + nom + ' ».', 'fx-console-erreur');

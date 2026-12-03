@@ -219,6 +219,8 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); actif = (actif + 1) % n; rendre(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); actif = (actif - 1 + n) % n; rendre(); }
       else if (e.key === 'Enter') { e.preventDefault(); executer(actif); }
+      // Sans cela, le premier Échap ne fait qu'effacer le champ de recherche
+      else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
     });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', function () { if (retourFocus && retourFocus.focus) retourFocus.focus(); });
@@ -240,15 +242,18 @@
     }
   }
 
-  /* ---------- Liens e-mail : copie de l'adresse ---------- */
+  /* ---------- Liens e-mail : le lien ouvre la messagerie, l'adresse est aussi copiée ---------- */
   function emails() {
     document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-        e.preventDefault();
-        copierEmail();
+      a.addEventListener('click', function () {
+        // Sans logiciel de messagerie, le visiteur garde ainsi l'adresse dans son presse-papiers
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(EMAIL).then(function () {
+          toast('Adresse copiée : ' + EMAIL);
+        }, function (err) {
+          console.warn('Copie de l’adresse impossible :', err);
+        });
       });
-      a.title = 'Cliquer pour copier l\'adresse';
     });
   }
 

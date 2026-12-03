@@ -57,8 +57,8 @@ html[data-theme="clair"] {
   --accent: #0F6E80;
   --accent-end: #0F6E80;
   --on-accent: #FFFFFF;
-  --success: #2E7D4F;
-  --warning: #986300;
+  --success: #286F46;
+  --warning: #8A5A00;
   --danger: #B3261E;
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: light;
@@ -277,7 +277,7 @@ html[data-theme="console-de-poche"] {
   --accent: #1E4D1F;
   --accent-end: #1E4D1F;
   --on-accent: #E6EEC8;
-  --success: #1E5E20;
+  --success: #17501A;
   --warning: #5E4100;
   --danger: #8E1B1B;
   --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
@@ -354,7 +354,7 @@ html[data-theme="noel"] {
   --border: #254230;
   --text: #F5FAF6;
   --muted: #A2BFAC;
-  --accent: #FF4D4D;
+  --accent: #FF6B6B;
   --accent-end: #FFD700;
   --on-accent: #1A0000;
   --success: #FFD700;

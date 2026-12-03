@@ -169,7 +169,6 @@ a:hover {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted);
-  opacity: 0.85;
 }
 
 .topbar-nav {
@@ -1473,6 +1472,11 @@ dialog.image-viewer::backdrop {
    ========================================================================== */
 
 /* Repli sans JS ou en cas d'échec du script */
+html:not(.js) .gantt-bar,
+html:not(.js) .stat-histogram .hist-bar {
+  transform: none;
+}
+
 html.no-js .animate-on-scroll {
   opacity: 1 !important;
   transform: none !important;
