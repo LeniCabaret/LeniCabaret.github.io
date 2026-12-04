@@ -10,7 +10,7 @@
   document.documentElement.classList.add('js');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 2. Calcul dynamique de l'âge (Uptime) et des années de bénévolat
+  // 2. Calcul dynamique de l'âge et des années de bénévolat
   // RÈGLE ABSOLUE : l'âge est calculé depuis le 20/07/1998, jamais écrit en dur.
   function computeAge(birthDate) {
     const today = new Date();
@@ -30,34 +30,6 @@
   const birthDate = new Date(1998, 6, 20); // 20 juillet 1998 (mois indexé à 0)
   const currentAge = computeAge(birthDate);
   const benevolatYears = computeYearsSince(2016);
-
-  // 3. Mise à jour de l'affichage du temps réel « dernier relevé il y a N s » et ping dynamique
-  const liveSecElement = document.querySelector('[data-live-seconds]');
-  let elapsedSeconds = 0;
-  if (liveSecElement) {
-    setInterval(() => {
-      elapsedSeconds++;
-      liveSecElement.textContent = String(elapsedSeconds);
-    }, 1000);
-  }
-
-  function initPingIndicator() {
-    try {
-      const pingElements = document.querySelectorAll('[data-live-ping]');
-      if (pingElements.length === 0) return;
-
-      setInterval(() => {
-        if (document.hidden) return;
-        const ms = 10 + Math.floor(Math.random() * 12);
-        pingElements.forEach(el => {
-          el.textContent = String(ms);
-        });
-      }, 2000);
-    } catch (err) {
-      console.error('Erreur lors de la mise à jour de l\'indicateur de ping :', err);
-    }
-  }
-  initPingIndicator();
 
   // 4. Animation des compteurs numériques (montée progressive)
   function animateValue(element, start, end, duration) {
@@ -114,107 +86,6 @@
     }
   }
   initStatsTiles();
-
-  // Mini graphique sparkline « temps réel » façon Grafana dans chaque tuile statistique
-  function hexToRgba(hex, alpha) {
-    if (!hex || !hex.startsWith('#')) return `rgba(79, 179, 201, ${alpha})`;
-    const clean = hex.replace('#', '');
-    const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
-    const r = (num >> 16) & 255;
-    const g = (num >> 8) & 255;
-    const b = num & 255;
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-
-  function initSparklines() {
-    try {
-      const tiles = document.querySelectorAll('.stat-tile');
-      if (tiles.length === 0) return;
-
-      const sparklines = [];
-
-      tiles.forEach((tile, index) => {
-        const statMain = tile.querySelector('.stat-main');
-        if (!statMain) return;
-
-        let canvas = statMain.querySelector('.stat-sparkline');
-        if (!canvas) {
-          canvas = document.createElement('canvas');
-          canvas.className = 'stat-sparkline';
-          canvas.width = 120;
-          canvas.height = 28;
-          canvas.setAttribute('aria-hidden', 'true');
-          statMain.appendChild(canvas);
-        }
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        // Génération d'une série initiale pseudo-aléatoire lissée de 16 points
-        const points = [];
-        let val = 0.35 + (index * 0.12) % 0.4;
-        for (let i = 0; i < 16; i++) {
-          val = Math.max(0.15, Math.min(0.85, val + (Math.random() - 0.5) * 0.18));
-          points.push(val);
-        }
-
-        sparklines.push({ canvas, ctx, points });
-      });
-
-      function drawSparkline(item) {
-        const { canvas, ctx, points } = item;
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4FB3C9';
-
-        ctx.beginPath();
-        for (let i = 0; i < points.length; i++) {
-          const x = (i / (points.length - 1)) * w;
-          const y = (1 - points[i]) * (h - 6) + 3;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-
-        ctx.strokeStyle = accentColor;
-        ctx.lineWidth = 1.75;
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-        ctx.stroke();
-
-        // Remplissage sous la courbe façon Grafana
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, hexToRgba(accentColor, 0.25));
-        grad.addColorStop(1, hexToRgba(accentColor, 0.0));
-        ctx.fillStyle = grad;
-        ctx.fill();
-      }
-
-      sparklines.forEach(drawSparkline);
-
-      // Si mouvement réduit, les graphiques restent figés
-      if (prefersReducedMotion) return;
-
-      // Défilement continu : mise à jour toutes les 220 ms
-      setInterval(() => {
-        if (document.hidden) return;
-        sparklines.forEach(item => {
-          const last = item.points[item.points.length - 1];
-          const next = Math.max(0.12, Math.min(0.88, last + (Math.random() - 0.5) * 0.2));
-          item.points.shift();
-          item.points.push(next);
-          drawSparkline(item);
-        });
-      }, 220);
-    } catch (err) {
-      console.error('Erreur lors de l\'initialisation des sparklines :', err);
-    }
-  }
-  initSparklines();
 
   // 6. Titre « Léni Cabaret » : apparition lettre par lettre et curseur clignotant
   function initHeroTitleTypewriter() {

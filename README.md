@@ -11,7 +11,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 ```text
 .
 ├── src/
-│   ├── index.html            # Page d'accueil : dashboard de supervision (métriques, alternance, projets, heatmap E5, Gantt, contact)
+│   ├── index.html            # Page d'accueil : tableau de bord (chiffres clés, alternance, projets, heatmap E5, Gantt, contact)
 │   ├── e5.html               # Tableau de synthèse E5 officiel (22 réalisations, 6 compétences, galerie des captures, visionneuse)
 │   ├── mini-si-albatros.html # Fiche projet détaillée Mini-SI Albatros (architecture, AD/GPO, Docker, PRA restic, incidents, retex)
 │   └── 404.html              # Page « introuvable »
@@ -21,7 +21,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 │   │   ├── themes.css        # Les 17 thèmes
 │   │   └── fx.css            # Effets : démarrage, palette de commandes, console, schéma réseau
 │   ├── js/
-│   │   ├── site.js           # Interactions : calculs dynamiques d'uptime, animations, visionneuse de captures, formulaire
+│   │   ├── site.js           # Interactions : calcul de l'âge, animations, visionneuse de captures, formulaire
 │   │   ├── themes.js         # Sélecteur de thèmes et fond animé
 │   │   ├── fond-worker.js    # Fond animé dans un Web Worker
 │   │   └── fx*.js            # Effets, console de l'accueil, schéma réseau Albatros
@@ -38,7 +38,8 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 ## Règles et principes de conception
 
 - **Source de vérité :** Le tableau de synthèse officiel `assets/docs/tableau-synthese-e5-leni-cabaret.xlsx` ; les pages doivent dire la même chose que lui.
-- **Calculs dynamiques :** L'uptime (âge) est calculé dynamiquement en JavaScript à partir du 20/07/1998 (jamais écrit en dur). Les années de bénévolat sont également calculées depuis 2016.
+- **Calculs dynamiques :** L'âge est calculé dynamiquement en JavaScript à partir du 20/07/1998 (jamais écrit en dur). Les années de bénévolat sont également calculées depuis 2016.
+- **Aucune donnée inventée :** pas de faux relevé, de ping, de courbe ni d'état « en direct » ; l'habillage tableau de bord n'affiche que des faits.
 - **Confidentialité :** Aucun numéro de téléphone sur l'ensemble du site.
 - **Accessibilité :**
   - Navigation au clavier complète (`:focus-visible` soigné, lien d'évitement).

@@ -80,7 +80,7 @@
 
   figure.appendChild(svg);
   var legende = document.createElement('figcaption');
-  legende.textContent = 'Flux du mini-SI Albatros (réseau NAT VMnet8, 192.168.205.0/24). Survolez un lien pour voir son rôle.';
+  legende.textContent = 'Flux du mini-SI Albatros (réseau NAT VMnet8, 192.168.205.0/24). Schéma d\'illustration, sans mesure en direct. Survolez un lien pour voir son rôle.';
   figure.appendChild(legende);
   ancre.parentNode.insertBefore(figure, ancre.nextSibling);
 

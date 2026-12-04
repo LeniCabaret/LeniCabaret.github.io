@@ -245,8 +245,7 @@
 .fx-topo-nuage rect { stroke-dasharray: 4 4; }
 .fx-topo-titre { fill: var(--text, #F5F4F1); font: 600 13px var(--font-sans, 'Geist', sans-serif); }
 .fx-topo-sous { fill: var(--muted, #A7AEB6); font: 400 10px var(--font-mono, monospace); }
-.fx-topo-voyant { fill: var(--success, #5FB37E); animation: fx-voyant 2.4s ease-in-out infinite; }
-@keyframes fx-voyant { 50% { opacity: .35; } }
+.fx-topo-voyant { fill: var(--muted, #A7AEB6); }
 
 @media (max-width: 760px) {
   .fx-console-sortie { height: 180px; font-size: 13px; }
@@ -256,5 +255,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fx-boot, .fx-palette, .fx-toast, .fx-progression,
-  .fx-topo-flux, .fx-topo-voyant { animation: none !important; transition: none !important; }
+  .fx-topo-flux { animation: none !important; transition: none !important; }
 }

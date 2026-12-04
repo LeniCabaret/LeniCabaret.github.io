@@ -37,11 +37,6 @@
     <div class="topbar-inner">
       <div class="topbar-left">
         <span class="host-badge">LC-01 · tableau de bord</span>
-        <span class="live-status">
-          <span class="voyant voyant-green" aria-hidden="true"></span>
-          <span>dernier relevé il y a <span data-live-seconds>0</span> s</span>
-          <span class="ping-indicator" aria-hidden="true">· ping <span data-live-ping>14</span> ms</span>
-        </span>
       </div>
       <nav class="topbar-nav" aria-label="Navigation principale">
         <a href="#accueil" class="nav-btn active">Accueil</a>
@@ -64,7 +59,7 @@
         <div class="hero-identity">
           <div class="hero-status-tag">
             <span class="voyant voyant-green" aria-hidden="true"></span>
-            <span>En service · Hôte LC-01</span>
+            <span>En alternance</span>
           </div>
           <h1 id="hero-title">Léni Cabaret</h1>
           <p class="subtitle">Technicien support helpdesk en alternance · 2<sup>e</sup> année de BTS SIO option SISR</p>
@@ -82,24 +77,24 @@
     </section>
 
     <!-- 2. Rangée de tuiles statistiques (Stats Tiles) -->
-    <section class="stats-grid" aria-label="Métriques système">
-      <!-- Tuile Uptime (Âge calculé en JS depuis le 20/07/1998) -->
+    <section class="stats-grid" aria-label="Chiffres clés">
+      <!-- Tuile Âge (calculé en JS depuis le 20/07/1998) -->
       <article class="stat-tile">
         <div class="stat-top">
-          <span class="stat-label">Uptime</span>
-          <span class="voyant voyant-green" aria-hidden="true" title="Actif"></span>
+          <span class="stat-label">Âge</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
           <div class="stat-number"><span data-stat-uptime data-birth="1998-07-20">--</span><span class="stat-unit">ans</span></div>
         </div>
-        <p class="stat-desc">Âge calculé · Système en ligne</p>
+        <p class="stat-desc">Rennes (Bretagne)</p>
       </article>
 
       <!-- Tuile Bénévolat (Années depuis 2016 calculées en JS) -->
       <article class="stat-tile">
         <div class="stat-top">
           <span class="stat-label">Bénévolat</span>
-          <span class="voyant voyant-amber" aria-hidden="true" title="Engagement continu"></span>
+          <span class="voyant voyant-amber" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
           <div class="stat-number"><span data-stat-benevolat data-start="2016">--</span><span class="stat-unit">ans</span></div>
@@ -111,7 +106,7 @@
       <article class="stat-tile">
         <div class="stat-top">
           <span class="stat-label">Réalisations E5</span>
-          <span class="voyant voyant-blue" aria-hidden="true" title="Référentiel BTS SIO"></span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
           <div class="stat-number"><span data-stat-e5 data-count="22">22</span></div>
@@ -128,7 +123,7 @@
       <article class="stat-tile">
         <div class="stat-top">
           <span class="stat-label">Anglais</span>
-          <span class="voyant voyant-green" aria-hidden="true" title="Certifié"></span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
           <div class="stat-number">C1</div>
@@ -137,17 +132,12 @@
       </article>
     </section>
 
-    <!-- 3. Panneau Description de l'hôte avec boutons -->
+    <!-- 3. Panneau Profil -->
     <section class="panel" aria-labelledby="desc-title">
       <h2 id="desc-title" class="panel-title">
-        <span>Description de l'hôte · Configuration système</span>
-        <span class="panel-title-badge">Nœud : LC-01</span>
+        <span>Profil</span>
       </h2>
       <div class="host-specs-grid">
-        <div class="spec-item">
-          <span class="spec-key">Hôte</span>
-          <span class="spec-val">LC-01</span>
-        </div>
         <div class="spec-item">
           <span class="spec-key">Statut</span>
           <span class="spec-val">En alternance (Loste Tradi-France)</span>
@@ -182,7 +172,7 @@
     <!-- 4. Panneau Alternance chez Loste Tradi-France -->
     <section id="alternance" class="panel" aria-labelledby="alt-title">
       <h2 id="alt-title" class="panel-title">
-        <span>Poste en entreprise · Commutateur vert</span>
+        <span>Mon alternance</span>
         <span class="panel-title-badge">Depuis septembre 2025</span>
       </h2>
       <div class="alternance-layout">
@@ -207,11 +197,11 @@
           </ul>
         </div>
         <div class="inventory-tag">
-          <div class="inventory-header">Inventaire Loste Tradi-France</div>
+          <div class="inventory-header">Fiche de poste</div>
           <div><strong>Poste :</strong> Technicien support helpdesk</div>
-          <div><strong>Affecté depuis :</strong> Septembre 2025</div>
-          <div><strong>Uplink 1 :</strong> GLPI (gestion du parc et des incidents)</div>
-          <div><strong>Uplink 2 :</strong> ERP Copilote</div>
+          <div><strong>Depuis :</strong> Septembre 2025</div>
+          <div><strong>Outil 1 :</strong> GLPI (gestion du parc et des incidents)</div>
+          <div><strong>Outil 2 :</strong> ERP Copilote</div>
         </div>
       </div>
 
@@ -220,7 +210,7 @@
         <table class="switch-table">
           <thead>
             <tr>
-              <th scope="col">Port</th>
+              <th scope="col">N°</th>
               <th scope="col">Réalisation en alternance</th>
               <th scope="col">Période</th>
               <th scope="col">Compétences associées</th>
@@ -298,11 +288,11 @@
       </div>
     </section>
 
-    <!-- 5. Tableau « Hôtes surveillés · projets » -->
+    <!-- 5. Tableau des projets -->
     <section id="projets" class="panel" aria-labelledby="proj-title">
       <h2 id="proj-title" class="panel-title">
-        <span>Hôtes surveillés · Projets</span>
-        <span class="panel-title-badge">7 projets inventoriés</span>
+        <span>Projets</span>
+        <span class="panel-title-badge">7 projets</span>
       </h2>
       <div class="table-responsive">
         <table class="projects-table">
@@ -337,7 +327,7 @@
               <td><span class="voyant voyant-amber" aria-hidden="true" title="En cours"></span><span class="sr-only">En cours</span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">E6 MicroTech : pare-feu d'une PME de 50 salariés</span>
+                  <span class="project-title">E6 MicroTech : pare-feu d'une PME fictive de 50 salariés</span>
                   <span class="tag-tools">FortiGate MT-FW01 · 11 VLAN · Politique « tout bloquer, autoriser le nécessaire »</span>
                   <img src="assets/img/projets/microtech-regles-extrait.jpg" alt="Politiques du FortiGate : deux règles de test acceptent le ping, tout le reste est refusé" class="project-preview-thumb" width="776" height="192" loading="lazy" decoding="async">
                 </div>
@@ -441,7 +431,7 @@
     <!-- 6. Panneau Compétences techniques -->
     <section id="competences" class="panel" aria-labelledby="comp-title">
       <h2 id="comp-title" class="panel-title">
-        <span>Sondes techniques · Compétences clés</span>
+        <span>Compétences techniques</span>
         <span class="panel-title-badge">SISR &amp; Support</span>
       </h2>
       <div class="host-specs-grid">
@@ -467,7 +457,7 @@
     <!-- 7. Carte de chaleur E5 (Heatmap de supervision) -->
     <section id="e5-heatmap" class="panel" aria-labelledby="heatmap-title">
       <h2 id="heatmap-title" class="panel-title">
-        <span>Carte de chaleur E5 · 22 réalisations surveillées</span>
+        <span>Carte de chaleur E5 · 22 réalisations</span>
         <span class="panel-title-badge">Matrice des 6 compétences</span>
       </h2>
       <p class="heatmap-intro">
@@ -742,7 +732,7 @@
     <!-- 8. Chronologie 2016 -> 2027 en barres de Gantt -->
     <section id="parcours" class="panel" aria-labelledby="parcours-title">
       <h2 id="parcours-title" class="panel-title">
-        <span>Chronologie d'activité · Barres de Gantt</span>
+        <span>Parcours</span>
         <span class="panel-title-badge">2016 &rarr; 2027</span>
       </h2>
       <div class="gantt-wrapper" tabindex="0" role="region" aria-label="Chronologie de 2016 à 2027">
@@ -862,20 +852,20 @@
         </div>
         <div class="host-specs-grid" style="margin: 0">
           <div class="spec-item">
-            <span class="spec-key">Régie Poste 1</span>
-            <span class="spec-val"><span class="voyant voyant-green" aria-hidden="true"></span> En jeu · Supervision active</span>
+            <span class="spec-key">Depuis</span>
+            <span class="spec-val">2016</span>
           </div>
           <div class="spec-item">
-            <span class="spec-key">Régie Poste 2</span>
-            <span class="spec-val"><span class="voyant voyant-green" aria-hidden="true"></span> En jeu · Flux stable</span>
+            <span class="spec-key">Lieu</span>
+            <span class="spec-val">Espaces publics numériques de Bretagne Porte de Loire Communauté</span>
           </div>
           <div class="spec-item">
-            <span class="spec-key">Régie Poste 3</span>
-            <span class="spec-val"><span class="voyant voyant-green" aria-hidden="true"></span> Prêt · Session connectée</span>
+            <span class="spec-key">Outils</span>
+            <span class="spec-val">Superviseur JER (bêta 0.6), Parsec Multiview</span>
           </div>
           <div class="spec-item">
-            <span class="spec-key">Régie Poste 4</span>
-            <span class="spec-val"><span class="voyant voyant-green" aria-hidden="true"></span> En jeu · Audio routé</span>
+            <span class="spec-key">Réalité virtuelle</span>
+            <span class="spec-val">Mise en service de 2 casques Meta Quest 2 pour le public</span>
           </div>
         </div>
       </div>
@@ -913,8 +903,7 @@
     <!-- 11. Panneau CONTACT intitulé « Contactez-moi » (RÈGLE : Aucun vocabulaire de ticket) -->
     <section id="contact" class="panel" aria-labelledby="contact-title">
       <h2 id="contact-title" class="panel-title">
-        <span>Communication directe</span>
-        <span class="panel-title-badge">Canal ouvert</span>
+        <span>Contact</span>
       </h2>
       <div class="contact-layout">
         <div class="contact-info">

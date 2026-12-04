@@ -156,26 +156,18 @@ a:hover {
   letter-spacing: 0.02em;
 }
 
-.live-status {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ping-indicator {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .topbar-nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Sous 1330 px le menu complet occupe sa propre ligne dès le premier affichage : évite que la page saute quand le bouton de recherche arrive (reste un saut vers 950-1080 px) */
+@media (min-width: 761px) and (max-width: 1329px) {
+  .topbar-nav:has(> :nth-child(8)) {
+    flex-basis: 100%;
+  }
 }
 
 .nav-btn {
@@ -307,45 +299,21 @@ a:hover {
 .voyant-green {
   background: var(--success);
   box-shadow: 0 0 8px var(--success);
-  animation: pulse-green 2s infinite ease-in-out;
 }
 
 .voyant-amber {
   background: var(--warning);
   box-shadow: 0 0 8px var(--warning);
-  animation: pulse-amber 2.4s infinite ease-in-out;
 }
 
 .voyant-blue {
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
-  animation: pulse-blue 2.4s infinite ease-in-out;
 }
 
 .voyant-red {
   background: var(--danger);
   box-shadow: 0 0 8px var(--danger);
-  animation: pulse-red 2s infinite ease-in-out;
-}
-
-@keyframes pulse-green {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-@keyframes pulse-amber {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-@keyframes pulse-blue {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-@keyframes pulse-red {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
 }
 
 /* ==========================================================================
@@ -505,14 +473,6 @@ h1 {
 .stat-tile:hover {
   border-color: var(--accent);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-}
-
-.stat-sparkline {
-  width: 120px;
-  height: 28px;
-  flex: none;
-  display: block;
-  opacity: 0.9;
 }
 
 .stat-top {
@@ -734,7 +694,7 @@ h1 {
 }
 
 /* ==========================================================================
-   Tableau « Hôtes surveillés · projets »
+   Tableau des projets
    ========================================================================== */
 
 .table-responsive {
@@ -1682,9 +1642,6 @@ html.no-js .animate-on-scroll {
   .topbar {
     position: static;
   }
-  .live-status {
-    display: none;
-  }
   .topbar .topbar-nav {
     display: flex;
     flex-wrap: nowrap;
@@ -1990,10 +1947,6 @@ section[id] {
     padding: 12px;
   }
 
-  .stats-grid .stat-sparkline {
-    display: none;
-  }
-
   /* Frise : intitulé au-dessus de la barre, les 12 années tiennent dans l'écran */
   .gantt-board {
     min-width: 0;
@@ -2075,7 +2028,6 @@ section[id] {
   /* Masquer canvas de fond, barre de progression, bouton de thème, palette Ctrl+K, console interactive, bouton retour en haut, formulaire de contact */
   #fond-theme,
   canvas,
-  .stat-sparkline,
   .fx-progression,
   .theme-fab,
   #theme-toggle-btn,

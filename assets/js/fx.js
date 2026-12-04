@@ -35,10 +35,9 @@
     var listeThemes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
     var nomTheme = listeThemes.reduce(function (n, th) { return th.id === idTheme ? th.nom : n; }, idTheme);
     var lignes = [
-      'BIOS LC-01 · contrôle mémoire ............ OK',
-      'Montage de /alternance /projets /e5 ...... OK',
-      'Chargement du thème «\u00a0' + nomTheme + '\u00a0» ...... OK',
-      'Démarrage de la supervision .............. OK',
+      'Portfolio de Léni Cabaret',
+      'Alternance · Projets · Tableau E5',
+      'Thème «\u00a0' + nomTheme + '\u00a0»',
       'Bienvenue.'
     ];
     var voile = el('div', 'fx-boot');
