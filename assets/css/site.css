@@ -2230,3 +2230,9 @@ main[tabindex="-1"]:focus { outline: none; }
   line-height: 1.5;
   color: var(--text);
 }
+
+.fiches-intro a,
+.fiche-cadre a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
