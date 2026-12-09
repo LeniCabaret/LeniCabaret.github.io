@@ -154,7 +154,7 @@
               <td class="cell-center"><span class="pill-checked" aria-hidden="true"></span><span class="sr-only">Oui</span></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
             </tr>
-            <tr>
+            <tr id="r-web">
               <td>Création et publication d'une page web dynamique en ligne</td>
               <td>01/11/25 au 30/11/25</td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
@@ -174,7 +174,7 @@
               <td class="cell-center"><span class="pill-checked" aria-hidden="true"></span><span class="sr-only">Oui</span></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
             </tr>
-            <tr>
+            <tr id="r-mini-si">
               <td>
                 <strong>Déploiement d'un mini-SI (entreprise fictive Albatros) :</strong> AD/GPO, Docker (GLPI, Squid, Zabbix, Grafana/Loki) – Productions : documentation technique, tableaux de bord Grafana, tickets GLPI, test de PRA (restic)
                 <div style="margin-top: 4px">
@@ -224,7 +224,7 @@
             <tr class="group-row">
               <th colspan="8" scope="colgroup">Réalisations en milieu professionnel en cours de première année</th>
             </tr>
-            <tr>
+            <tr id="r-office">
               <td>GPO et script pour activation et mise à jour du pack Office</td>
               <td></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
@@ -234,7 +234,7 @@
               <td class="cell-center"><span class="pill-checked" aria-hidden="true"></span><span class="sr-only">Oui</span></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
             </tr>
-            <tr>
+            <tr id="r-glpi-maj">
               <td>Mise à jour et correction des entrées GLPI</td>
               <td></td>
               <td class="cell-center"><span class="pill-checked" aria-hidden="true"></span><span class="sr-only">Oui</span></td>
@@ -244,7 +244,7 @@
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
             </tr>
-            <tr>
+            <tr id="r-parc">
               <td>Renouvellement et suivi tri-annuel du parc informatique</td>
               <td></td>
               <td class="cell-center"><span class="pill-checked" aria-hidden="true"></span><span class="sr-only">Oui</span></td>
@@ -254,7 +254,7 @@
               <td class="cell-center"><span class="pill-checked" aria-hidden="true"></span><span class="sr-only">Oui</span></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
             </tr>
-            <tr>
+            <tr id="r-macro">
               <td>Macro Excel pour la conversion des contacts du CRM vers Outlook</td>
               <td></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
@@ -373,13 +373,68 @@
         </table>
       </div>
       <dl class="e5-cles">
-        <div><dt>Patrimoine</dt><dd>Gérer le patrimoine informatique</dd></div>
-        <div><dt>Assistance</dt><dd>Répondre aux incidents et aux demandes d'assistance et d'évolution</dd></div>
-        <div><dt>Présence en ligne</dt><dd>Développer la présence en ligne de l'organisation</dd></div>
-        <div><dt>Projet</dt><dd>Travailler en mode projet</dd></div>
-        <div><dt>Service</dt><dd>Mettre à disposition des utilisateurs un service informatique</dd></div>
-        <div><dt>Dév. pro</dt><dd>Organiser son développement professionnel</dd></div>
+        <div><dt>B1.1 · Patrimoine</dt><dd>Gérer le patrimoine informatique</dd></div>
+        <div><dt>B1.2 · Assistance</dt><dd>Répondre aux incidents et aux demandes d'assistance et d'évolution</dd></div>
+        <div><dt>B1.3 · Présence en ligne</dt><dd>Développer la présence en ligne de l'organisation</dd></div>
+        <div><dt>B1.4 · Projet</dt><dd>Travailler en mode projet</dd></div>
+        <div><dt>B1.5 · Service</dt><dd>Mettre à disposition des utilisateurs un service informatique</dd></div>
+        <div><dt>B1.6 · Dév. pro</dt><dd>Organiser son développement professionnel</dd></div>
       </dl>
+    </section>
+
+    <!-- Fiches courtes (source : diaporama de l'épreuve E5 de Léni) -->
+    <section class="panel" aria-labelledby="fiches-title">
+      <h2 id="fiches-title" class="panel-title">
+        <span>Détail des réalisations</span>
+      </h2>
+      <p style="margin: 0 0 14px; font-size: 14px; color: var(--muted)">Le Mini-SI Albatros a sa <a href="mini-si-albatros.html">page dédiée</a>.</p>
+      <ul class="fiches-liste">
+          <li id="f-ad">
+            <h3 class="fiche-titre">Serveur Windows : Active Directory, DHCP et DNS</h3>
+            <p class="fiche-cadre">Formation · <a href="#r-ad">ligne du tableau</a></p>
+            <p class="fiche-texte">Mise en place d'Active Directory, du DHCP et du DNS sur un serveur Windows : gestion centralisée des utilisateurs et des ressources réseau, intégration des postes clients au domaine.</p>
+          </li>
+          <li id="f-glpi">
+            <h3 class="fiche-titre">Serveur Linux GLPI</h3>
+            <p class="fiche-cadre">Formation · <a href="#r-glpi">ligne du tableau</a></p>
+            <p class="fiche-texte">Installation et configuration de GLPI pour gérer le parc : inventaire centralisé et suivi des équipements.</p>
+          </li>
+          <li id="f-pfsense">
+            <h3 class="fiche-titre">Routeur pfSense</h3>
+            <p class="fiche-cadre">Formation · <a href="#r-pfsense">ligne du tableau</a></p>
+            <p class="fiche-texte">Routage et règles de pare-feu, gestion des VLAN, puis tests de connectivité et de sécurité.</p>
+          </li>
+          <li id="f-web">
+            <h3 class="fiche-titre">Page web dynamique en ligne</h3>
+            <p class="fiche-cadre">Formation · <a href="#r-web">ligne du tableau</a></p>
+            <p class="fiche-texte">Page web dynamique en PHP présentant le profil, le parcours et les compétences, mise en page adaptée au téléphone et publiée en ligne.</p>
+          </li>
+          <li id="f-office">
+            <h3 class="fiche-titre">GPO et script pour le pack Office</h3>
+            <p class="fiche-cadre">Entreprise, 1<sup>re</sup> année · <a href="#r-office">ligne du tableau</a></p>
+            <p class="fiche-texte">Activation et mise à jour du pack Office automatisées par GPO et PowerShell, paramètres de déploiement testés sur des postes clients avant la diffusion sur le parc.</p>
+          </li>
+          <li id="f-glpi-maj">
+            <h3 class="fiche-titre">Mise à jour des entrées GLPI</h3>
+            <p class="fiche-cadre">Entreprise, 1<sup>re</sup> année · <a href="#r-glpi-maj">ligne du tableau</a></p>
+            <p class="fiche-texte">Audit régulier de la base GLPI : correction des données obsolètes et ajout des nouveaux équipements, pour que l'inventaire corresponde au parc réel.</p>
+          </li>
+          <li id="f-parc">
+            <h3 class="fiche-titre">Renouvellement et suivi du parc</h3>
+            <p class="fiche-cadre">Entreprise, 1<sup>re</sup> année · <a href="#r-parc">ligne du tableau</a></p>
+            <p class="fiche-texte">Cycle de vie des équipements : repérage des postes à renouveler, planification des achats, suivi des contrats et coordination des remplacements.</p>
+          </li>
+          <li id="f-macro">
+            <h3 class="fiche-titre">Macro Excel : contacts du CRM vers Outlook</h3>
+            <p class="fiche-cadre">Entreprise, 1<sup>re</sup> année · <a href="#r-macro">ligne du tableau</a></p>
+            <p class="fiche-texte">Macro VBA qui convertit les contacts du CRM au format d'Outlook (correspondance des champs), avec tests d'intégration et procédure documentée.</p>
+          </li>
+          <li id="f-parsec">
+            <h3 class="fiche-titre">Parsec Multiview (PowerShell)</h3>
+            <p class="fiche-cadre">Entreprise, 1<sup>re</sup> année · <a href="#r-parsec">ligne du tableau</a></p>
+            <p class="fiche-texte">Outil PowerShell qui lance et supervise quatre sessions Parsec depuis une seule interface : connexion automatique, plein écran, son coupé, gestion de la souris et arrêt propre.</p>
+          </li>
+      </ul>
     </section>
 
     <!-- Section Captures par réalisation -->
@@ -544,14 +599,6 @@
             <figcaption class="capture-caption">Zabbix, page Hosts le 08/10 avant correction : SRV-DC01, SRV-LNX01 et Zabbix server, avec les problèmes ouverts</figcaption>
           </figure>
         </div>
-      </div>
-
-      <!-- Autres réalisations : captures à venir -->
-      <div style="padding-top: 16px; border-top: 1px solid var(--border)">
-        <h3 style="margin: 0 0 10px; font-size: 16px; color: var(--muted)">Autres réalisations professionnelles</h3>
-        <p style="margin: 0; font-size: 14px; color: var(--muted)">
-          <em>Captures à venir</em> : Les livrables et captures d'écran des autres réalisations (GPO Office, GLPI, Windows Hello, PDA, casques VR) seront intégrés au fur et à mesure de la validation des fiches de situation professionnelle.
-        </p>
       </div>
     </section>
   </main>

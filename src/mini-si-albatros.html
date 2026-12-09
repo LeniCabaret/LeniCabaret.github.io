@@ -65,7 +65,7 @@
             <span>Période (E5) : du 01/09/26 au 09/10/26</span>
           </div>
           <h1 id="albatros-title">Mini-SI Albatros</h1>
-          <p class="subtitle">Infrastructure complète pour une PME fictive (50 postes) sur VMware Workstation</p>
+          <p class="subtitle">Mini-SI d'une PME fictive (50 postes) sur VMware Workstation</p>
         </div>
         <div class="btn-group">
           <a href="e5.html" class="btn btn-secondary">&larr; Retour au tableau E5</a>
@@ -241,6 +241,9 @@
       <p style="margin: 0; color: var(--text)">
         Alignement du 08/10 : la GPO pointait vers l'adresse en .20 alors que Squid répond en .3 ; GPO corrigée puis vérifiée sur WKS-01 (gpupdate /force, netsh winhttp show proxy, gpresult /r).
       </p>
+      <p style="margin: 0; color: var(--text)">
+        GLPI relié à l'AD en LDAPS (port 636, compte de service en lecture seule), comptes Ibra, Pao et Sam importés, création des catégories et d'un SLA « prise en charge sous 4 h ».
+      </p>
 
       <!-- Captures AD et GPO -->
       <h3 style="font-size: 15px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase">Captures Active Directory &amp; Stratégies de groupe (GPO)</h3>
@@ -345,12 +348,15 @@
 
     <!-- 3. Supervision et logs -->
     <section class="panel project-section" aria-labelledby="supervision-title">
-      <h2 id="supervision-title">Supervision et logs</h2>
+      <h2 id="supervision-title">Supervision et journaux</h2>
       <p style="margin: 0; color: var(--text)">
-        Zabbix : trois causes trouvées à l'indisponibilité de l'agent (interfaces en 127.0.0.1, agent qui n'autorisait que 127.0.0.1, nom d'hôte en minuscules) ; corrigées, Zabbix Agent 2 installé sur SRV-DC01 : SRV-DC01 et Zabbix server disponibles, SRV-LNX01 resté gris (doublon).
+        Zabbix : trois causes trouvées à l'indisponibilité de l'agent (interfaces en 127.0.0.1, agent qui n'autorisait que 127.0.0.1, nom d'hôte en minuscules). Elles ont été corrigées.
       </p>
       <p style="margin: 0; color: var(--text)">
-        Grafana : deux dashboards, « Santé SI Albatros » (volume de logs, trafic proxy, erreurs 5xx, accès refusés) et « Logs Conteneurs et Proxy ».
+        Zabbix Agent 2 a été installé sur SRV-DC01. SRV-DC01 et Zabbix server sont disponibles ; SRV-LNX01 reste gris (doublon).
+      </p>
+      <p style="margin: 0; color: var(--text)">
+        Grafana : deux tableaux de bord, « Santé SI Albatros » (volume de journaux, trafic proxy, erreurs 5xx, accès refusés) et « Logs Conteneurs et Proxy ».
       </p>
       <p style="margin: 0; color: var(--text)">
         Incident Loki « 429 too many outstanding requests » résolu (file de requêtes, découpage, mémoire de Grafana augmentée).
@@ -382,7 +388,7 @@
         Objectifs RPO &le; 24 h, RTO &le; 30 min ; RTO mesuré : 41 s.
       </p>
       <p style="margin: 0; color: var(--text)">
-        GLPI relié à l'AD en LDAPS (port 636, compte de service en lecture seule), comptes Ibra, Pao et Sam importés, création des catégories et d'un SLA « prise en charge sous 4 h ».
+        Détail du RTO mesuré le 08/10 : arrêt de la stack 13 s, vidage des volumes 1 s, restauration 14 s (17 643 fichiers), relance 7 s, page GLPI en HTTP 200 en 6 s. RPO réel : 24 h au maximum, avec une sauvegarde quotidienne de 2 h 30 (cron).
       </p>
     </section>
 
@@ -391,15 +397,15 @@
       <h2 id="incidents-title">Incidents traités</h2>
       <div class="incident-card">
         <h3>1. GLPI inaccessible (conteneur arrêté)</h3>
-        <p>Diagnostic, redémarrage, rédaction du runbook « GLPI indisponible ».</p>
+        <p>Diagnostic, redémarrage, rédaction de la procédure « GLPI indisponible ».</p>
       </div>
       <div class="incident-card">
-        <h3>2. Base GLPI détruite</h3>
+        <h3>2. Base GLPI détruite (sinistre simulé)</h3>
         <p>Premier essai le 07/10 : restauration restic, mais l'instantané ne contenait pas encore de données GLPI (installation non terminée). Test complet refait le 08/10 après installation : 17 643 fichiers en 14 s, 447 tables.</p>
       </div>
       <div class="incident-card">
         <h3>3. Panne du proxy Squid</h3>
-        <p>Conteneur redémarré le 08/10 : arrêt puis relance lisibles dans les logs Squid (Grafana Explore), accès revérifié depuis WKS-01.</p>
+        <p>Conteneur redémarré le 08/10 : arrêt puis relance lisibles dans les journaux Squid (Grafana Explore), accès revérifié depuis WKS-01.</p>
       </div>
     </section>
 
@@ -413,7 +419,11 @@
         </div>
         <div class="spec-item">
           <span class="spec-key" style="color: var(--warning)">À améliorer</span>
-          <span class="spec-val">Documenter précisément la tâche planifiée de 2 h 30, aligner les IP sur le plan d'adressage, ne plus stocker de mot de passe en clair dans les scripts.</span>
+          <span class="spec-val">Documenter précisément la sauvegarde quotidienne de 2 h 30 (cron), aligner les IP sur le plan d'adressage, retirer l'attribut version obsolète des fichiers compose, ne plus stocker de mot de passe en clair dans les scripts.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key" style="color: var(--warning)">Points ouverts</span>
+          <span class="spec-val">Loki sans volume pour /tmp/loki (journaux perdus si le conteneur est recréé), image Grafana en latest à figer, Squid sans règle de refus autre que http_access deny all (tester un TCP_DENIED suppose d'en ajouter une).</span>
         </div>
       </div>
     </section>
