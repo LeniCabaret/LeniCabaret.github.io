@@ -31,7 +31,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 │                             #   (mini-si/vignettes/ : miniatures 720 px de la galerie, pleine taille pour la visionneuse)
 ├── tools/
 │   ├── build.py              # Script de build statique en Python 3 (standard library)
-│   ├── schemas/              # Source SVG du schéma réseau Mini-SI (mini-si-01.webp)
+│   ├── schemas/              # Source HTML/SVG du schéma réseau Mini-SI (mini-si-01.webp)
 │   └── og/                   # Source HTML de l'image de partage (og-portfolio.png)
 └── README.md                 # Documentation du projet
 ```
