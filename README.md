@@ -27,9 +27,12 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 │   │   └── fx*.js            # Effets, console de l'accueil, schéma réseau Albatros
 │   ├── fonts/                # Polices locales (Geist et Geist Mono en WOFF2)
 │   ├── docs/                 # Documents téléchargeables (Tableau E5 .xlsx, rapport Sony Pictures .pdf)
-│   └── img/                  # Logos (Loste Tradi-France), favicon et captures d'écran des projets
+│   └── img/                  # Logos, favicon, image de partage (og-portfolio.png) et captures des projets
+│                             #   (mini-si/vignettes/ : miniatures 720 px de la galerie, pleine taille pour la visionneuse)
 ├── tools/
-│   └── build.py              # Script de build statique en Python 3 (standard library)
+│   ├── build.py              # Script de build statique en Python 3 (standard library)
+│   ├── schemas/              # Source SVG du schéma réseau Mini-SI (mini-si-01.webp)
+│   └── og/                   # Source HTML de l'image de partage (og-portfolio.png)
 └── README.md                 # Documentation du projet
 ```
 
@@ -56,7 +59,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 Le build nécessite uniquement **Python 3** (sans aucune dépendance externe) :
 
 ```bash
-python3 tools/build.py
+py tools/build.py      # Windows (python3 tools/build.py ailleurs)
 ```
 
 Le script réalise automatiquement :
@@ -69,3 +72,16 @@ Le script réalise automatiquement :
 7. La génération du fichier `dist/.nojekyll` pour GitHub Pages.
 
 Une fois le build exécuté, ouvrez `dist/index.html` dans votre navigateur.
+
+---
+
+## Images générées
+
+Le schéma Mini-SI et l'image de partage sont dessinés en HTML/SVG puis rendus par Chrome sans fenêtre :
+
+```bash
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1600,1500 --screenshot=schema.png tools/schemas/mini-si-01.html
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=og.png tools/og/og-portfolio.html
+```
+
+Le schéma est ensuite converti en WebP sans perte (`assets/img/projets/mini-si/mini-si-01.webp`, miniature dans `vignettes/`), l'image de partage en PNG 1200x630. Tout fait affiché sur ces images doit venir du dossier du projet ou des captures.
