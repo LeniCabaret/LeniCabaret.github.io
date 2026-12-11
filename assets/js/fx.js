@@ -29,7 +29,9 @@
   /* ---------- 1. Séquence de démarrage ---------- */
   function demarrage() {
     // Accueil seulement, et jamais quand on vise une section précise : un lien direct doit s'afficher tout de suite.
-    if (reduit || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
+    // Jamais non plus quand la case « Animations » (themes.js) est décochée ; la décocher pendant la séquence l'arrête.
+    var animCoupees = !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+    if (reduit || animCoupees || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
     ecrireSession('lc01-boot', '1');
     var idTheme = document.documentElement.dataset.theme || 'sombre';
     var listeThemes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
@@ -53,9 +55,16 @@
       voile.classList.add('fx-boot-fin');
       window.setTimeout(function () { voile.remove(); }, 450);
       document.removeEventListener('keydown', terminer, true);
+      document.removeEventListener('portfolio-animations', siCoupees);
+    }
+    function siCoupees(e) {
+      if (e.detail && e.detail.autorisees) return;
+      terminer();
+      voile.remove(); // tout de suite, sans fondu
     }
     voile.addEventListener('click', terminer);
     document.addEventListener('keydown', terminer, true);
+    document.addEventListener('portfolio-animations', siCoupees);
 
     var i = 0;
     (function suivante() {

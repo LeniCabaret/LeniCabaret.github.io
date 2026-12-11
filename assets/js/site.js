@@ -105,8 +105,15 @@
       const rawText = heroTitle.textContent.trim();
       if (!rawText) return;
 
-      heroTitle.setAttribute('aria-label', rawText);
+      // Lecteurs d'écran : le titre complet dans un texte masqué à l'écran, les lettres animées en aria-hidden
+      // (un aria-label sur un h1 n'est pas lu partout en lecture mot à mot, et les lettres seraient épelées)
       heroTitle.textContent = '';
+      const texteAccessible = document.createElement('span');
+      texteAccessible.className = 'sr-only';
+      texteAccessible.textContent = rawText;
+      const lettresVisibles = document.createElement('span');
+      lettresVisibles.setAttribute('aria-hidden', 'true');
+      heroTitle.append(texteAccessible, lettresVisibles);
       const minuteries = [];
       let cursor = null;
 
@@ -118,7 +125,7 @@
         span.style.display = 'inline-block';
         span.style.transform = 'translateY(4px)';
         span.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-        heroTitle.appendChild(span);
+        lettresVisibles.appendChild(span);
 
         minuteries.push(setTimeout(() => {
           span.style.opacity = '1';
@@ -155,7 +162,6 @@
         document.removeEventListener('portfolio-animations', terminer);
         minuteries.forEach(clearTimeout);
         heroTitle.textContent = rawText;
-        heroTitle.removeAttribute('aria-label');
         if (cursor && cursor.parentNode) cursor.parentNode.removeChild(cursor);
       }
       document.addEventListener('portfolio-animations', terminer);

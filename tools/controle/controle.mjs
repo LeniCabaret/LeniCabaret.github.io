@@ -124,7 +124,7 @@ const navigateur = await chromium.launch({ channel: 'chrome', headless: true, ar
 
 const HASARD_FIXE = '(function(){var g=12345;Math.random=function(){g=(g*1103515245+12345)%2147483648;return g/2147483648;};})();';
 
-async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', animations = false } = {}) {
+async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', animations = false, demarrage = false } = {}) {
   const ctx = await navigateur.newContext({ ...VUES[vue], reducedMotion: mouvement, locale: 'fr-FR' });
   // Hasard rejoué à l'identique (fond en réseau de points tiré au hasard, dans la page et dans son worker) :
   // sans ça deux captures du même code diffèrent de quelques centaines de pixels.
@@ -133,13 +133,14 @@ async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', anima
     const r = await route.fetch();
     route.fulfill({ response: r, body: HASARD_FIXE + ';' + (await r.text()) });
   });
-  await ctx.addInitScript(([t, anim]) => {
+  await ctx.addInitScript(([t, anim, demarrage]) => {
     try {
       localStorage.setItem('portfolio-theme', t);
       localStorage.setItem('portfolio-animations', anim ? 'true' : 'false');
-      sessionStorage.setItem('lc01-boot', '1');
+      // Séquence de démarrage de fx.js déjà vue dans la session, sauf si on veut la tester
+      if (!demarrage) sessionStorage.setItem('lc01-boot', '1');
     } catch (e) { /* stockage refusé */ }
-  }, [theme, animations]);
+  }, [theme, animations, demarrage]);
   const page = await ctx.newPage();
   // Heure figée (l'horloge du bandeau change sinon d'une capture à l'autre) ; les minuteries continuent de tourner.
   await page.clock.setFixedTime(new Date('2026-12-11T10:00:00'));
@@ -311,72 +312,96 @@ for (const p of PAGES) {
   }
 }
 
-// ---------- 3 bis. Titre de l'accueil : effet machine à écrire et curseur ----------
-// Coupés (texte final d'emblée, jamais de curseur) si la case « Animations » est décochée ou si prefers-reduced-motion ;
-// présents sinon ; décocher la case pendant l'effet l'arrête aussitôt.
-console.log("3 bis. Titre de l'accueil (machine à écrire et curseur)");
+// ---------- 3 bis. Accueil : séquence de démarrage, titre en machine à écrire, curseur, titre pour lecteur d'écran ----------
+// Les trois effets sont coupés (texte final d'emblée) si la case « Animations » est décochée ou si prefers-reduced-motion,
+// présents sinon (première visite) ; décocher la case pendant les effets les arrête aussitôt.
+// Le titre doit toujours avoir pour nom accessible le texte complet, jamais des lettres séparées.
+console.log("3 bis. Accueil : démarrage, titre et curseur selon la case « Animations », titre pour lecteur d'écran");
 {
   const html = await (await fetch(BASE + '/')).text();
   const attendu = (html.match(/id="hero-title"[^>]*>([^<]*)</) || [])[1]?.trim();
   if (!attendu) rouge("titre de l'accueil introuvable dans index.html (id=\"hero-title\")");
+  const snapshotAttendu = `- heading "${attendu}" [level=1]`;
   // Espion armé quand l'analyse du HTML est finie (readyState « interactive »), juste avant les scripts différés :
-  // note tout curseur créé et toute retouche du titre par les scripts
+  // note tout curseur ou voile de démarrage créé et toute retouche du titre par les scripts
   const espion = () => {
-    window.__titre = { curseur: false, retouche: false };
+    window.__titre = { curseur: false, retouche: false, demarrage: false };
     document.addEventListener('readystatechange', () => {
       if (document.readyState !== 'interactive') return;
       new MutationObserver((ms) => {
         for (const m of ms) {
           if (m.target.id === 'hero-title' || (m.target.closest && m.target.closest('#hero-title'))) window.__titre.retouche = true;
-          for (const n of m.addedNodes) if (n.classList && n.classList.contains('terminal-cursor')) window.__titre.curseur = true;
+          for (const n of m.addedNodes) {
+            if (n.classList && n.classList.contains('terminal-cursor')) window.__titre.curseur = true;
+            if (n.classList && n.classList.contains('fx-boot')) window.__titre.demarrage = true;
+          }
         }
       }).observe(document, { childList: true, subtree: true, characterData: true });
     });
   };
-  const lire = (page) => page.evaluate(() => {
-    const h = document.getElementById('hero-title');
-    return { ...window.__titre, texte: h ? h.textContent.trim() : null, enfants: h ? h.children.length : -1, ariaLabel: h ? h.getAttribute('aria-label') : null, curseurPresent: !!document.querySelector('.terminal-cursor') };
-  });
+  const lire = async (page) => {
+    const etat = await page.evaluate(() => {
+      const h = document.getElementById('hero-title');
+      const lettres = h && h.querySelector('[aria-hidden="true"]');
+      return {
+        ...window.__titre,
+        visible: h ? (lettres || h).textContent.trim() : null, // texte affiché (sans le texte réservé aux lecteurs d'écran)
+        enfants: h ? h.children.length : -1,
+        ariaLabel: h ? h.getAttribute('aria-label') : null,
+        curseurPresent: !!document.querySelector('.terminal-cursor'),
+        demarragePresent: !!document.querySelector('.fx-boot'),
+      };
+    });
+    etat.nomAccessible = (await page.locator('#hero-title').ariaSnapshot()).trim();
+    return etat;
+  };
   const cas = [
     { nom: 'case « Animations » décochée', mouvement: 'no-preference', animations: false, effet: false },
     { nom: 'prefers-reduced-motion', mouvement: 'reduce', animations: true, effet: false },
     { nom: 'animations permises', mouvement: 'no-preference', animations: true, effet: true },
-    { nom: 'case décochée pendant l\'effet', mouvement: 'no-preference', animations: true, effet: true, decocher: true },
+    { nom: 'case décochée pendant les effets', mouvement: 'no-preference', animations: true, effet: true, decocher: true },
   ];
   res.titre = [];
   for (const c of cas) {
-    const { ctx, page } = await nouvellePage('bureau', { mouvement: c.mouvement, animations: c.animations });
+    // Première visite de la session : la séquence de démarrage est permise
+    const { ctx, page } = await nouvellePage('bureau', { mouvement: c.mouvement, animations: c.animations, demarrage: true });
     const { erreurs } = ecouterErreurs(page, BASE + '/');
     await ctx.addInitScript(espion);
     await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
     const debut = await lire(page);
+    const err = (m) => rouge(`accueil (${c.nom}) : ${m}`);
     let fin;
     if (c.decocher) {
       await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
       fin = await lire(page); // aussitôt, sans attendre
-      // Plus tard : aucune minuterie oubliée ne doit relancer l'effet ni remettre le curseur
-      await page.evaluate(() => { window.__titre.retouche = false; window.__titre.curseur = false; });
+      if (fin.enfants !== 0) err('lettres encore découpées juste après avoir décoché la case');
+      if (fin.ariaLabel !== null) err('aria-label laissé sur le titre redevenu texte simple');
+      if (fin.demarragePresent) err('séquence de démarrage encore affichée juste après avoir décoché la case');
+      // Plus tard : aucune minuterie oubliée ne doit relancer un effet
+      await page.evaluate(() => { window.__titre.retouche = false; window.__titre.curseur = false; window.__titre.demarrage = false; });
       await page.waitForTimeout(4200);
       const apres = await lire(page);
-      if (apres.retouche || apres.curseur || apres.curseurPresent || apres.texte !== attendu) rouge(`titre de l'accueil (${c.nom}) : l'effet ou le curseur reprend après l'arrêt`);
+      if (apres.retouche || apres.curseur || apres.curseurPresent || apres.demarrage || apres.demarragePresent || apres.visible !== attendu) err("un effet reprend après l'arrêt");
     } else {
-      await page.waitForTimeout(4200); // effet fini : lettres 45 ms chacune, curseur 3 s + fondu 0,5 s
+      await page.waitForTimeout(4200); // effets finis : démarrage ≈ 1,7 s, lettres 45 ms chacune, curseur 3 s + fondu 0,5 s
       fin = await lire(page);
     }
     res.titre.push({ cas: c.nom, debut, fin, erreurs: [...erreurs] });
-    const err = (m) => rouge(`titre de l'accueil (${c.nom}) : ${m}`);
-    if (fin.texte !== attendu) err(`texte final « ${fin.texte} » au lieu de « ${attendu} »`);
+    if (fin.visible !== attendu) err(`texte affiché à la fin « ${fin.visible} » au lieu de « ${attendu} »`);
+    for (const [quand, e] of [['pendant', debut], ['à la fin', fin]])
+      if (e.nomAccessible !== snapshotAttendu) err(`titre lu par un lecteur d'écran ${quand} : « ${e.nomAccessible.replace(/\n/g, ' ')} » au lieu de « ${snapshotAttendu} »`);
     if (fin.curseurPresent) err('curseur encore présent à la fin');
+    if (fin.demarragePresent) err('séquence de démarrage encore affichée à la fin');
     if (c.effet) {
-      if (!debut.curseur) err("pas de curseur alors que les animations sont permises");
+      if (!debut.curseur) err('pas de curseur alors que les animations sont permises');
       if (!debut.retouche) err("pas d'effet machine à écrire alors que les animations sont permises");
-      if (c.decocher && fin.enfants !== 0) err('lettres encore découpées juste après avoir décoché la case');
-      if (c.decocher && fin.ariaLabel !== null) err('aria-label laissé sur le titre redevenu texte simple');
+      if (!debut.demarrage) err('pas de séquence de démarrage à la première visite alors que les animations sont permises');
     } else {
       if (debut.curseur || fin.curseur) err('un curseur a été créé');
       if (debut.retouche || fin.retouche) err('le titre a été retouché (effet machine à écrire)');
-      if (debut.texte !== attendu) err(`texte au chargement « ${debut.texte} » au lieu de « ${attendu} »`);
+      if (debut.demarrage || fin.demarrage) err('la séquence de démarrage a été jouée');
+      if (debut.visible !== attendu) err(`texte au chargement « ${debut.visible} » au lieu de « ${attendu} »`);
     }
     if (erreurs.length) err(`erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
     await ctx.close();
@@ -614,8 +639,8 @@ function ecrireRapport() {
     L.push('');
   }
   if (res.titre && res.titre.length) {
-    L.push("## Titre de l'accueil (machine à écrire et curseur)", '', '| Cas | Curseur créé | Titre retouché | Texte final | Erreurs |', '|---|---|---|---|---|');
-    for (const t of res.titre) L.push(`| ${t.cas} | ${t.debut.curseur || t.fin.curseur ? 'oui' : 'non'} | ${t.debut.retouche || t.fin.retouche ? 'oui' : 'non'} | ${t.fin.texte} | ${t.erreurs.length} |`);
+    L.push("## Accueil : démarrage, titre, curseur", '', '| Cas | Démarrage joué | Curseur créé | Titre retouché | Texte affiché à la fin | Lu par un lecteur d\'écran (pendant) | Erreurs |', '|---|---|---|---|---|---|---|');
+    for (const t of res.titre) L.push(`| ${t.cas} | ${t.debut.demarrage || t.fin.demarrage ? 'oui' : 'non'} | ${t.debut.curseur || t.fin.curseur ? 'oui' : 'non'} | ${t.debut.retouche || t.fin.retouche ? 'oui' : 'non'} | ${t.fin.visible} | ${t.debut.nomAccessible} | ${t.erreurs.length} |`);
     L.push('');
   }
   if (res.fonds.length) {
