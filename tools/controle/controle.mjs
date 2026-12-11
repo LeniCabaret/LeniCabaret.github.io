@@ -431,7 +431,7 @@ console.log('3 ter. Titres décryptés (Mini-SI) et compteurs (accueil) selon la
         await page.waitForTimeout(250);
         // Un compteur doit être encore en train de monter à cet instant, sinon l'arrêt en cours d'effet n'est pas exercé
         const avant = await lire(page);
-        if (Object.entries(finals).every(([a, v]) => avant.compteurs[a] === v)) err("compteurs déjà à leur valeur finale avant de décocher la case (l'essai ne prouve rien)");
+        if (!Object.entries(finals).some(([a, v]) => avant.compteurs[a] !== v && avant.compteurs[a] !== '0')) err("compteurs déjà à leur valeur finale avant de décocher la case (l'essai ne prouve rien)");
         await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
         await page.waitForTimeout(60);
         const juste = await lire(page);

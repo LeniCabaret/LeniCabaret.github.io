@@ -320,10 +320,17 @@
     }
   }
   initRadarSweeps();
+  const minuteriesCascade = []; // cascade de la carte de chaleur (section 12)
   // Case « Animations » : lignes de balayage retirées quand on la décoche, remises quand on la recoche
   document.addEventListener('portfolio-animations', (e) => {
-    if (e.detail && e.detail.autorisees) initRadarSweeps();
-    else document.querySelectorAll('.radar-scan-line').forEach(l => l.remove());
+    if (e.detail && e.detail.autorisees) { initRadarSweeps(); return; }
+    document.querySelectorAll('.radar-scan-line').forEach(l => l.remove());
+    // Tuile inclinée sous la souris : remise à plat tout de suite
+    document.querySelectorAll('.stat-tile').forEach(t => { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
+    // Cascade de la carte de chaleur en cours : cellules affichées d'un coup
+    minuteriesCascade.forEach(clearTimeout);
+    minuteriesCascade.length = 0;
+    document.querySelectorAll('.heatmap-cell.active').forEach(c => { c.style.opacity = '1'; c.style.transform = 'scale(1)'; });
   });
 
   // 11. Bouton « Retour en haut » flottant (apparaît après 600 px de défilement)
@@ -355,7 +362,7 @@
       btn.addEventListener('click', () => {
         window.scrollTo({
           top: 0,
-          behavior: prefersReducedMotion ? 'auto' : 'smooth'
+          behavior: animationsCoupees() ? 'auto' : 'smooth'
         });
         // Le bouton disparaît en haut de page : le focus part au début du contenu au lieu de retomber sur body
         const debut = document.querySelector('main[tabindex="-1"]');
@@ -397,10 +404,10 @@
       heatmapCells.forEach((cell, idx) => {
         cell.style.opacity = '0';
         cell.style.transform = 'scale(0.5)';
-        setTimeout(() => {
+        minuteriesCascade.push(setTimeout(() => {
           cell.style.opacity = '1';
           cell.style.transform = 'scale(1)';
-        }, Math.min(idx * 25, 1200));
+        }, Math.min(idx * 25, 1200)));
       });
     }
   }
