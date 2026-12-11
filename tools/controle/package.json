@@ -1,0 +1,15 @@
+{
+  "name": "controle-portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Contrôle du portfolio en une commande (voir README à la racine)",
+  "scripts": {
+    "controle": "node controle.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "chrome-launcher": "^1.1.2",
+    "lighthouse": "^12.0.0",
+    "playwright-core": "^1.48.0"
+  }
+}
