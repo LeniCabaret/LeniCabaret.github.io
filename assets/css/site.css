@@ -53,7 +53,8 @@ body {
   padding: 0;
   background: transparent;
   color: var(--text);
-  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  /* Arial avant system-ui : mêmes largeurs que Geist à 1 % près, le menu ne glisse plus quand Geist arrive */
+  font-family: 'Geist', Arial, system-ui, -apple-system, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
@@ -163,7 +164,7 @@ a:hover {
   gap: 8px;
 }
 
-/* Sous 1330 px le menu complet occupe sa propre ligne dès le premier affichage : évite que la page saute quand le bouton de recherche arrive (reste un saut vers 950-1080 px) */
+/* Sous 1330 px le menu complet occupe sa propre ligne dès le premier affichage (le bouton de recherche a sa place réservée dans le HTML, la barre ne saute plus) */
 @media (min-width: 761px) and (max-width: 1329px) {
   .topbar-nav:has(> :nth-child(8)) {
     flex-basis: 100%;

@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="assets/css/themes.css">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/fx.css">
+  <noscript><style>.fx-topo { display: none; }</style></noscript>
 </head>
 <body>
   <a href="#contenu" class="skip-link">Aller au contenu</a>
@@ -50,6 +51,7 @@
         <a href="index.html#parcours" class="nav-btn">Parcours</a>
         <a href="index.html#veille" class="nav-btn">Veille</a>
         <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
       </nav>
     </div>
   </header>
@@ -95,7 +97,7 @@
         <div class="stat-main">
           <div class="stat-number">41<span class="stat-unit">s</span></div>
         </div>
-        <p class="stat-desc">Objectif : RTO &le; 30 min (validé)</p>
+        <p class="stat-desc">Objectif : RTO &le;&#160;30 min (validé)</p>
       </article>
 
       <article class="stat-tile">
@@ -115,7 +117,7 @@
           <span class="voyant voyant-blue" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
-          <div class="stat-number">&le; 24<span class="stat-unit">h</span></div>
+          <div class="stat-number">&le;&#160;24<span class="stat-unit">h</span></div>
         </div>
         <p class="stat-desc">Rétention restic : 7 jours et 4 semaines</p>
       </article>
@@ -162,6 +164,7 @@
             </tr>
           </tbody>
         </table>
+        <figure class="fx-topo"><div class="fx-topo-place" aria-hidden="true"></div><figcaption>Flux du mini-SI Albatros (réseau NAT VMnet8, 192.168.205.0/24). Schéma d'illustration, sans mesure en direct. Survolez un lien pour voir son rôle.</figcaption></figure>
       </div>
 
       <div style="margin-top: 10px">
@@ -379,16 +382,16 @@
     <section class="panel project-section" aria-labelledby="pra-title">
       <h2 id="pra-title">Sauvegarde et PRA</h2>
       <p style="margin: 0; color: var(--text)">
-        restic sauvegarde les volumes GLPI et Zabbix vers le bucket MinIO « backups » (rétention 7 jours et 4 semaines, dépôt chiffré).
+        L'outil restic sauvegarde les volumes GLPI et Zabbix vers le bucket MinIO « backups » (rétention 7 jours et 4 semaines, dépôt chiffré).
       </p>
       <p style="margin: 0; color: var(--text)">
         Restauration testée le 08/10, avec GLPI installé : 17 643 fichiers (718,5 Mio) en 14 s, 447 tables.
       </p>
       <p style="margin: 0; color: var(--text)">
-        Objectifs RPO &le; 24 h, RTO &le; 30 min ; RTO mesuré : 41 s.
+        Objectifs RPO &le;&#160;24 h, RTO &le;&#160;30 min ; RTO mesuré : 41 s.
       </p>
       <p style="margin: 0; color: var(--text)">
-        Détail du RTO mesuré le 08/10 : arrêt de la stack 13 s, vidage des volumes 1 s, restauration 14 s (17 643 fichiers), relance 7 s, page GLPI en HTTP 200 en 6 s. RPO réel : 24 h au maximum, avec une sauvegarde quotidienne de 2 h 30 (cron).
+        Détail du RTO mesuré le 08/10 : arrêt de la stack 13 s, vidage des volumes 1 s, restauration 14 s (17 643 fichiers), relance 7 s, page GLPI en HTTP 200 en 6 s. RPO réel : 24 h au maximum, avec une sauvegarde quotidienne à 2 h 30 (cron).
       </p>
     </section>
 
@@ -419,7 +422,7 @@
         </div>
         <div class="spec-item">
           <span class="spec-key" style="color: var(--warning)">À améliorer</span>
-          <span class="spec-val">Documenter précisément la sauvegarde quotidienne de 2 h 30 (cron), aligner les IP sur le plan d'adressage, retirer l'attribut version obsolète des fichiers compose, ne plus stocker de mot de passe en clair dans les scripts.</span>
+          <span class="spec-val">Documenter précisément la sauvegarde lancée chaque jour à 2 h 30 (cron), aligner les IP sur le plan d'adressage, retirer l'attribut version obsolète des fichiers compose, ne plus stocker de mot de passe en clair dans les scripts.</span>
         </div>
         <div class="spec-item">
           <span class="spec-key" style="color: var(--warning)">Points ouverts</span>

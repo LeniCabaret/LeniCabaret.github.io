@@ -68,6 +68,10 @@
   white-space: nowrap;
   transition: border-color .2s, color .2s;
 }
+/* Place réservée dans le HTML ; visible quand fx.js a branché la palette */
+.fx-palette-bouton[data-attente] {
+  visibility: hidden;
+}
 .fx-palette-bouton:hover,
 .fx-palette-bouton:focus-visible {
   border-color: var(--accent, #4FB3C9);
@@ -224,6 +228,8 @@
 /* Schéma animé du réseau Albatros */
 .fx-topo { margin: 20px 0 0; }
 .fx-topo svg { display: block; width: 100%; height: auto; }
+/* Place du schéma réservée dans le HTML (même rapport que le viewBox) : la page ne saute pas quand fx-topologie.js le dessine */
+.fx-topo-place { aspect-ratio: 720 / 430; }
 .fx-topo figcaption { margin-top: 8px; color: var(--muted, #A7AEB6); font-size: 13px; }
 .fx-topo-hote { fill: color-mix(in srgb, var(--accent, #4FB3C9) 5%, transparent); stroke: var(--border, #2A2F36); stroke-dasharray: 6 5; }
 .fx-topo-hote-titre { fill: var(--muted, #A7AEB6); font: 600 12px var(--font-mono, monospace); }

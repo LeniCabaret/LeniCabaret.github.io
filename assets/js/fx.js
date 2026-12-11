@@ -128,7 +128,7 @@
   function copierEmail() {
     if (!navigator.clipboard) { window.location.href = 'mailto:' + EMAIL; return; }
     navigator.clipboard.writeText(EMAIL).then(function () {
-      toast('Adresse copiée : ' + EMAIL);
+      toast('Adresse copiée\u00a0: ' + EMAIL);
     }, function (err) {
       console.warn('Copie de l\'adresse impossible :', err);
       window.location.href = 'mailto:' + EMAIL;
@@ -156,7 +156,7 @@
     ajouter('Action', 'Voir mon GitHub', function () { window.open('https://github.com/LeniCabaret', '_blank', 'noopener'); });
     if (window.PortfolioThemes && window.PortfolioThemes.liste) {
       window.PortfolioThemes.liste.forEach(function (th) {
-        ajouter('Thème', th.nom, function () { window.PortfolioThemes.appliquer(th.id); toast('Thème « ' + th.nom + ' »'); });
+        ajouter('Thème', th.nom, function () { window.PortfolioThemes.appliquer(th.id); toast('Thème «\u00a0' + th.nom + '\u00a0»'); });
       });
     }
 
@@ -232,12 +232,17 @@
 
     var nav = document.querySelector('.topbar-nav');
     if (nav) {
-      var bouton = el('button', 'fx-palette-bouton');
-      bouton.type = 'button';
-      bouton.title = 'Ouvrir la palette de commandes (Ctrl+K)';
-      bouton.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd>';
+      // Le bouton est déjà dans le HTML (place réservée, invisible) : la barre ne saute plus quand il s'active
+      var bouton = nav.querySelector('.fx-palette-bouton');
+      if (!bouton) {
+        bouton = el('button', 'fx-palette-bouton');
+        bouton.type = 'button';
+        bouton.title = 'Ouvrir la palette de commandes (Ctrl+K)';
+        bouton.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd>';
+        nav.appendChild(bouton);
+      }
       bouton.addEventListener('click', ouvrir);
-      nav.appendChild(bouton);
+      bouton.removeAttribute('data-attente');
     }
   }
 
@@ -248,7 +253,7 @@
         // Sans logiciel de messagerie, le visiteur garde ainsi l'adresse dans son presse-papiers
         if (!navigator.clipboard) return;
         navigator.clipboard.writeText(EMAIL).then(function () {
-          toast('Adresse copiée : ' + EMAIL);
+          toast('Adresse copiée\u00a0: ' + EMAIL);
         }, function (err) {
           console.warn('Copie de l’adresse impossible :', err);
         });
