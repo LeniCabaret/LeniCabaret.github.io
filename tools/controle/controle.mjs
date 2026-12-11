@@ -19,14 +19,10 @@
    Tout tourne sans fenêtre (Chrome headless) : rien ne passe au premier plan. */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { dirname, join, extname, resolve, normalize, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const ICI = dirname(fileURLToPath(import.meta.url));
-const RACINE = resolve(ICI, '..', '..');
-const DIST = join(RACINE, 'dist');
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { ICI, RACINE, PAGES, VUES, THEMES, FONDS_UNIS, ARGS_RENDU, HEURE_FIGEE, dependances, construire, demarrerServeur, horodatage as horodatageDe,
+  nouvellePage as nouvellePageCommune, capturer, charger, ecouterErreurs, comparerImages } from './commun.mjs';
 
 // ---------- Options ----------
 const args = process.argv.slice(2);
@@ -41,40 +37,21 @@ if (OPT.comparer && !existsSync(join(OPT.comparer, 'captures'))) {
 }
 
 // ---------- Dépendances (installées dans tools/controle/node_modules) ----------
-if (!existsSync(join(ICI, 'node_modules', 'playwright-core'))) {
-  console.log('Installation des dépendances du contrôle (npm ci, une seule fois)…');
-  const r = spawnSync('npm ci --no-audit --no-fund', { cwd: ICI, stdio: 'inherit', shell: true });
-  if (r.status !== 0) { console.error('ERREUR : npm ci a échoué'); process.exit(2); }
-}
+if (!dependances()) { console.error('ERREUR : npm ci a échoué'); process.exit(2); }
 const { chromium } = await import('playwright-core');
 const axeSource = readFileSync(join(ICI, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
 
 // ---------- Réglages ----------
-const PAGES = [
-  { nom: 'index', chemin: '/' },
-  { nom: 'e5', chemin: '/e5.html' },
-  { nom: 'mini-si', chemin: '/mini-si-albatros.html' },
-  // La 404 est ouverte sur une adresse inconnue (statut 404, comme GitHub Pages) ; Lighthouse refuse un statut 404 et lit /404.html.
-  { nom: 'introuvable', chemin: '/page-qui-n-existe-pas', statutAttendu: 404, cheminLighthouse: '/404.html' },
-];
-const VUES = {
-  bureau: { viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 },
-  telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
-};
-const THEMES = ['sombre', 'clair', 'contraste-eleve', 'acrylique', 'tons-de-gris', 'neon-arcade', 'terminal-retro',
-  'aurore', 'carbone', 'papier', 'synthwave', 'bretagne', 'console-de-poche', 'volcan', 'abysses', 'halloween', 'noel'];
+// Pages, vues, 17 thèmes, fonds unis : commun.mjs
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // Lighthouse : sous ce score → rouge ; perf entre SEUIL_PERF_ROUGE et 90 → attention seulement (mesure locale variable).
 const SEUIL_LH = { accessibility: 100, 'best-practices': 90, seo: 90 };
 const SEUIL_PERF_ROUGE = 80;
-// Fond voulu uni de la couleur de la page (fond-worker.js : contraste élevé = noir plein) : masquer le canvas n'y change rien.
-const FONDS_UNIS = ['contraste-eleve'];
 const BRUIT_PIXELS = 10; // comparaison des captures : écart toléré
 
 // ---------- Rapport ----------
 const maintenant = new Date();
-const p2 = (n) => String(n).padStart(2, '0');
-const horodatage = `${maintenant.getFullYear()}-${p2(maintenant.getMonth() + 1)}-${p2(maintenant.getDate())}_${p2(maintenant.getHours())}h${p2(maintenant.getMinutes())}m${p2(maintenant.getSeconds())}`;
+const horodatage = horodatageDe(maintenant);
 const DOSSIER = join(ICI, 'rapports', horodatage);
 const DOSSIER_CAPTURES = join(DOSSIER, 'captures');
 mkdirSync(DOSSIER_CAPTURES, { recursive: true });
@@ -87,108 +64,21 @@ const attention = (m) => { attentions.push(m); console.log('  ! ' + m); };
 
 // ---------- 1. Build ----------
 console.log('1. Build (py tools/build.py)');
-const build = spawnSync('py', ['tools/build.py'], { cwd: RACINE, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
-if (build.status !== 0) {
-  console.log(build.stdout, build.stderr);
-  rouge('Le build a échoué : ' + (build.error ? build.error.message : ((build.stderr || '') + (build.stdout || '')).trim().split('\n').pop()));
+const erreurBuild = construire();
+if (erreurBuild) {
+  rouge('Le build a échoué : ' + erreurBuild);
   ecrireRapport();
   process.exit(1);
 }
 console.log('  ✓ build vert');
 
-// ---------- 2. Serveur local sur dist/ ----------
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
-  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.ico': 'image/x-icon', '.json': 'application/json' };
-const serveur = createServer((req, rep) => {
-  let chemin;
-  try { chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { rep.writeHead(400); rep.end(); return; }
-  if (chemin.endsWith('/')) chemin += 'index.html';
-  const fichier = normalize(join(DIST, chemin));
-  if (!fichier.startsWith(DIST + sep) || !existsSync(fichier) || !statSync(fichier).isFile()) {
-    // Comme GitHub Pages : 404.html avec le statut 404
-    rep.writeHead(404, { 'Content-Type': TYPES['.html'] });
-    rep.end(readFileSync(join(DIST, '404.html')));
-    return;
-  }
-  rep.writeHead(200, { 'Content-Type': TYPES[extname(fichier).toLowerCase()] || 'application/octet-stream' });
-  rep.end(readFileSync(fichier));
-});
-await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
-const BASE = `http://127.0.0.1:${serveur.address().port}`;
+// ---------- 2. Serveur local sur dist/ (répond comme GitHub Pages) ----------
+const { serveur, BASE } = await demarrerServeur();
 console.log(`2. Serveur local : ${BASE}`);
 
-// Rendu figé pour des captures identiques d'une fois sur l'autre : sans GPU (le lissage des coins arrondis variait), couleurs sRGB, texte sans sous-pixels.
-const ARGS_RENDU = ['--disable-gpu', '--force-color-profile=srgb', '--disable-lcd-text', '--font-render-hinting=none'];
 const navigateur = await chromium.launch({ channel: 'chrome', headless: true, args: ARGS_RENDU });
-
-const HEURE_FIGEE = new Date('2026-12-11T10:00:00'); // horloge du bandeau et calcul de l'âge (site.js)
-const HASARD_FIXE = '(function(){var g=12345;Math.random=function(){g=(g*1103515245+12345)%2147483648;return g/2147483648;};})();';
-
-async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', animations = false, demarrage = false } = {}) {
-  const ctx = await navigateur.newContext({ ...VUES[vue], reducedMotion: mouvement, locale: 'fr-FR' });
-  // Hasard rejoué à l'identique (fond en réseau de points tiré au hasard, dans la page et dans son worker) :
-  // sans ça deux captures du même code diffèrent de quelques centaines de pixels.
-  await ctx.addInitScript(HASARD_FIXE);
-  await ctx.route('**/fond-worker.js', async (route) => {
-    const r = await route.fetch();
-    route.fulfill({ response: r, body: HASARD_FIXE + ';' + (await r.text()) });
-  });
-  await ctx.addInitScript(([t, anim, demarrage]) => {
-    try {
-      localStorage.setItem('portfolio-theme', t);
-      localStorage.setItem('portfolio-animations', anim ? 'true' : 'false');
-      // Séquence de démarrage de fx.js déjà vue dans la session, sauf si on veut la tester
-      if (!demarrage) sessionStorage.setItem('lc01-boot', '1');
-    } catch (e) { /* stockage refusé */ }
-  }, [theme, animations, demarrage]);
-  const page = await ctx.newPage();
-  // Heure figée (l'horloge du bandeau change sinon d'une capture à l'autre) ; les minuteries continuent de tourner.
-  await page.clock.setFixedTime(HEURE_FIGEE);
-  return { ctx, page };
-}
-
-// Capture stable : animations CSS arrêtées (option de Playwright) et animations SVG (paquets du schéma Mini-SI) figées à 0 s.
-// Le fond dessiné en canvas (points tirés au hasard, position selon l'instant du dessin) est masqué : il bouge d'une capture à l'autre.
-// Les images différées (loading="lazy") sont chargées avant la capture pleine page.
-async function capturer(page, opts) {
-  await page.evaluate(async () => {
-    document.querySelectorAll('svg').forEach((s) => { if (s.pauseAnimations) { s.pauseAnimations(); s.setCurrentTime(0); } });
-    const fond = document.getElementById('fond-theme');
-    if (fond) fond.style.visibility = 'hidden';
-    const imgs = [...document.images];
-    imgs.forEach((i) => { i.loading = 'eager'; });
-    await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((ok) => { i.onload = i.onerror = ok; }))));
-    await Promise.all(imgs.map((i) => i.decode().catch(() => {})));
-  });
-  await page.screenshot({ animations: 'disabled', ...opts });
-}
-
-async function charger(page, url) {
-  const r = await page.goto(url, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForLoadState('networkidle').catch(() => {});
-  await page.waitForTimeout(400);
-  return r;
-}
-
-// Erreurs de la page et de ses workers (fond-worker.js) : console.error, exceptions non rattrapées, ressources en échec.
-// Une exception non rattrapée dans le worker remonte par workerFond.onerror (themes.js), qui l'écrit en console.error de la page.
-function ecouterErreurs(page, baseExclue) {
-  const erreurs = [], requetes = [];
-  // « Failed to load resource » double les requêtes suivies ci-dessous (et la 404 voulue de la page 404) : ignoré ici.
-  page.on('console', (m) => {
-    if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) erreurs.push(m.text());
-    // Repli du fond sur le fil principal quand le worker ne démarre pas (themes.js) : avertissement seulement, compté comme erreur
-    else if (m.type() === 'warning' && /Web Worker/.test(m.text())) erreurs.push('Avertissement : ' + m.text());
-  });
-  page.on('pageerror', (e) => erreurs.push('Exception : ' + e.message));
-  page.on('worker', (w) => w.on('console', (m) => { if (m.type() === 'error') erreurs.push(`Worker ${w.url().split('/').pop()} : ${m.text()}`); }));
-  page.on('requestfailed', (r) => requetes.push(`${r.url()} (${r.failure()?.errorText})`));
-  page.on('response', (r) => { if (r.status() >= 400 && r.url() !== baseExclue) requetes.push(`${r.url()} → ${r.status()}`); });
-  return { erreurs, requetes };
-}
+// Contexte au rendu reproductible (hasard rejoué, heure figée, thème et case « Animations » posés) : commun.mjs
+const nouvellePage = (vue, options) => nouvellePageCommune(navigateur, vue, options);
 
 async function lancerAxe(page, regles) {
   await page.addScriptTag({ content: axeSource });
@@ -727,28 +617,7 @@ if (OPT.comparer) {
   for (const f of readdirSync(DOSSIER_CAPTURES).filter((x) => x.endsWith('.png') && !x.startsWith('fond-'))) {
     const ancien = join(OPT.comparer, 'captures', f);
     if (!existsSync(ancien)) { rouge(`comparaison : ${f} absente de la référence`); continue; }
-    const a = readFileSync(ancien).toString('base64');
-    const b = readFileSync(join(DOSSIER_CAPTURES, f)).toString('base64');
-    const r = await page.evaluate(async ([a, b]) => {
-      const charge = (s) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/png;base64,' + s; });
-      const [ia, ib] = await Promise.all([charge(a), charge(b)]);
-      const w = Math.max(ia.width, ib.width), h = Math.max(ia.height, ib.height);
-      const lire = (img) => { const c = new OffscreenCanvas(w, h); const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, w, h).data; };
-      const da = lire(ia), db = lire(ib);
-      const sortie = new OffscreenCanvas(w, h); const sx = sortie.getContext('2d'); sx.drawImage(ib, 0, 0); sx.fillStyle = 'rgba(255,255,255,0.75)'; sx.fillRect(0, 0, w, h);
-      const img = sx.getImageData(0, 0, w, h);
-      let n = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
-      for (let i = 0; i < da.length; i += 4) {
-        if (Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2])) > 2) {
-          n++; const p = i / 4, x = p % w, y = (p - x) / w;
-          x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-          img.data[i] = 255; img.data[i + 1] = 0; img.data[i + 2] = 0; img.data[i + 3] = 255;
-        }
-      }
-      let png = null;
-      if (n) { sx.putImageData(img, 0, 0); const blob = await sortie.convertToBlob({ type: 'image/png' }); const t = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < t.length; i += 0x8000) s += String.fromCharCode.apply(null, t.subarray(i, i + 0x8000)); png = btoa(s); }
-      return { taille: [ia.width, ia.height, ib.width, ib.height], n, zone: n ? [x0, y0, x1, y1] : null, png };
-    }, [a, b]);
+    const r = await comparerImages(page, readFileSync(ancien), readFileSync(join(DOSSIER_CAPTURES, f)));
     const memeTaille = r.taille[0] === r.taille[2] && r.taille[1] === r.taille[3];
     res.comparaison.push({ capture: f, pixels: r.n, zone: r.zone, memeTaille, tailles: r.taille });
     // Jusqu'à 10 pixels isolés : bruit de rendu (lissage des polices), compté comme identique mais noté dans resultats.json.
