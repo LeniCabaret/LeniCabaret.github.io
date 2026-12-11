@@ -5,7 +5,8 @@
    3. Titres de section « décryptés » à l'apparition
    4. Palette de commandes (Ctrl+K ou /) : sections, pages, thèmes, actions
    5. Copie de l'adresse e-mail avec notification
-   Autonome, sans dépendance. Tout mouvement est coupé en prefers-reduced-motion.
+   Autonome, sans dépendance. Tout mouvement est coupé en prefers-reduced-motion ;
+   démarrage et titres décryptés le sont aussi quand la case « Animations » (themes.js) est décochée.
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,6 +14,9 @@
   var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var EMAIL = 'cabaret.leni@gmail.com';
 
+  function animCoupees() {
+    return !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+  }
   function lireSession(cle) {
     try { return window.sessionStorage.getItem(cle); } catch (e) { return null; }
   }
@@ -30,8 +34,7 @@
   function demarrage() {
     // Accueil seulement, et jamais quand on vise une section précise : un lien direct doit s'afficher tout de suite.
     // Jamais non plus quand la case « Animations » (themes.js) est décochée ; la décocher pendant la séquence l'arrête.
-    var animCoupees = !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
-    if (reduit || animCoupees || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
+    if (reduit || animCoupees() || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
     ecrireSession('lc01-boot', '1');
     var idTheme = document.documentElement.dataset.theme || 'sombre';
     var listeThemes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
@@ -94,8 +97,9 @@
   }
 
   /* ---------- 3. Titres décryptés ---------- */
+  // Case « Animations » décochée : aucun titre décrypté ; la décocher pendant un effet rend aussitôt le titre final.
   function decryptage() {
-    if (reduit || !('IntersectionObserver' in window)) return;
+    if (reduit || animCoupees() || !('IntersectionObserver' in window)) return;
     var signes = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_';
     var obs = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (e) {
@@ -107,6 +111,7 @@
         t.setAttribute('aria-label', final);
         var debut = performance.now(), duree = 550;
         (function pas(now) {
+          if (animCoupees()) { t.textContent = final; t.removeAttribute('aria-label'); return; }
           var p = Math.min(1, (now - debut) / duree), n = Math.floor(final.length * p), s = '';
           for (var k = 0; k < final.length; k += 1) {
             s += (k < n || /\s/.test(final[k])) ? final[k] : signes[Math.floor(Math.random() * signes.length)];
@@ -117,6 +122,9 @@
       });
     }, { threshold: 0.6 });
     document.querySelectorAll('main h2').forEach(function (t) { obs.observe(t); });
+    document.addEventListener('portfolio-animations', function (e) {
+      if (!(e.detail && e.detail.autorisees)) obs.disconnect(); // plus aucun titre à décrypter ensuite
+    });
   }
 
   /* ---------- 5. Notification ---------- */

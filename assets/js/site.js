@@ -31,14 +31,25 @@
   const currentAge = computeAge(birthDate);
   const benevolatYears = computeYearsSince(2016);
 
+  // Effets coupés (texte final d'emblée) si prefers-reduced-motion ou si la case « Animations » (themes.js) est décochée ;
+  // décocher la case pendant un effet l'arrête aussitôt (compteurs, titre de l'accueil).
+  function animationsCoupees() {
+    return prefersReducedMotion ||
+      !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+  }
+
   // 4. Animation des compteurs numériques (montée progressive)
   function animateValue(element, start, end, duration) {
-    if (prefersReducedMotion || duration <= 0) {
+    if (animationsCoupees() || duration <= 0) {
       element.textContent = String(end);
       return;
     }
     const startTime = performance.now();
     function update(now) {
+      if (animationsCoupees()) { // case décochée pendant la montée
+        element.textContent = String(end);
+        return;
+      }
       const progress = Math.min((now - startTime) / duration, 1);
       const easeOutQuad = 1 - (1 - progress) * (1 - progress);
       const current = Math.floor(start + (end - start) * easeOutQuad);
@@ -60,14 +71,14 @@
   function initStatsTiles() {
     try {
       if (uptimeEl) {
-        if (prefersReducedMotion) {
+        if (animationsCoupees()) {
           uptimeEl.textContent = String(currentAge);
         } else {
           uptimeEl.textContent = '0';
         }
       }
       if (benevolatEl) {
-        if (prefersReducedMotion) {
+        if (animationsCoupees()) {
           benevolatEl.textContent = String(benevolatYears);
         } else {
           benevolatEl.textContent = '0';
@@ -75,7 +86,7 @@
       }
       if (e5El) {
         const totalE5 = parseInt(e5El.getAttribute('data-count') || '22', 10);
-        if (prefersReducedMotion) {
+        if (animationsCoupees()) {
           e5El.textContent = String(totalE5);
         } else {
           e5El.textContent = '0';
@@ -87,13 +98,19 @@
   }
   initStatsTiles();
 
-  // 6. Titre « Léni Cabaret » : apparition lettre par lettre et curseur clignotant
-  // Coupés, texte final affiché d'emblée, si prefers-reduced-motion ou si la case « Animations » (themes.js) est décochée ;
-  // décocher la case pendant l'effet l'arrête aussitôt.
-  function animationsCoupees() {
-    return prefersReducedMotion ||
-      !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+  // Valeurs finales des compteurs d'un coup (impression, case « Animations » décochée, navigateur sans IntersectionObserver)
+  function afficherValeursFinales() {
+    if (uptimeEl) uptimeEl.textContent = String(currentAge);
+    if (benevolatEl) benevolatEl.textContent = String(benevolatYears);
+    if (e5El) e5El.textContent = e5El.getAttribute('data-count') || '22';
   }
+  // Case décochée : les compteurs encore à 0 (hors écran) prennent tout de suite leur valeur
+  document.addEventListener('portfolio-animations', (e) => {
+    if (!(e.detail && e.detail.autorisees)) afficherValeursFinales();
+  });
+
+  // 6. Titre « Léni Cabaret » : apparition lettre par lettre et curseur clignotant
+  // Coupés (texte final d'emblée) par animationsCoupees() comme les compteurs ; décocher la case pendant l'effet l'arrête aussitôt.
 
   function initHeroTitleTypewriter() {
     try {
@@ -380,11 +397,7 @@
   }
 
   // Impression : afficher directement les valeurs finales des compteurs
-  window.addEventListener('beforeprint', () => {
-    if (uptimeEl) uptimeEl.textContent = String(currentAge);
-    if (benevolatEl) benevolatEl.textContent = String(benevolatYears);
-    if (e5El) e5El.textContent = e5El.getAttribute('data-count') || '22';
-  });
+  window.addEventListener('beforeprint', afficherValeursFinales);
 
   if ('IntersectionObserver' in window) {
     try {
@@ -427,9 +440,7 @@
     }
   } else {
     // Repli pour navigateurs anciens ou sans IntersectionObserver
-    if (uptimeEl) uptimeEl.textContent = String(currentAge);
-    if (benevolatEl) benevolatEl.textContent = String(benevolatYears);
-    if (e5El) e5El.textContent = e5El.getAttribute('data-count') || '22';
+    afficherValeursFinales();
     document.querySelectorAll('.hist-bar, .gantt-bar').forEach(el => el.classList.add('grown'));
   }
 

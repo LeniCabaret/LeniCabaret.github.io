@@ -6,6 +6,7 @@
 
    Étapes : build (py tools/build.py) → serveur local sur dist/ → pour chaque page :
    liens internes et ancres, liens externes, erreurs console et requêtes en échec,
+   effets selon la case « Animations » (titre de l'accueil, titres décryptés, compteurs),
    axe (WCAG 2.2 A/AA) bureau 1366 px et téléphone 390 px, contraste des 17 thèmes,
    débordement horizontal à 390 px, captures pleine page (bureau, téléphone, états ouverts),
    Lighthouse bureau et téléphone. Écrit tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/rapport.md
@@ -122,6 +123,7 @@ console.log(`2. Serveur local : ${BASE}`);
 const ARGS_RENDU = ['--disable-gpu', '--force-color-profile=srgb', '--disable-lcd-text', '--font-render-hinting=none'];
 const navigateur = await chromium.launch({ channel: 'chrome', headless: true, args: ARGS_RENDU });
 
+const HEURE_FIGEE = new Date('2026-12-11T10:00:00'); // horloge du bandeau et calcul de l'âge (site.js)
 const HASARD_FIXE = '(function(){var g=12345;Math.random=function(){g=(g*1103515245+12345)%2147483648;return g/2147483648;};})();';
 
 async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', animations = false, demarrage = false } = {}) {
@@ -143,7 +145,7 @@ async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', anima
   }, [theme, animations, demarrage]);
   const page = await ctx.newPage();
   // Heure figée (l'horloge du bandeau change sinon d'une capture à l'autre) ; les minuteries continuent de tourner.
-  await page.clock.setFixedTime(new Date('2026-12-11T10:00:00'));
+  await page.clock.setFixedTime(HEURE_FIGEE);
   return { ctx, page };
 }
 
@@ -419,6 +421,151 @@ console.log("3 bis. Accueil : démarrage, titre et curseur selon la case « Anim
   }
 }
 
+// ---------- 3 ter. Titres de section « décryptés » (fx.js) et compteurs de l'accueil (site.js) ----------
+// Comme le titre de l'accueil : coupés (valeur ou texte final d'emblée) si la case « Animations » est décochée ou si
+// prefers-reduced-motion, joués sinon ; décocher la case pendant l'effet rend aussitôt le texte final, et plus rien ne bouge ensuite.
+// Titres testés sur la page Mini-SI (titres simples ; ceux de l'accueil et de l'E5 contiennent des badges et ne sont pas décryptés).
+console.log('3 ter. Titres décryptés (Mini-SI) et compteurs (accueil) selon la case « Animations »');
+{
+  const htmlAccueil = await (await fetch(BASE + '/')).text();
+  // Valeurs finales à l'heure figée de nouvellePage : âge depuis le 20/07/1998, années de bénévolat depuis 2016 (site.js)
+  const h = HEURE_FIGEE;
+  const age = h.getFullYear() - 1998 - ((h.getMonth() < 6 || (h.getMonth() === 6 && h.getDate() < 20)) ? 1 : 0);
+  const finals = {
+    'data-stat-uptime': String(age),
+    'data-stat-benevolat': String(h.getFullYear() - 2016),
+    'data-stat-e5': (htmlAccueil.match(/data-stat-e5[^>]*data-count="(\d+)"/) || [])[1] || '?',
+  };
+  // Espion armé à la fin de l'analyse du HTML, avant les scripts différés : textes d'origine des titres,
+  // nombre de retouches des titres, valeurs successives affichées par chaque compteur
+  const espion = () => {
+    window.__fx = { originaux: [], retouchesTitres: 0, valeurs: {} };
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive') return;
+      window.__fx.originaux = [...document.querySelectorAll('main h2')].map((t) => t.textContent);
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          const e = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+          if (!e || !e.closest) continue;
+          if (e.closest('main h2')) window.__fx.retouchesTitres++;
+          const c = e.closest('[data-stat-uptime],[data-stat-benevolat],[data-stat-e5]');
+          if (c) {
+            const cle = ['data-stat-uptime', 'data-stat-benevolat', 'data-stat-e5'].find((a) => c.hasAttribute(a));
+            const l = (window.__fx.valeurs[cle] = window.__fx.valeurs[cle] || []);
+            if (l[l.length - 1] !== c.textContent) l.push(c.textContent);
+          }
+        }
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+  };
+  const lire = (page) => page.evaluate(() => {
+    const titres = [...document.querySelectorAll('main h2')];
+    const compteurs = {};
+    for (const a of ['data-stat-uptime', 'data-stat-benevolat', 'data-stat-e5']) {
+      const c = document.querySelector(`[${a}]`);
+      if (c) compteurs[a] = c.textContent;
+    }
+    return {
+      ...window.__fx,
+      valeurs: JSON.parse(JSON.stringify(window.__fx.valeurs)),
+      titres: titres.map((t) => t.textContent),
+      ariaLabels: titres.filter((t) => t.hasAttribute('aria-label')).length,
+      compteurs,
+    };
+  });
+  // Fait apparaître chaque titre (l'effet part à 60 % de visibilité) puis revient en haut
+  const parcourir = (page) => page.evaluate(async () => {
+    for (const t of document.querySelectorAll('main h2')) {
+      t.scrollIntoView({ block: 'center' });
+      await new Promise((ok) => setTimeout(ok, 120));
+    }
+    window.scrollTo(0, 0);
+  });
+  const cas = [
+    { nom: 'case « Animations » décochée', mouvement: 'no-preference', animations: false, effet: false },
+    { nom: 'prefers-reduced-motion', mouvement: 'reduce', animations: true, effet: false },
+    { nom: 'animations permises', mouvement: 'no-preference', animations: true, effet: true },
+    { nom: 'case décochée pendant les effets', mouvement: 'no-preference', animations: true, effet: true, decocher: true },
+  ];
+  res.animations = [];
+  for (const c of cas) {
+    const ligne = { cas: c.nom };
+    // Titres décryptés : page Mini-SI
+    {
+      const { ctx, page } = await nouvellePage('bureau', { mouvement: c.mouvement, animations: c.animations });
+      const { erreurs } = ecouterErreurs(page, BASE + '/mini-si-albatros.html');
+      await ctx.addInitScript(espion);
+      await page.goto(BASE + '/mini-si-albatros.html', { waitUntil: 'load' });
+      const err = (m) => rouge(`titres Mini-SI (${c.nom}) : ${m}`);
+      if (c.decocher) {
+        // Un titre en cours de décryptage (effet de 550 ms), puis la case décochée
+        await page.evaluate(() => document.querySelectorAll('main h2')[1].scrollIntoView({ block: 'center' }));
+        await page.waitForTimeout(150);
+        const pendant = await lire(page);
+        if (!pendant.retouchesTitres) err("aucun titre en cours de décryptage avant de décocher la case (l'essai ne prouve rien)");
+        await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
+        await page.waitForTimeout(60); // une image au plus
+        const juste = await lire(page);
+        if (juste.titres.join('|') !== juste.originaux.join('|')) err(`titre encore brouillé juste après avoir décoché la case : ${juste.titres.filter((t, i) => t !== juste.originaux[i]).join(' ; ')}`);
+        await page.evaluate(() => { window.__fx.retouchesTitres = 0; });
+        await parcourir(page);
+        await page.waitForTimeout(700);
+        const apres = await lire(page);
+        if (apres.retouchesTitres) err(`${apres.retouchesTitres} retouche(s) de titres après avoir décoché la case`);
+        ligne.titres = { retouches: pendant.retouchesTitres, apres: apres.retouchesTitres };
+      } else {
+        await parcourir(page);
+        await page.waitForTimeout(800); // dernier effet fini
+        const fin = await lire(page);
+        if (c.effet && !fin.retouchesTitres) err("aucun titre décrypté alors que les animations sont permises");
+        if (!c.effet && fin.retouchesTitres) err(`${fin.retouchesTitres} retouche(s) des titres alors que l'effet doit être coupé`);
+        ligne.titres = { retouches: fin.retouchesTitres };
+      }
+      const fin = await lire(page);
+      if (!fin.originaux.length) err('aucun titre h2 dans main');
+      if (fin.titres.join('|') !== fin.originaux.join('|')) err(`titres finaux différents du HTML : ${fin.titres.filter((t, i) => t !== fin.originaux[i]).join(' ; ')}`);
+      if (fin.ariaLabels) err(`${fin.ariaLabels} aria-label laissé(s) sur les titres`);
+      if (erreurs.length) err(`erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+      await ctx.close();
+    }
+    // Compteurs : accueil (tuiles en haut de page, montée de 0,8 à 0,9 s dès le chargement)
+    {
+      const { ctx, page } = await nouvellePage('bureau', { mouvement: c.mouvement, animations: c.animations });
+      const { erreurs } = ecouterErreurs(page, BASE + '/');
+      await ctx.addInitScript(espion);
+      await page.goto(BASE + '/', { waitUntil: 'load' });
+      const err = (m) => rouge(`compteurs de l'accueil (${c.nom}) : ${m}`);
+      const intermediaires = (v) => Object.entries(v.valeurs).flatMap(([a, l]) => l.filter((x) => x !== finals[a]).map((x) => `${a}=${x}`));
+      if (c.decocher) {
+        await page.waitForTimeout(250);
+        await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
+        await page.waitForTimeout(60);
+        const juste = await lire(page);
+        for (const [a, v] of Object.entries(finals)) if (juste.compteurs[a] !== v) err(`${a} affiche « ${juste.compteurs[a]} » juste après avoir décoché la case au lieu de « ${v} »`);
+        if (!intermediaires(juste).length) err("aucun compteur en train de monter avant de décocher la case (l'essai ne prouve rien)");
+        await page.evaluate(() => { window.__fx.valeurs = {}; });
+        await page.waitForTimeout(1200);
+        const apres = await lire(page);
+        if (Object.keys(apres.valeurs).length) err(`un compteur bouge encore après avoir décoché la case : ${JSON.stringify(apres.valeurs)}`);
+        ligne.compteurs = { intermediaires: intermediaires(juste).length };
+      } else {
+        await page.waitForTimeout(1500);
+        const fin = await lire(page);
+        const inter = intermediaires(fin);
+        if (c.effet && !inter.length) err('aucune montée des compteurs alors que les animations sont permises');
+        if (!c.effet && inter.length) err(`valeurs intermédiaires affichées alors que l'effet doit être coupé : ${inter.slice(0, 6).join(', ')}`);
+        ligne.compteurs = { intermediaires: inter.length };
+      }
+      const fin = await lire(page);
+      for (const [a, v] of Object.entries(finals)) if (fin.compteurs[a] !== v) err(`${a} affiche « ${fin.compteurs[a]} » à la fin au lieu de « ${v} »`);
+      ligne.valeursFinales = fin.compteurs;
+      if (erreurs.length) err(`erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+      await ctx.close();
+    }
+    res.animations.push(ligne);
+  }
+}
+
 // Liens internes : fichier présent + ancre présente
 console.log('4. Liens internes');
 let nbInternes = 0;
@@ -652,6 +799,11 @@ function ecrireRapport() {
   if (res.titre && res.titre.length) {
     L.push("## Accueil : démarrage, titre, curseur", '', '| Cas | Démarrage joué | Curseur créé | Titre retouché | Texte affiché à la fin | Lu par un lecteur d\'écran (pendant) | Erreurs |', '|---|---|---|---|---|---|---|');
     for (const t of res.titre) L.push(`| ${t.cas} | ${t.debut.demarrage || t.fin.demarrage ? 'oui' : 'non'} | ${t.debut.curseur || t.fin.curseur ? 'oui' : 'non'} | ${t.debut.retouche || t.fin.retouche ? 'oui' : 'non'} | ${t.fin.visible} | ${t.debut.nomAccessible} | ${t.erreurs.length} |`);
+    L.push('');
+  }
+  if (res.animations && res.animations.length) {
+    L.push('## Titres décryptés (Mini-SI) et compteurs (accueil)', '', '| Cas | Retouches des titres | Valeurs intermédiaires des compteurs | Valeurs finales |', '|---|---|---|---|');
+    for (const a of res.animations) L.push(`| ${a.cas} | ${a.titres ? a.titres.retouches + (a.titres.apres !== undefined ? ' (puis ' + a.titres.apres + ')' : '') : '—'} | ${a.compteurs ? a.compteurs.intermediaires : '—'} | ${a.valeursFinales ? Object.values(a.valeursFinales).join(' / ') : '—'} |`);
     L.push('');
   }
   if (res.fonds.length) {
