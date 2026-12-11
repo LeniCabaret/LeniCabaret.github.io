@@ -89,6 +89,7 @@ La première fois, le script installe ses dépendances dans `tools/controle/node
 1. build (`py tools/build.py`), puis un petit serveur local sur `dist/` qui répond comme GitHub Pages (404.html avec le statut 404) ;
 2. pour les 4 pages (accueil, E5, Mini-SI, page introuvable), en bureau 1366 px et en téléphone 390 px : statut HTTP, erreurs de la console (y compris celles du worker du fond, `fond-worker.js`), ressources en échec, axe (WCAG 2.2 A et AA), débordement horizontal ;
 3. accueil : séquence de démarrage, titre en machine à écrire et curseur absents (texte final d'emblée) quand la case « Animations » est décochée ou avec prefers-reduced-motion, présents sinon (première visite), arrêtés aussitôt quand on décoche la case pendant les effets ; le titre est toujours lu en entier par un lecteur d'écran, jamais lettre par lettre (« 3 bis » à l'écran) ;
+   de même, les titres de section « décryptés » (page Mini-SI) et les compteurs de l'accueil : coupés par la case ou prefers-reduced-motion, joués sinon, rendus aussitôt à leur texte ou valeur finale quand on décoche la case (« 3 ter » à l'écran) ;
 4. liens internes (fichier présent et ancre `#…` présente dans la page visée) et liens externes ;
 5. contraste (axe) sur les 4 pages dans chacun des 17 thèmes ;
 6. fond animé visible, animations permises (canvas non masqué ; « 6 bis » à l'écran) : dans chacun des 17 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner (plus de 10 pixels changent quand on le masque), bouger (plus de 10 pixels changent en 2 s) et ne produire ni erreur ni repli hors worker ; Contraste élevé, dont le fond est voulu noir uni et fixe, n'est pas soumis aux deux tests de pixels ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
@@ -102,6 +103,21 @@ Options :
 - `--rapide` : sans Lighthouse ni passage des 17 thèmes (fond vérifié en thème sombre sur l'accueil seulement ; environ 1 minute) ;
 - `--sans-externes` : ne vérifie pas les liens vers d'autres sites ;
 - `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué dans les captures comparées, la transparence des panneaux y est comparée sur le fond uni du thème (le fond lui-même est vérifié à l'étape 6). Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
+
+### Autres navigateurs et lecteur d'écran
+
+Deux contrôles complémentaires, sans fenêtre, avec le même rapport daté dans `tools/controle/rapports/` et la même dernière ligne `BILAN : …` :
+
+```bash
+node tools/controle/node_modules/playwright-core/cli.js install firefox webkit   # une seule fois
+node tools/controle/navigateurs.mjs      # Firefox et WebKit comparés à Chrome (environ 10 minutes ; --rapide : 2 minutes)
+node tools/controle/lecteur-ecran.mjs    # lecteur d'écran simulé (environ 1 minute)
+```
+
+- `navigateurs.mjs` : dans Chrome, Firefox et WebKit (moteur de Safari), les 4 pages en bureau et téléphone (statut, erreurs de la console et du worker du fond, requêtes en échec, images cassées, polices employées et chargées, débordement horizontal, palette, visionneuse et paramètres d'affichage qui s'ouvrent, prennent le focus et se ferment à Échap), les 17 thèmes (thème appliqué, contraste axe sur les 4 pages) et le fond animé des 17 thèmes dans Firefox et WebKit. Les captures sont comparées à celles de Chrome : hauteur de page, position des titres, part de pixels différents (le texte est lissé différemment d'un moteur à l'autre : quelques % sont normaux) ; un écart notable n'est qu'« à regarder », avec l'image des écarts dans `ecarts/`.
+- `lecteur-ecran.mjs` : arbre d'accessibilité de Playwright de chaque page (bureau et téléphone), enregistré brut (`arbre-*.yml`) et en lecture linéaire en français (`lecture-*.txt`, à relire comme on l'écouterait) ; vérifie un seul titre de niveau 1 et aucun niveau sauté, titres, liens, boutons, champs et images nommés, repères (bannière, contenu principal, pied de page, navigation nommée), pas deux liens de même nom vers des adresses différentes ni de lien au nom vague, pas de mots collés pour un lecteur d'écran (« 28ans ») ; parcours complet au clavier (chaque arrêt visible, nommé, hors d'un bloc `aria-hidden`, avec un indicateur de focus) ; palette, visionneuse et paramètres d'affichage annoncés comme fenêtres nommées, focus placé dedans puis rendu.
+
+Les trois scripts partagent `tools/controle/commun.mjs` (pages, vues, thèmes, serveur local, rendu figé, captures stables, comparaison d'images).
 
 ---
 

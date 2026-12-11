@@ -88,7 +88,7 @@
           <span class="voyant voyant-green" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
-          <div class="stat-number"><span data-stat-uptime data-birth="1998-07-20">--</span><span class="stat-unit">ans</span></div>
+          <div class="stat-number"><span data-stat-uptime data-birth="1998-07-20">--</span><span class="sr-only">&#160;</span><span class="stat-unit">ans</span></div>
         </div>
         <p class="stat-desc">Rennes (Bretagne)</p>
       </article>
@@ -100,7 +100,7 @@
           <span class="voyant voyant-amber" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
-          <div class="stat-number"><span data-stat-benevolat data-start="2016">--</span><span class="stat-unit">ans</span></div>
+          <div class="stat-number"><span data-stat-benevolat data-start="2016">--</span><span class="sr-only">&#160;</span><span class="stat-unit">ans</span></div>
         </div>
         <p class="stat-desc">Depuis 2016 · Régie Jeux en Réseau</p>
       </article>
@@ -175,7 +175,7 @@
     <!-- 4. Panneau Alternance chez Loste Tradi-France -->
     <section id="alternance" class="panel" aria-labelledby="alt-title">
       <h2 id="alt-title" class="panel-title">
-        <span>Mon alternance</span>
+        <span>Mon alternance<span class="sr-only">,</span></span>
         <span class="panel-title-badge">Depuis septembre 2025</span>
       </h2>
       <div class="alternance-layout">
@@ -294,7 +294,7 @@
     <!-- 5. Tableau des projets -->
     <section id="projets" class="panel" aria-labelledby="proj-title">
       <h2 id="proj-title" class="panel-title">
-        <span>Projets</span>
+        <span>Projets<span class="sr-only">,</span></span>
         <span class="panel-title-badge">7 projets</span>
       </h2>
       <div class="table-responsive">
@@ -370,7 +370,7 @@
               <td>Formation BTS SIO (01/01/26 au 31/03/26)</td>
               <td>Windows Server 2025, Active Directory, DHCP, DNS, Ubuntu Server, GLPI, LDAP</td>
               <td>
-                <a href="e5.html#r-ad" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-ad" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (Domaine Windows avec GLPI et LDAP)</span></a>
               </td>
             </tr>
 
@@ -386,7 +386,7 @@
               <td>Formation BTS SIO (01/01/26 au 28/02/26)</td>
               <td>pfSense, Debian, Windows Server, DNS, DHCP, routage statique</td>
               <td>
-                <a href="e5.html#r-pfsense" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-pfsense" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (pfSense entre deux sous-réseaux)</span></a>
               </td>
             </tr>
 
@@ -402,7 +402,7 @@
               <td>Projet personnel &amp; bénévolat (bêta 0.6) · EPN Bretagne Porte de Loire Communauté</td>
               <td>C#, .NET, WinForms, tests automatisés, installateur &amp; version portable</td>
               <td>
-                <a href="e5.html#r-superviseur" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-superviseur" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (Superviseur JER)</span></a>
               </td>
             </tr>
 
@@ -418,7 +418,7 @@
               <td>Projet personnel &amp; outillage helpdesk</td>
               <td>PowerShell, WinForms, API Win32</td>
               <td>
-                <a href="e5.html#r-parsec" class="btn btn-secondary">Voir dans la matrice E5 &rarr;</a>
+                <a href="e5.html#r-parsec" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (Parsec Multiview)</span></a>
               </td>
             </tr>
           </tbody>
@@ -434,7 +434,7 @@
     <!-- 6. Panneau Compétences techniques -->
     <section id="competences" class="panel" aria-labelledby="comp-title">
       <h2 id="comp-title" class="panel-title">
-        <span>Compétences techniques</span>
+        <span>Compétences techniques<span class="sr-only">,</span></span>
         <span class="panel-title-badge">SISR &amp; Support</span>
       </h2>
       <div class="host-specs-grid">
@@ -460,7 +460,7 @@
     <!-- 7. Carte de chaleur E5 (Heatmap de supervision) -->
     <section id="e5-heatmap" class="panel" aria-labelledby="heatmap-title">
       <h2 id="heatmap-title" class="panel-title">
-        <span>Carte de chaleur E5 · 22 réalisations</span>
+        <span>Carte de chaleur E5 · 22 réalisations<span class="sr-only">,</span></span>
         <span class="panel-title-badge">Matrice des 6 compétences</span>
       </h2>
       <p class="heatmap-intro">
@@ -735,12 +735,12 @@
     <!-- 8. Chronologie 2016 -> 2027 en barres de Gantt -->
     <section id="parcours" class="panel" aria-labelledby="parcours-title">
       <h2 id="parcours-title" class="panel-title">
-        <span>Parcours</span>
+        <span>Parcours<span class="sr-only">,</span></span>
         <span class="panel-title-badge">2016 &rarr; 2027</span>
       </h2>
       <div class="gantt-wrapper" tabindex="0" role="region" aria-label="Chronologie de 2016 à 2027">
         <div class="gantt-board">
-          <div class="gantt-header-years">
+          <div class="gantt-header-years" aria-hidden="true">
             <span>Activité / Expérience</span>
             <span>2016</span>
             <span>2017</span>
@@ -839,7 +839,7 @@
     <!-- 9. Panneau Bénévolat : La régie des Jeux en Réseau -->
     <section id="benevolat" class="panel" aria-labelledby="ben-title">
       <h2 id="ben-title" class="panel-title">
-        <span>Bénévolat &amp; Animation technique</span>
+        <span>Bénévolat &amp; Animation technique<span class="sr-only">,</span></span>
         <span class="panel-title-badge">Depuis 2016</span>
       </h2>
       <div class="alternance-layout">
@@ -877,7 +877,7 @@
     <!-- 10. Panneau Veille technologique -->
     <section id="veille" class="panel" aria-labelledby="veille-title">
       <h2 id="veille-title" class="panel-title">
-        <span>Veille technologique · Game-Based Learning</span>
+        <span>Veille technologique · Game-Based Learning<span class="sr-only">,</span></span>
         <span class="panel-title-badge">Présentation réalisée</span>
       </h2>
       <h3 class="veille-question">Dans quelles conditions le jeu vidéo aide-t-il vraiment à apprendre ?</h3>

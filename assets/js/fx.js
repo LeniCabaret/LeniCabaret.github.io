@@ -188,6 +188,7 @@
     var liste = el('ul', 'fx-palette-liste');
     liste.id = 'fx-palette-liste';
     liste.setAttribute('role', 'listbox');
+    liste.setAttribute('aria-label', 'Commandes');
     dlg.appendChild(champ);
     dlg.appendChild(liste);
     dlg.appendChild(el('p', 'fx-palette-aide', '↑ ↓ pour choisir · Entrée pour valider · Échap pour fermer'));

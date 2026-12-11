@@ -1192,6 +1192,9 @@
       void popover.offsetWidth;
       popover.classList.add('is-open');
       toggleBtn.setAttribute('aria-expanded', 'true');
+      // Lecteurs d'écran et clavier : le focus entre dans la fenêtre, sur le thème actif (Échap le rend au bouton)
+      var cible = popover.querySelector('[aria-pressed="true"]') || popover.querySelector('button, input');
+      if (cible && typeof cible.focus === 'function') cible.focus();
     }
 
     function fermerPopover(remettreFocus) {
