@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>H Launcher · lanceur de jeux personnel</title>
+  <meta name="description" content="H Launcher, lanceur de jeux personnel qui synchronise les sauvegardes entre PC.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/hl-sync/">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/themes.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/hl-sync.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">H Launcher</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="/hl-sync/" class="nav-btn active" aria-current="page">Présentation</a>
+        <a href="/hl-sync/confidentialite/" class="nav-btn">Confidentialité</a>
+        <a href="#english" class="nav-btn" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container texte-page" tabindex="-1">
+    <section class="panel hero-panel" aria-labelledby="titre">
+      <h1 id="titre">H Launcher</h1>
+      <p class="subtitle">Un lanceur de jeux personnel, qui retrouve vos sauvegardes d'un PC à l'autre.</p>
+      <p>H Launcher est un logiciel pour Windows développé par Léni Cabaret pour son usage personnel. Il rassemble les jeux installés sur un PC, les lance, et synchronise leurs fichiers de sauvegarde entre plusieurs PC.</p>
+    </section>
+
+    <section id="fonctions" class="panel" aria-labelledby="t-fonctions">
+      <h2 id="t-fonctions" class="panel-title">Ce que fait l'application</h2>
+      <ul>
+        <li>Afficher et lancer les jeux installés sur le PC.</li>
+        <li>Archiver les sauvegardes d'un jeu et les restaurer sur un autre PC.</li>
+        <li>Conserver des versions précédentes, pour revenir en arrière.</li>
+      </ul>
+    </section>
+
+    <section id="drive" class="panel" aria-labelledby="t-drive">
+      <h2 id="t-drive" class="panel-title">Pourquoi un accès à Google Drive</h2>
+      <p>La synchronisation peut passer par votre propre Google Drive. H Launcher demande alors la seule autorisation <code>drive.file</code> : il ne voit que les fichiers qu'il a créés lui-même, et s'en sert uniquement pour stocker vos archives de sauvegarde.</p>
+      <p><a href="/hl-sync/confidentialite/">Lire les règles de confidentialité</a></p>
+    </section>
+
+    <section id="contact" class="panel" aria-labelledby="t-contact">
+      <h2 id="t-contact" class="panel-title">Contact</h2>
+      <p><a href="mailto:cabaret.leni@gmail.com">cabaret.leni@gmail.com</a></p>
+    </section>
+
+    <section id="english" class="panel" lang="en" aria-labelledby="t-english">
+      <h2 id="t-english" class="panel-title">In English</h2>
+      <p><strong>H Launcher</strong> is a personal Windows game launcher made by Léni Cabaret. It lists and starts the games installed on a PC and synchronises their save files between PCs.</p>
+      <p>When Google Drive is used for synchronisation, the app only requests the <code>drive.file</code> scope: it can only access the files it created itself, and uses them solely to store your save archives.</p>
+      <p><a href="/hl-sync/confidentialite/#english">Privacy policy</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>H Launcher · projet personnel de Léni Cabaret</span>
+    <span>Pages sans cookie ni traceur</span>
+  </footer>
+</body>
+</html>

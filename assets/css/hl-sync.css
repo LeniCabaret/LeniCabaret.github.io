@@ -1,0 +1,40 @@
+/* Pages de texte de H Launcher (présentation et confidentialité). */
+.texte-page {
+  max-width: 860px;
+}
+
+.texte-page p,
+.texte-page ul {
+  margin: 0 0 12px;
+}
+
+.texte-page ul {
+  padding-left: 20px;
+}
+
+.texte-page section > :last-child {
+  margin-bottom: 0;
+}
+
+.texte-page li + li {
+  margin-top: 6px;
+}
+
+.texte-page h1 {
+  font-size: clamp(28px, 5vw, 44px);
+}
+
+.texte-page p a,
+.texte-page li a {
+  text-decoration: underline;
+}
+
+.texte-page code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.texte-page section {
+  scroll-margin-top: 130px;
+}
