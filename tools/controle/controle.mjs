@@ -175,7 +175,11 @@ async function charger(page, url) {
 function ecouterErreurs(page, baseExclue) {
   const erreurs = [], requetes = [];
   // « Failed to load resource » double les requêtes suivies ci-dessous (et la 404 voulue de la page 404) : ignoré ici.
-  page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) erreurs.push(m.text());
+    // Repli du fond sur le fil principal quand le worker ne démarre pas (themes.js) : avertissement seulement, compté comme erreur
+    else if (m.type() === 'warning' && /Web Worker/.test(m.text())) erreurs.push('Avertissement : ' + m.text());
+  });
   page.on('pageerror', (e) => erreurs.push('Exception : ' + e.message));
   page.on('worker', (w) => w.on('console', (m) => { if (m.type() === 'error') erreurs.push(`Worker ${w.url().split('/').pop()} : ${m.text()}`); }));
   page.on('requestfailed', (r) => requetes.push(`${r.url()} (${r.failure()?.errorText})`));
@@ -388,14 +392,17 @@ if (!OPT.rapide) {
       return { largeur: Math.round(r.width), hauteur: Math.round(r.height), visible: s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 };
     });
     const nom = `fond-${theme}-${p.nom}.png`;
-    let ecart = 0;
+    let ecart = 0, mouvement = 0;
     if (!etat) rouge(`fond ${theme}, ${p.nom} : pas de canvas #fond-theme`);
     else if (!etat.visible || !etat.largeur || !etat.hauteur) rouge(`fond ${theme}, ${p.nom} : canvas invisible ou vide (${JSON.stringify(etat)})`);
     else {
       const avec = await page.screenshot({ path: join(DOSSIER_CAPTURES, nom) });
+      // 2 s : le plus lent (Synthwave, dégradé sur 20 s) change trop peu en 0,6 s
+      await page.waitForTimeout(2000);
+      const avec2 = await page.screenshot();
       await page.evaluate(() => { document.getElementById('fond-theme').style.visibility = 'hidden'; });
       const sans = await page.screenshot();
-      ecart = await page.evaluate(async ([a, b]) => {
+      const compter = (a, b) => page.evaluate(async ([a, b]) => {
         const charge = (s) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/png;base64,' + s; });
         const [ia, ib] = await Promise.all([charge(a), charge(b)]);
         const lire = (img) => { const c = new OffscreenCanvas(img.width, img.height); const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height).data; };
@@ -403,10 +410,16 @@ if (!OPT.rapide) {
         let n = 0;
         for (let i = 0; i < da.length; i += 4) if (Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2])) > 2) n++;
         return n;
-      }, [avec.toString('base64'), sans.toString('base64')]);
-      if (ecart === 0 && !FONDS_UNIS.includes(theme)) rouge(`fond ${theme}, ${p.nom} : le canvas ne dessine rien (aucun pixel ne change quand on le masque)`);
+      }, [a.toString('base64'), b.toString('base64')]);
+      ecart = await compter(avec, sans);
+      mouvement = await compter(avec, avec2);
+      // Seuil au-dessus du bruit : un worker qui ne dessine rien laisse quelques pixels d'écart (lissage)
+      if (!FONDS_UNIS.includes(theme)) {
+        if (ecart <= BRUIT_PIXELS) rouge(`fond ${theme}, ${p.nom} : le canvas ne dessine rien (${ecart} pixel(s) changent quand on le masque)`);
+        else if (mouvement <= BRUIT_PIXELS) rouge(`fond ${theme}, ${p.nom} : le fond ne bouge pas (${mouvement} pixel(s) changent en 2 s, animations permises)`);
+      }
     }
-    res.fonds.push({ theme, page: p.nom, canvas: etat, pixelsDuFond: ecart, erreurs: [...erreurs], requetes: [...requetes] });
+    res.fonds.push({ theme, page: p.nom, canvas: etat, pixelsDuFond: ecart, pixelsQuiBougent: mouvement, erreurs: [...erreurs], requetes: [...requetes] });
     if (erreurs.length) rouge(`fond ${theme}, ${p.nom} : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
     if (requetes.length) rouge(`fond ${theme}, ${p.nom} : requête(s) en échec : ${[...new Set(requetes)].join(' | ')}`);
     await ctx.close();
@@ -529,8 +542,8 @@ function ecrireRapport() {
     L.push('');
   }
   if (res.fonds.length) {
-    L.push('## Fond animé (canvas visible)', '', '| Thème | Page | Canvas | Pixels dessinés par le fond | Erreurs |', '|---|---|---|---|---|');
-    for (const f of res.fonds) L.push(`| ${f.theme} | ${f.page} | ${f.canvas ? f.canvas.largeur + '×' + f.canvas.hauteur : 'absent'} | ${f.pixelsDuFond} | ${f.erreurs.length + f.requetes.length} |`);
+    L.push('## Fond animé (canvas visible)', '', '| Thème | Page | Canvas | Pixels dessinés par le fond | Pixels qui bougent en 2 s | Erreurs |', '|---|---|---|---|---|---|');
+    for (const f of res.fonds) L.push(`| ${f.theme} | ${f.page} | ${f.canvas ? f.canvas.largeur + '×' + f.canvas.hauteur : 'absent'} | ${f.pixelsDuFond} | ${f.pixelsQuiBougent} | ${f.erreurs.length + f.requetes.length} |`);
     L.push('');
   }
   if (res.externes.length) {
