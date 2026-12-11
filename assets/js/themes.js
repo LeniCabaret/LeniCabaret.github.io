@@ -1151,6 +1151,11 @@
       animToggle.checked = animationsAutorisees;
     }
 
+    // Prévient les autres scripts (site.js : titre de l'accueil) que la case « Animations » a changé
+    if (typeof document !== 'undefined' && typeof window.CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('portfolio-animations', { detail: { autorisees: animationsAutorisees } }));
+    }
+
     if (modeWorker && workerFond) {
       workerFond.postMessage({
         type: 'animations',
@@ -1187,6 +1192,9 @@
       void popover.offsetWidth;
       popover.classList.add('is-open');
       toggleBtn.setAttribute('aria-expanded', 'true');
+      // Lecteurs d'écran et clavier : le focus entre dans la fenêtre, sur le thème actif (Échap le rend au bouton)
+      var cible = popover.querySelector('[aria-pressed="true"]') || popover.querySelector('button, input');
+      if (cible && typeof cible.focus === 'function') cible.focus();
     }
 
     function fermerPopover(remettreFocus) {

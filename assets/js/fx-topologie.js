@@ -20,7 +20,7 @@
     { id: 'net', x: 90, y: 365, titre: 'Internet', sous: 'via le proxy', type: 'nuage' },
     { id: 'glpi', x: 600, y: 185, titre: 'GLPI + MariaDB', sous: ':8080 · LDAPS vers l\'AD', type: 'service' },
     { id: 'zbx', x: 600, y: 255, titre: 'Zabbix 7', sous: ':8081 · agents', type: 'service' },
-    { id: 'graf', x: 600, y: 325, titre: 'Grafana · Loki', sous: ':3000 · logs', type: 'service' },
+    { id: 'graf', x: 600, y: 325, titre: 'Grafana · Loki', sous: ':3000 · journaux', type: 'service' },
     { id: 'minio', x: 600, y: 393, titre: 'MinIO', sous: ':9000 · sauvegardes restic', type: 'service' }
   ];
   var LIENS = [
@@ -45,8 +45,13 @@
     return e;
   }
 
-  var figure = document.createElement('figure');
-  figure.className = 'fx-topo';
+  // La figure et sa légende sont déjà dans le HTML (place réservée) ; sinon on les crée comme avant
+  var figure = ancre.parentNode.querySelector('figure.fx-topo');
+  var dejaLa = !!figure;
+  if (!figure) {
+    figure = document.createElement('figure');
+    figure.className = 'fx-topo';
+  }
   var svg = s('svg', { viewBox: '0 0 720 430', role: 'img', 'aria-labelledby': 'fx-topo-titre fx-topo-desc' });
   s('title', { id: 'fx-topo-titre' }, svg).textContent = 'Schéma du réseau Albatros';
   s('desc', { id: 'fx-topo-desc' }, svg).textContent =
@@ -78,11 +83,17 @@
     s('text', { x: -82, y: 14, class: 'fx-topo-sous' }, g).textContent = n.sous;
   });
 
-  figure.appendChild(svg);
-  var legende = document.createElement('figcaption');
-  legende.textContent = 'Flux du mini-SI Albatros (réseau NAT VMnet8, 192.168.205.0/24). Schéma d\'illustration, sans mesure en direct. Survolez un lien pour voir son rôle.';
-  figure.appendChild(legende);
-  ancre.parentNode.insertBefore(figure, ancre.nextSibling);
+  if (dejaLa) {
+    var place = figure.querySelector('.fx-topo-place');
+    if (place) figure.replaceChild(svg, place);
+    else figure.insertBefore(svg, figure.firstChild);
+  } else {
+    figure.appendChild(svg);
+    var legende = document.createElement('figcaption');
+    legende.textContent = 'Flux du mini-SI Albatros (réseau NAT VMnet8, 192.168.205.0/24). Schéma d\'illustration, sans mesure en direct. Survolez un lien pour voir son rôle.';
+    figure.appendChild(legende);
+    ancre.parentNode.insertBefore(figure, ancre.nextSibling);
+  }
 
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     svg.querySelectorAll('animateMotion').forEach(function (a) { a.parentNode.remove(); });

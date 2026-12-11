@@ -27,9 +27,13 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 │   │   └── fx*.js            # Effets, console de l'accueil, schéma réseau Albatros
 │   ├── fonts/                # Polices locales (Geist et Geist Mono en WOFF2)
 │   ├── docs/                 # Documents téléchargeables (Tableau E5 .xlsx, rapport Sony Pictures .pdf)
-│   └── img/                  # Logos (Loste Tradi-France), favicon et captures d'écran des projets
+│   └── img/                  # Logos, favicon, image de partage (og-portfolio.png) et captures des projets
+│                             #   (mini-si/vignettes/ : miniatures 720 px de la galerie, pleine taille pour la visionneuse)
 ├── tools/
-│   └── build.py              # Script de build statique en Python 3 (standard library)
+│   ├── build.py              # Script de build statique en Python 3 (standard library)
+│   ├── controle/             # Contrôle en une commande (liens, axe, Lighthouse, débordements, captures)
+│   ├── schemas/              # Source HTML/SVG du schéma réseau Mini-SI (mini-si-01.webp)
+│   └── og/                   # Source HTML de l'image de partage (og-portfolio.png)
 └── README.md                 # Documentation du projet
 ```
 
@@ -56,7 +60,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 Le build nécessite uniquement **Python 3** (sans aucune dépendance externe) :
 
 ```bash
-python3 tools/build.py
+py tools/build.py      # Windows (python3 tools/build.py ailleurs)
 ```
 
 Le script réalise automatiquement :
@@ -69,3 +73,61 @@ Le script réalise automatiquement :
 7. La génération du fichier `dist/.nojekyll` pour GitHub Pages.
 
 Une fois le build exécuté, ouvrez `dist/index.html` dans votre navigateur.
+
+---
+
+## Contrôle en une commande
+
+Avant toute publication, depuis la racine du dépôt (Node.js 18 ou plus et Google Chrome installés) :
+
+```bash
+node tools/controle/controle.mjs
+```
+
+La première fois, le script installe ses dépendances dans `tools/controle/node_modules` (`npm ci` : playwright-core, axe-core, lighthouse, chrome-launcher). Tout tourne dans Chrome sans fenêtre, lancé avec un rendu figé (sans GPU, couleurs sRGB, texte sans sous-pixels ; environ 5 minutes) :
+
+1. build (`py tools/build.py`), puis un petit serveur local sur `dist/` qui répond comme GitHub Pages (404.html avec le statut 404) ;
+2. pour les 4 pages (accueil, E5, Mini-SI, page introuvable), en bureau 1366 px et en téléphone 390 px : statut HTTP, erreurs de la console (y compris celles du worker du fond, `fond-worker.js`), ressources en échec, axe (WCAG 2.2 A et AA), débordement horizontal ;
+3. accueil : séquence de démarrage, titre en machine à écrire et curseur absents (texte final d'emblée) quand la case « Animations » est décochée ou avec prefers-reduced-motion, présents sinon (première visite), arrêtés aussitôt quand on décoche la case pendant les effets ; le titre est toujours lu en entier par un lecteur d'écran, jamais lettre par lettre (« 3 bis » à l'écran) ;
+   de même, les titres de section « décryptés » (page Mini-SI) et les compteurs de l'accueil : coupés par la case ou prefers-reduced-motion, joués sinon, rendus aussitôt à leur texte ou valeur finale quand on décoche la case (« 3 ter » à l'écran) ;
+4. liens internes (fichier présent et ancre `#…` présente dans la page visée) et liens externes ;
+5. contraste (axe) sur les 4 pages dans chacun des 17 thèmes ;
+6. fond animé visible, animations permises (canvas non masqué ; « 6 bis » à l'écran) : dans chacun des 17 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner (plus de 10 pixels changent quand on le masque), bouger (plus de 10 pixels changent en 2 s) et ne produire ni erreur ni repli hors worker ; Contraste élevé, dont le fond est voulu noir uni et fixe, n'est pas soumis aux deux tests de pixels ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
+7. Lighthouse bureau et téléphone : accessibilité 100 exigée, bonnes pratiques et SEO 90 ou plus (SEO non compté pour la 404, en `noindex`), performance 80 ou plus (entre 80 et 90 : simple avertissement, la mesure locale varie), CLS 0,1 au plus ;
+8. captures pleine page (bureau, téléphone, visionneuse, palette de commandes, console, choix du thème, et une par thème), avec l'heure figée, le hasard rejoué à l'identique, les animations coupées et le fond dessiné en canvas masqué, pour qu'elles soient identiques d'une fois sur l'autre.
+
+Le rapport daté est écrit dans `tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/` (`rapport.md`, `resultats.json`, `captures/`, dossier ignoré par git). La dernière ligne affichée est `BILAN : TOUT EST VERT` (code de sortie 0) ou `BILAN : ROUGE (n problème(s))` (code 1) ; les points « à regarder » n'empêchent pas le vert.
+
+Options :
+
+- `--rapide` : sans Lighthouse ni passage des 17 thèmes (fond vérifié en thème sombre sur l'accueil seulement ; environ 1 minute) ;
+- `--sans-externes` : ne vérifie pas les liens vers d'autres sites ;
+- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué dans les captures comparées, la transparence des panneaux y est comparée sur le fond uni du thème (le fond lui-même est vérifié à l'étape 6). Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
+
+### Autres navigateurs et lecteur d'écran
+
+Deux contrôles complémentaires, sans fenêtre, avec le même rapport daté dans `tools/controle/rapports/` et la même dernière ligne `BILAN : …` :
+
+```bash
+node tools/controle/node_modules/playwright-core/cli.js install firefox webkit   # une seule fois
+node tools/controle/navigateurs.mjs      # Firefox et WebKit comparés à Chrome (environ 10 minutes ; --rapide : 2 minutes)
+node tools/controle/lecteur-ecran.mjs    # lecteur d'écran simulé (environ 1 minute)
+```
+
+- `navigateurs.mjs` : dans Chrome, Firefox et WebKit (moteur de Safari), les 4 pages en bureau et téléphone (statut, erreurs de la console et du worker du fond, requêtes en échec, images cassées, polices employées et chargées, débordement horizontal, palette, visionneuse et paramètres d'affichage qui s'ouvrent, prennent le focus et se ferment à Échap), les 17 thèmes (thème appliqué, contraste axe sur les 4 pages) et le fond animé des 17 thèmes dans Firefox et WebKit. Les captures sont comparées à celles de Chrome : hauteur de page, position des titres, part de pixels différents (le texte est lissé différemment d'un moteur à l'autre : quelques % sont normaux) ; un écart notable n'est qu'« à regarder », avec l'image des écarts dans `ecarts/`.
+- `lecteur-ecran.mjs` : arbre d'accessibilité de Playwright de chaque page (bureau et téléphone), enregistré brut (`arbre-*.yml`) et en lecture linéaire en français (`lecture-*.txt`, à relire comme on l'écouterait) ; vérifie un seul titre de niveau 1 et aucun niveau sauté, titres, liens, boutons, champs et images nommés, repères (bannière, contenu principal, pied de page, navigation nommée), pas deux liens de même nom vers des adresses différentes ni de lien au nom vague, pas de mots collés pour un lecteur d'écran (« 28ans ») ; parcours complet au clavier (chaque arrêt visible, nommé, hors d'un bloc `aria-hidden`, avec un indicateur de focus) ; palette, visionneuse et paramètres d'affichage annoncés comme fenêtres nommées, focus placé dedans puis rendu.
+
+Les trois scripts partagent `tools/controle/commun.mjs` (pages, vues, thèmes, serveur local, rendu figé, captures stables, comparaison d'images).
+
+---
+
+## Images générées
+
+Le schéma Mini-SI et l'image de partage sont dessinés en HTML/SVG puis rendus par Chrome sans fenêtre :
+
+```bash
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1600,1500 --screenshot=schema.png tools/schemas/mini-si-01.html
+chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=og.png tools/og/og-portfolio.html
+```
+
+Le schéma est ensuite converti en WebP sans perte (`assets/img/projets/mini-si/mini-si-01.webp`, miniature dans `vignettes/`), l'image de partage en PNG 1200x630. Tout fait affiché sur ces images doit venir du dossier du projet ou des captures.

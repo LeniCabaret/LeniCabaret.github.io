@@ -29,7 +29,7 @@
     '<input id="fx-console-champ" class="fx-console-champ" type="text" spellcheck="false" autocapitalize="off" ' +
     'aria-describedby="fx-console-aide" placeholder="tapez help">' +
     '</form>' +
-    '<p id="fx-console-aide" class="fx-console-aide">Essayez : <button type="button" data-cmd="whoami">whoami</button> ' +
+    '<p id="fx-console-aide" class="fx-console-aide">Essayez\u00a0: <button type="button" data-cmd="whoami">whoami</button> ' +
     '<button type="button" data-cmd="projets">projets</button> <button type="button" data-cmd="e5">e5</button> ' +
     '<button type="button" data-cmd="theme aurore">theme aurore</button> <button type="button" data-cmd="help">help</button></p>';
   contact.parentNode.insertBefore(section, contact);
@@ -58,14 +58,14 @@
   var themes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
   var commandes = {
     help: function () {
-      ['Commandes disponibles :',
+      ['Commandes disponibles\u00a0:',
         '  whoami          qui je suis',
         '  alternance      mon poste chez Loste Tradi-France',
         '  projets         la liste de mes projets',
         '  e5              le tableau de synthèse E5',
         '  competences     mes compétences par domaine',
         '  contact         m\'écrire',
-        '  theme [nom]     changer de thème (theme seul : la liste)',
+        '  theme [nom]     changer de thème (theme seul\u00a0: la liste)',
         '  clear           effacer la console'].forEach(function (l) { ecrire(l); });
     },
     whoami: function () {
@@ -88,7 +88,7 @@
       lien('→ dossier complet du Mini-SI Albatros', 'mini-si-albatros.html');
     },
     e5: function () {
-      ecrire('Tableau de synthèse E5 : réalisations en formation et en entreprise, avec les six compétences.');
+      ecrire('Tableau de synthèse E5 : réalisations en formation et en milieu professionnel, avec les six compétences.');
       lien('→ ouvrir le tableau E5', 'e5.html');
       lien('→ télécharger l\'Excel', 'assets/docs/tableau-synthese-e5-leni-cabaret.xlsx');
     },
@@ -97,24 +97,24 @@
       if (!cartes.length) { lien('→ voir la section Compétences', '#competences'); return; }
       cartes.forEach(function (c) {
         var cle = c.querySelector('.spec-key'), val = c.querySelector('.spec-val');
-        if (cle && val) ecrire('  ' + cle.textContent.trim() + ' : ' + val.textContent.trim());
+        if (cle && val) ecrire('  ' + cle.textContent.trim() + '\u00a0: ' + val.textContent.trim());
       });
     },
     contact: function () {
       ecrire('cabaret.leni@gmail.com · github.com/LeniCabaret');
-      lien('→ aller au formulaire « Contactez-moi »', '#contact');
+      lien('→ aller au formulaire «\u00a0Contactez-moi\u00a0»', '#contact');
     },
     theme: function (arg) {
       if (!themes.length) { ecrire('Thèmes indisponibles.', 'fx-console-erreur'); return; }
-      if (!arg) { ecrire('Thèmes : ' + themes.map(function (t) { return t.id; }).join(', ')); return; }
+      if (!arg) { ecrire('Thèmes\u00a0: ' + themes.map(function (t) { return t.id; }).join(', ')); return; }
       var cible = arg.toLowerCase();
       var th = themes.filter(function (t) { return t.id === cible || t.nom.toLowerCase() === cible; })[0];
-      if (!th) { ecrire('Thème inconnu : ' + arg + '. Tapez « theme » pour la liste.', 'fx-console-erreur'); return; }
+      if (!th) { ecrire('Thème inconnu\u00a0: ' + arg + '. Tapez «\u00a0theme\u00a0» pour la liste.', 'fx-console-erreur'); return; }
       window.PortfolioThemes.appliquer(th.id);
-      ecrire('Thème « ' + th.nom + ' » appliqué.', 'fx-console-ok');
+      ecrire('Thème «\u00a0' + th.nom + '\u00a0» appliqué.', 'fx-console-ok');
     },
     clear: function () { sortie.textContent = ''; },
-    sudo: function () { ecrire('Permission refusée : cet incident sera signalé… au support.', 'fx-console-erreur'); },
+    sudo: function () { ecrire('Permission refusée\u00a0: cet incident sera signalé… au support.', 'fx-console-erreur'); },
     ls: function () { ecrire('alternance/  benevolat/  projets/  e5.html  mini-si-albatros.html  contact'); }
   };
 
@@ -126,9 +126,9 @@
     position = historique.length;
     var morceaux = brut.split(/\s+/), nom = morceaux[0].toLowerCase(), arg = morceaux.slice(1).join(' ');
     var fn = Object.prototype.hasOwnProperty.call(commandes, nom) ? commandes[nom] : null;
-    if (!fn) { ecrire('Commande introuvable : ' + nom + '. Tapez « help ».', 'fx-console-erreur'); return; }
+    if (!fn) { ecrire('Commande introuvable\u00a0: ' + nom + '. Tapez «\u00a0help\u00a0».', 'fx-console-erreur'); return; }
     try { fn(arg); } catch (err) {
-      ecrire('Erreur pendant « ' + nom + ' ».', 'fx-console-erreur');
+      ecrire('Erreur pendant «\u00a0' + nom + '\u00a0».', 'fx-console-erreur');
       console.error('Console : commande « ' + nom + ' » en échec :', err);
     }
   }
@@ -150,5 +150,5 @@
     b.addEventListener('click', function () { executer(b.getAttribute('data-cmd')); champ.focus(); });
   });
 
-  ecrire('LC-01 · console de démonstration. Tapez « help » pour la liste des commandes.', 'fx-console-ok');
+  ecrire('LC-01 · console de démonstration. Tapez «\u00a0help\u00a0» pour la liste des commandes.', 'fx-console-ok');
 })();

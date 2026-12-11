@@ -53,7 +53,8 @@ body {
   padding: 0;
   background: transparent;
   color: var(--text);
-  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  /* Arial avant system-ui : mêmes largeurs que Geist à 1 % près, le menu ne glisse plus quand Geist arrive */
+  font-family: 'Geist', Arial, system-ui, -apple-system, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
@@ -163,7 +164,7 @@ a:hover {
   gap: 8px;
 }
 
-/* Sous 1330 px le menu complet occupe sa propre ligne dès le premier affichage : évite que la page saute quand le bouton de recherche arrive (reste un saut vers 950-1080 px) */
+/* Sous 1330 px le menu complet occupe sa propre ligne dès le premier affichage (le bouton de recherche a sa place réservée dans le HTML, la barre ne saute plus) */
 @media (min-width: 761px) and (max-width: 1329px) {
   .topbar-nav:has(> :nth-child(8)) {
     flex-basis: 100%;
@@ -233,22 +234,15 @@ a:hover {
   gap: 20px;
 }
 
+/* Translucide sans flou : backdrop-filter sur de grands panneaux au-dessus d'un fond animé faisait ramer le défilement.
+   Pas d'inclinaison 3D sur les panneaux (seulement sur les tuiles .stat-tile). */
 .panel {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 18px;
   position: relative;
-  transform-style: preserve-3d;
-  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease-out;
-}
-
-/* Translucide sans flou : backdrop-filter sur de grands panneaux au-dessus d'un fond animé faisait ramer le défilement */
-.panel {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  transform: none;
-  transform-style: flat;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .panel:hover {
@@ -452,7 +446,7 @@ h1 {
 }
 
 .stat-tile {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 16px 18px;
@@ -464,10 +458,6 @@ h1 {
   transform-style: preserve-3d;
   transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: border-color 0.2s ease, transform 0.15s ease-out, box-shadow 0.2s ease;
-}
-
-.stat-tile {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
 }
 
 .stat-tile:hover {
@@ -1437,11 +1427,6 @@ html:not(.js) .stat-histogram .hist-bar {
   transform: none;
 }
 
-html.no-js .animate-on-scroll {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
 /* L'état initial n'est masqué QUE si JS est actif */
 .js .animate-on-scroll {
   opacity: 0;
@@ -1457,10 +1442,12 @@ html.no-js .animate-on-scroll {
   transform: none;
 }
 
-.delay-1 { transition-delay: 0.05s; }
-.delay-2 { transition-delay: 0.1s; }
-.delay-3 { transition-delay: 0.15s; }
-.delay-4 { transition-delay: 0.2s; }
+/* Curseur de terminal après le sous-titre de l'accueil (créé par site.js, absent si prefers-reduced-motion) :
+   allumé puis éteint net, comme un vrai terminal */
+@keyframes terminal-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
 
 /* Ligne de balayage radar (carte de chaleur E5 et Gantt) */
 .radar-scan-line {
@@ -1505,13 +1492,16 @@ html.no-js .animate-on-scroll {
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, color 0.15s ease;
+  /* Invisible = hors du parcours au clavier ([hidden] ne suffit pas : display ci-dessus l'emporte) */
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, color 0.15s ease, visibility 0.2s;
 }
 
 .back-to-top.is-visible {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+  visibility: visible;
 }
 
 .back-to-top:hover {
@@ -2191,3 +2181,48 @@ section[id] {
 
 /* Cible du lien d'évitement : reçoit le focus sans cadre */
 main[tabindex="-1"]:focus { outline: none; }
+
+/* Fiches courtes des réalisations (e5.html) */
+.fiches-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+
+.fiches-liste > li {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 12px 14px;
+  scroll-margin-top: 90px;
+}
+
+.fiche-titre {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.fiche-cadre {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fiche-texte {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.fiches-intro a,
+.fiche-cadre a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

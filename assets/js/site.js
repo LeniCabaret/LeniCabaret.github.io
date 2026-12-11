@@ -31,14 +31,25 @@
   const currentAge = computeAge(birthDate);
   const benevolatYears = computeYearsSince(2016);
 
+  // Effets coupés (texte final d'emblée) si prefers-reduced-motion ou si la case « Animations » (themes.js) est décochée ;
+  // décocher la case pendant un effet l'arrête aussitôt (compteurs, titre de l'accueil, inclinaison, onde, balayage, carte de chaleur).
+  function animationsCoupees() {
+    return prefersReducedMotion ||
+      !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+  }
+
   // 4. Animation des compteurs numériques (montée progressive)
   function animateValue(element, start, end, duration) {
-    if (prefersReducedMotion || duration <= 0) {
+    if (animationsCoupees() || duration <= 0) {
       element.textContent = String(end);
       return;
     }
     const startTime = performance.now();
     function update(now) {
+      if (animationsCoupees()) { // case décochée pendant la montée
+        element.textContent = String(end);
+        return;
+      }
       const progress = Math.min((now - startTime) / duration, 1);
       const easeOutQuad = 1 - (1 - progress) * (1 - progress);
       const current = Math.floor(start + (end - start) * easeOutQuad);
@@ -60,14 +71,14 @@
   function initStatsTiles() {
     try {
       if (uptimeEl) {
-        if (prefersReducedMotion) {
+        if (animationsCoupees()) {
           uptimeEl.textContent = String(currentAge);
         } else {
           uptimeEl.textContent = '0';
         }
       }
       if (benevolatEl) {
-        if (prefersReducedMotion) {
+        if (animationsCoupees()) {
           benevolatEl.textContent = String(benevolatYears);
         } else {
           benevolatEl.textContent = '0';
@@ -75,7 +86,7 @@
       }
       if (e5El) {
         const totalE5 = parseInt(e5El.getAttribute('data-count') || '22', 10);
-        if (prefersReducedMotion) {
+        if (animationsCoupees()) {
           e5El.textContent = String(totalE5);
         } else {
           e5El.textContent = '0';
@@ -87,19 +98,43 @@
   }
   initStatsTiles();
 
+  // Valeurs finales des compteurs d'un coup (impression, case « Animations » décochée, navigateur sans IntersectionObserver)
+  function afficherValeursFinales() {
+    if (uptimeEl) uptimeEl.textContent = String(currentAge);
+    if (benevolatEl) benevolatEl.textContent = String(benevolatYears);
+    if (e5El) e5El.textContent = e5El.getAttribute('data-count') || '22';
+  }
+  // Case décochée : les compteurs encore à 0 (hors écran) prennent tout de suite leur valeur
+  document.addEventListener('portfolio-animations', (e) => {
+    if (!(e.detail && e.detail.autorisees)) afficherValeursFinales();
+  });
+
   // 6. Titre « Léni Cabaret » : apparition lettre par lettre et curseur clignotant
+  // Coupés (texte final d'emblée) par animationsCoupees() comme les compteurs ; décocher la case pendant l'effet l'arrête aussitôt.
+
   function initHeroTitleTypewriter() {
     try {
       const heroTitle = document.getElementById('hero-title');
       if (!heroTitle) return;
       const subtitle = document.querySelector('.hero-identity .subtitle');
-      if (prefersReducedMotion) return;
+      if (animationsCoupees()) return;
 
       const rawText = heroTitle.textContent.trim();
       if (!rawText) return;
 
-      heroTitle.setAttribute('aria-label', rawText);
+      // Lecteurs d'écran : le titre complet dans un texte masqué à l'écran, les lettres animées en aria-hidden
+      // (un aria-label sur un h1 n'est pas lu partout en lecture mot à mot, et les lettres seraient épelées)
       heroTitle.textContent = '';
+      const texteAccessible = document.createElement('span');
+      texteAccessible.className = 'sr-only';
+      texteAccessible.textContent = rawText;
+      const lettresVisibles = document.createElement('span');
+      lettresVisibles.setAttribute('aria-hidden', 'true');
+      // Non sélectionnables : un copier-coller du titre donne le nom une seule fois (celui du texte masqué)
+      lettresVisibles.style.userSelect = 'none';
+      heroTitle.append(texteAccessible, lettresVisibles);
+      const minuteries = [];
+      let cursor = null;
 
       const letters = Array.from(rawText);
       letters.forEach((ch, idx) => {
@@ -109,17 +144,17 @@
         span.style.display = 'inline-block';
         span.style.transform = 'translateY(4px)';
         span.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-        heroTitle.appendChild(span);
+        lettresVisibles.appendChild(span);
 
-        setTimeout(() => {
+        minuteries.push(setTimeout(() => {
           span.style.opacity = '1';
           span.style.transform = 'none';
-        }, idx * 45);
+        }, idx * 45));
       });
 
       // Curseur de terminal qui clignote pendant 3 s après le sous-titre
       if (subtitle) {
-        const cursor = document.createElement('span');
+        cursor = document.createElement('span');
         cursor.className = 'terminal-cursor';
         cursor.setAttribute('aria-hidden', 'true');
         cursor.textContent = ' █';
@@ -128,60 +163,67 @@
         cursor.style.animation = 'terminal-blink 0.6s infinite';
         subtitle.appendChild(cursor);
 
-        setTimeout(() => {
+        minuteries.push(setTimeout(() => {
+          // Le clignotement s'arrête (curseur allumé) avant le fondu : une animation en cours l'emporterait sur l'opacité posée ici
+          cursor.style.animation = 'none';
+          void cursor.offsetWidth; // applique l'arrêt avant de lancer le fondu
           cursor.style.transition = 'opacity 0.5s ease';
           cursor.style.opacity = '0';
-          setTimeout(() => {
+          minuteries.push(setTimeout(() => {
             if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
-          }, 500);
-        }, 3000);
+          }, 500));
+        }, 3000));
       }
+
+      // Case « Animations » décochée pendant l'effet : texte final tout de suite, curseur retiré
+      function terminer(e) {
+        if (e.detail && e.detail.autorisees) return;
+        document.removeEventListener('portfolio-animations', terminer);
+        minuteries.forEach(clearTimeout);
+        heroTitle.textContent = rawText;
+        if (cursor && cursor.parentNode) cursor.parentNode.removeChild(cursor);
+      }
+      document.addEventListener('portfolio-animations', terminer);
+      minuteries.push(setTimeout(() => document.removeEventListener('portfolio-animations', terminer), 3600));
     } catch (err) {
       console.error('Erreur lors de l\'animation du titre hero :', err);
     }
   }
   initHeroTitleTypewriter();
 
-  // 7. Inclinaison 3D (max 4°) et lueur de bordure suivant la souris
-  function initCardTiltAndGlow() {
+  // 7. Inclinaison 3D (max 4°) des tuiles de chiffres clés suivant la souris
+  // (la lueur sous la souris et l'inclinaison des panneaux ont été retirées du CSS : seules les tuiles .stat-tile s'inclinent)
+  function initCardTilt() {
     try {
       if (prefersReducedMotion) return;
 
-      const elements = document.querySelectorAll('.stat-tile, .panel, .projects-table tbody tr');
+      const elements = document.querySelectorAll('.stat-tile');
       elements.forEach(el => {
         el.addEventListener('mousemove', (e) => {
+          if (animationsCoupees()) return;
           const rect = el.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-
-          el.style.setProperty('--mx', `${x}px`);
-          el.style.setProperty('--my', `${y}px`);
-
-          // Inclinaison 3D max 4° sur les tuiles et panneaux
-          if (el.classList.contains('stat-tile') || el.classList.contains('panel')) {
-            const cx = rect.width / 2;
-            const cy = rect.height / 2;
-            const dx = (x - cx) / cx;
-            const dy = (y - cy) / cy;
-            const rx = (-dy * 4).toFixed(2);
-            const ry = (dx * 4).toFixed(2);
-            el.style.setProperty('--rx', `${rx}deg`);
-            el.style.setProperty('--ry', `${ry}deg`);
-          }
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const dx = (x - cx) / cx;
+          const dy = (y - cy) / cy;
+          const rx = (-dy * 4).toFixed(2);
+          const ry = (dx * 4).toFixed(2);
+          el.style.setProperty('--rx', `${rx}deg`);
+          el.style.setProperty('--ry', `${ry}deg`);
         });
 
         el.addEventListener('mouseleave', () => {
           el.style.setProperty('--rx', '0deg');
           el.style.setProperty('--ry', '0deg');
-          el.style.setProperty('--mx', '-999px');
-          el.style.setProperty('--my', '-999px');
         });
       });
     } catch (err) {
-      console.error('Erreur lors de l\'initialisation de l\'inclinaison 3D et de la lueur :', err);
+      console.error('Erreur lors de l\'initialisation de l\'inclinaison 3D :', err);
     }
   }
-  initCardTiltAndGlow();
+  initCardTilt();
 
   // 8. Liens de navigation : section active surlignée au défilement
   function initNavScrollHighlight() {
@@ -232,7 +274,7 @@
 
       document.addEventListener('click', (e) => {
         const btn = e.target.closest('.btn, .nav-btn, .theme-fab, .back-to-top');
-        if (!btn) return;
+        if (!btn || animationsCoupees()) return;
 
         const rect = btn.getBoundingClientRect();
         const ripple = document.createElement('span');
@@ -261,7 +303,7 @@
   // 10. Ligne de balayage radar sur carte de chaleur E5 et Gantt
   function initRadarSweeps() {
     try {
-      if (prefersReducedMotion) return;
+      if (animationsCoupees()) return;
       const targets = document.querySelectorAll('.heatmap-grid, .gantt-board');
       targets.forEach(target => {
         if (!target.querySelector('.radar-scan-line')) {
@@ -278,6 +320,18 @@
     }
   }
   initRadarSweeps();
+  const minuteriesCascade = []; // cascade de la carte de chaleur (section 12)
+  // Case « Animations » : lignes de balayage retirées quand on la décoche, remises quand on la recoche
+  document.addEventListener('portfolio-animations', (e) => {
+    if (e.detail && e.detail.autorisees) { initRadarSweeps(); return; }
+    document.querySelectorAll('.radar-scan-line').forEach(l => l.remove());
+    // Tuile inclinée sous la souris : remise à plat tout de suite
+    document.querySelectorAll('.stat-tile').forEach(t => { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
+    // Cascade de la carte de chaleur en cours : cellules affichées d'un coup
+    minuteriesCascade.forEach(clearTimeout);
+    minuteriesCascade.length = 0;
+    document.querySelectorAll('.heatmap-cell.active').forEach(c => { c.style.opacity = '1'; c.style.transform = 'scale(1)'; });
+  });
 
   // 11. Bouton « Retour en haut » flottant (apparaît après 600 px de défilement)
   function initBackToTop() {
@@ -308,8 +362,11 @@
       btn.addEventListener('click', () => {
         window.scrollTo({
           top: 0,
-          behavior: prefersReducedMotion ? 'auto' : 'smooth'
+          behavior: animationsCoupees() ? 'auto' : 'smooth'
         });
+        // Le bouton disparaît en haut de page : le focus part au début du contenu au lieu de retomber sur body
+        const debut = document.querySelector('main[tabindex="-1"]');
+        if (debut) debut.focus({ preventScroll: true });
       });
     } catch (err) {
       console.error('Erreur lors de l\'initialisation du bouton retour en haut :', err);
@@ -343,24 +400,20 @@
 
     // Déclenchement en cascade des cellules de la carte de chaleur E5
     const heatmapCells = target.querySelectorAll('.heatmap-cell.active');
-    if (heatmapCells.length > 0 && !prefersReducedMotion) {
+    if (heatmapCells.length > 0 && !animationsCoupees()) {
       heatmapCells.forEach((cell, idx) => {
         cell.style.opacity = '0';
         cell.style.transform = 'scale(0.5)';
-        setTimeout(() => {
+        minuteriesCascade.push(setTimeout(() => {
           cell.style.opacity = '1';
           cell.style.transform = 'scale(1)';
-        }, Math.min(idx * 25, 1200));
+        }, Math.min(idx * 25, 1200)));
       });
     }
   }
 
   // Impression : afficher directement les valeurs finales des compteurs
-  window.addEventListener('beforeprint', () => {
-    if (uptimeEl) uptimeEl.textContent = String(currentAge);
-    if (benevolatEl) benevolatEl.textContent = String(benevolatYears);
-    if (e5El) e5El.textContent = e5El.getAttribute('data-count') || '22';
-  });
+  window.addEventListener('beforeprint', afficherValeursFinales);
 
   if ('IntersectionObserver' in window) {
     try {
@@ -403,9 +456,7 @@
     }
   } else {
     // Repli pour navigateurs anciens ou sans IntersectionObserver
-    if (uptimeEl) uptimeEl.textContent = String(currentAge);
-    if (benevolatEl) benevolatEl.textContent = String(benevolatYears);
-    if (e5El) e5El.textContent = e5El.getAttribute('data-count') || '22';
+    afficherValeursFinales();
     document.querySelectorAll('.hist-bar, .gantt-bar').forEach(el => el.classList.add('grown'));
   }
 

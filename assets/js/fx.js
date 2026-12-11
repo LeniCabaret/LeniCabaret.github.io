@@ -5,7 +5,8 @@
    3. Titres de section « décryptés » à l'apparition
    4. Palette de commandes (Ctrl+K ou /) : sections, pages, thèmes, actions
    5. Copie de l'adresse e-mail avec notification
-   Autonome, sans dépendance. Tout mouvement est coupé en prefers-reduced-motion.
+   Autonome, sans dépendance. Tout mouvement est coupé en prefers-reduced-motion ;
+   démarrage et titres décryptés le sont aussi quand la case « Animations » (themes.js) est décochée.
    ========================================================================== */
 (function () {
   'use strict';
@@ -13,6 +14,9 @@
   var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var EMAIL = 'cabaret.leni@gmail.com';
 
+  function animCoupees() {
+    return !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+  }
   function lireSession(cle) {
     try { return window.sessionStorage.getItem(cle); } catch (e) { return null; }
   }
@@ -29,7 +33,8 @@
   /* ---------- 1. Séquence de démarrage ---------- */
   function demarrage() {
     // Accueil seulement, et jamais quand on vise une section précise : un lien direct doit s'afficher tout de suite.
-    if (reduit || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
+    // Jamais non plus quand la case « Animations » (themes.js) est décochée ; la décocher pendant la séquence l'arrête.
+    if (reduit || animCoupees() || window.location.hash || !document.getElementById('hero-title') || lireSession('lc01-boot')) return;
     ecrireSession('lc01-boot', '1');
     var idTheme = document.documentElement.dataset.theme || 'sombre';
     var listeThemes = (window.PortfolioThemes && window.PortfolioThemes.liste) || [];
@@ -53,9 +58,16 @@
       voile.classList.add('fx-boot-fin');
       window.setTimeout(function () { voile.remove(); }, 450);
       document.removeEventListener('keydown', terminer, true);
+      document.removeEventListener('portfolio-animations', siCoupees);
+    }
+    function siCoupees(e) {
+      if (e.detail && e.detail.autorisees) return;
+      terminer();
+      voile.remove(); // tout de suite, sans fondu
     }
     voile.addEventListener('click', terminer);
     document.addEventListener('keydown', terminer, true);
+    document.addEventListener('portfolio-animations', siCoupees);
 
     var i = 0;
     (function suivante() {
@@ -85,8 +97,9 @@
   }
 
   /* ---------- 3. Titres décryptés ---------- */
+  // Case « Animations » décochée : aucun titre décrypté ; la décocher pendant un effet rend aussitôt le titre final.
   function decryptage() {
-    if (reduit || !('IntersectionObserver' in window)) return;
+    if (reduit || animCoupees() || !('IntersectionObserver' in window)) return;
     var signes = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/<>_';
     var obs = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (e) {
@@ -98,6 +111,7 @@
         t.setAttribute('aria-label', final);
         var debut = performance.now(), duree = 550;
         (function pas(now) {
+          if (animCoupees()) { t.textContent = final; t.removeAttribute('aria-label'); return; }
           var p = Math.min(1, (now - debut) / duree), n = Math.floor(final.length * p), s = '';
           for (var k = 0; k < final.length; k += 1) {
             s += (k < n || /\s/.test(final[k])) ? final[k] : signes[Math.floor(Math.random() * signes.length)];
@@ -108,6 +122,9 @@
       });
     }, { threshold: 0.6 });
     document.querySelectorAll('main h2').forEach(function (t) { obs.observe(t); });
+    document.addEventListener('portfolio-animations', function (e) {
+      if (!(e.detail && e.detail.autorisees)) obs.disconnect(); // plus aucun titre à décrypter ensuite
+    });
   }
 
   /* ---------- 5. Notification ---------- */
@@ -128,7 +145,7 @@
   function copierEmail() {
     if (!navigator.clipboard) { window.location.href = 'mailto:' + EMAIL; return; }
     navigator.clipboard.writeText(EMAIL).then(function () {
-      toast('Adresse copiée : ' + EMAIL);
+      toast('Adresse copiée\u00a0: ' + EMAIL);
     }, function (err) {
       console.warn('Copie de l\'adresse impossible :', err);
       window.location.href = 'mailto:' + EMAIL;
@@ -156,7 +173,7 @@
     ajouter('Action', 'Voir mon GitHub', function () { window.open('https://github.com/LeniCabaret', '_blank', 'noopener'); });
     if (window.PortfolioThemes && window.PortfolioThemes.liste) {
       window.PortfolioThemes.liste.forEach(function (th) {
-        ajouter('Thème', th.nom, function () { window.PortfolioThemes.appliquer(th.id); toast('Thème « ' + th.nom + ' »'); });
+        ajouter('Thème', th.nom, function () { window.PortfolioThemes.appliquer(th.id); toast('Thème «\u00a0' + th.nom + '\u00a0»'); });
       });
     }
 
@@ -171,6 +188,7 @@
     var liste = el('ul', 'fx-palette-liste');
     liste.id = 'fx-palette-liste';
     liste.setAttribute('role', 'listbox');
+    liste.setAttribute('aria-label', 'Commandes');
     dlg.appendChild(champ);
     dlg.appendChild(liste);
     dlg.appendChild(el('p', 'fx-palette-aide', '↑ ↓ pour choisir · Entrée pour valider · Échap pour fermer'));
@@ -232,12 +250,17 @@
 
     var nav = document.querySelector('.topbar-nav');
     if (nav) {
-      var bouton = el('button', 'fx-palette-bouton');
-      bouton.type = 'button';
-      bouton.title = 'Ouvrir la palette de commandes (Ctrl+K)';
-      bouton.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd>';
+      // Le bouton est déjà dans le HTML (place réservée, invisible) : la barre ne saute plus quand il s'active
+      var bouton = nav.querySelector('.fx-palette-bouton');
+      if (!bouton) {
+        bouton = el('button', 'fx-palette-bouton');
+        bouton.type = 'button';
+        bouton.title = 'Ouvrir la palette de commandes (Ctrl+K)';
+        bouton.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd>';
+        nav.appendChild(bouton);
+      }
       bouton.addEventListener('click', ouvrir);
-      nav.appendChild(bouton);
+      bouton.removeAttribute('data-attente');
     }
   }
 
@@ -248,7 +271,7 @@
         // Sans logiciel de messagerie, le visiteur garde ainsi l'adresse dans son presse-papiers
         if (!navigator.clipboard) return;
         navigator.clipboard.writeText(EMAIL).then(function () {
-          toast('Adresse copiée : ' + EMAIL);
+          toast('Adresse copiée\u00a0: ' + EMAIL);
         }, function (err) {
           console.warn('Copie de l’adresse impossible :', err);
         });
