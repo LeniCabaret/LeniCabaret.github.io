@@ -66,6 +66,8 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // Lighthouse : sous ce score → rouge ; perf entre SEUIL_PERF_ROUGE et 90 → attention seulement (mesure locale variable).
 const SEUIL_LH = { accessibility: 100, 'best-practices': 90, seo: 90 };
 const SEUIL_PERF_ROUGE = 80;
+// Fond voulu uni de la couleur de la page (fond-worker.js : contraste élevé = noir plein) : masquer le canvas n'y change rien.
+const FONDS_UNIS = ['contraste-eleve'];
 const BRUIT_PIXELS = 10; // comparaison des captures : écart toléré
 
 // ---------- Rapport ----------
@@ -78,7 +80,7 @@ mkdirSync(DOSSIER_CAPTURES, { recursive: true });
 
 const problemes = [];   // rouge
 const attentions = [];  // à regarder, ne fait pas échouer
-const res = { date: maintenant.toISOString(), options: OPT, pages: {}, externes: [], lighthouse: {}, themes: {}, comparaison: [] };
+const res = { date: maintenant.toISOString(), options: OPT, pages: {}, externes: [], fonds: [], lighthouse: {}, themes: {}, comparaison: [] };
 const rouge = (m) => { problemes.push(m); console.log('  ✗ ' + m); };
 const attention = (m) => { attentions.push(m); console.log('  ! ' + m); };
 
@@ -116,11 +118,13 @@ await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
 const BASE = `http://127.0.0.1:${serveur.address().port}`;
 console.log(`2. Serveur local : ${BASE}`);
 
-const navigateur = await chromium.launch({ channel: 'chrome', headless: true });
+// Rendu figé pour des captures identiques d'une fois sur l'autre : sans GPU (le lissage des coins arrondis variait), couleurs sRGB, texte sans sous-pixels.
+const ARGS_RENDU = ['--disable-gpu', '--force-color-profile=srgb', '--disable-lcd-text', '--font-render-hinting=none'];
+const navigateur = await chromium.launch({ channel: 'chrome', headless: true, args: ARGS_RENDU });
 
 const HASARD_FIXE = '(function(){var g=12345;Math.random=function(){g=(g*1103515245+12345)%2147483648;return g/2147483648;};})();';
 
-async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce' } = {}) {
+async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce', animations = false } = {}) {
   const ctx = await navigateur.newContext({ ...VUES[vue], reducedMotion: mouvement, locale: 'fr-FR' });
   // Hasard rejoué à l'identique (fond en réseau de points tiré au hasard, dans la page et dans son worker) :
   // sans ça deux captures du même code diffèrent de quelques centaines de pixels.
@@ -129,13 +133,13 @@ async function nouvellePage(vue, { theme = 'sombre', mouvement = 'reduce' } = {}
     const r = await route.fetch();
     route.fulfill({ response: r, body: HASARD_FIXE + ';' + (await r.text()) });
   });
-  await ctx.addInitScript(([t]) => {
+  await ctx.addInitScript(([t, anim]) => {
     try {
       localStorage.setItem('portfolio-theme', t);
-      localStorage.setItem('portfolio-animations', 'false');
+      localStorage.setItem('portfolio-animations', anim ? 'true' : 'false');
       sessionStorage.setItem('lc01-boot', '1');
     } catch (e) { /* stockage refusé */ }
-  }, [theme]);
+  }, [theme, animations]);
   const page = await ctx.newPage();
   // Heure figée (l'horloge du bandeau change sinon d'une capture à l'autre) ; les minuteries continuent de tourner.
   await page.clock.setFixedTime(new Date('2026-12-11T10:00:00'));
@@ -166,6 +170,19 @@ async function charger(page, url) {
   return r;
 }
 
+// Erreurs de la page et de ses workers (fond-worker.js) : console.error, exceptions non rattrapées, ressources en échec.
+// Une exception non rattrapée dans le worker remonte par workerFond.onerror (themes.js), qui l'écrit en console.error de la page.
+function ecouterErreurs(page, baseExclue) {
+  const erreurs = [], requetes = [];
+  // « Failed to load resource » double les requêtes suivies ci-dessous (et la 404 voulue de la page 404) : ignoré ici.
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+  page.on('pageerror', (e) => erreurs.push('Exception : ' + e.message));
+  page.on('worker', (w) => w.on('console', (m) => { if (m.type() === 'error') erreurs.push(`Worker ${w.url().split('/').pop()} : ${m.text()}`); }));
+  page.on('requestfailed', (r) => requetes.push(`${r.url()} (${r.failure()?.errorText})`));
+  page.on('response', (r) => { if (r.status() >= 400 && r.url() !== baseExclue) requetes.push(`${r.url()} → ${r.status()}`); });
+  return { erreurs, requetes };
+}
+
 async function lancerAxe(page, regles) {
   await page.addScriptTag({ content: axeSource });
   return page.evaluate(async ([tags, regles]) => {
@@ -186,13 +203,7 @@ for (const p of PAGES) {
   for (const vue of Object.keys(VUES)) {
     console.log(`  · ${p.nom} (${vue})`);
     const { ctx, page } = await nouvellePage(vue);
-    const erreursConsole = [];
-    const requetesEchouees = [];
-    // « Failed to load resource » double les requêtes suivies ci-dessous (et la 404 voulue de la page 404) : ignoré ici.
-    page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) erreursConsole.push(m.text()); });
-    page.on('pageerror', (e) => erreursConsole.push('Exception : ' + e.message));
-    page.on('requestfailed', (r) => requetesEchouees.push(`${r.url()} (${r.failure()?.errorText})`));
-    page.on('response', (r) => { if (r.status() >= 400 && r.url() !== BASE + p.chemin) requetesEchouees.push(`${r.url()} → ${r.status()}`); });
+    const { erreurs: erreursConsole, requetes: requetesEchouees } = ecouterErreurs(page, BASE + p.chemin);
 
     const reponse = await charger(page, BASE + p.chemin);
     const statut = reponse ? reponse.status() : 0;
@@ -357,6 +368,51 @@ if (!OPT.rapide) {
   }
 }
 
+// ---------- 6 bis. Fond animé visible (canvas non masqué, animations permises) ----------
+// Les captures comparées masquent le fond (il bouge) : ici on vérifie qu'il est bien dessiné, sans erreur, dans chaque thème.
+// Preuve : la même vue avec et sans le canvas doit différer. Captures fond-*.png gardées pour l'œil, jamais comparées.
+{
+  const themesFond = OPT.rapide ? ['sombre'] : THEMES;
+  console.log(`6 bis. Fond animé visible (${themesFond.length} thème(s), accueil bureau${OPT.rapide ? '' : ' ; toutes les pages en thème sombre'})`);
+  const essais = themesFond.map((t) => ({ theme: t, page: PAGES[0] }));
+  if (!OPT.rapide) for (const p of PAGES.slice(1)) essais.push({ theme: 'sombre', page: p });
+  for (const { theme, page: p } of essais) {
+    const { ctx, page } = await nouvellePage('bureau', { theme, mouvement: 'no-preference', animations: true });
+    const { erreurs, requetes } = ecouterErreurs(page, BASE + p.chemin);
+    await charger(page, BASE + p.chemin);
+    await page.waitForTimeout(1200);
+    const etat = await page.evaluate(() => {
+      const c = document.getElementById('fond-theme');
+      if (!c) return null;
+      const r = c.getBoundingClientRect(), s = getComputedStyle(c);
+      return { largeur: Math.round(r.width), hauteur: Math.round(r.height), visible: s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 };
+    });
+    const nom = `fond-${theme}-${p.nom}.png`;
+    let ecart = 0;
+    if (!etat) rouge(`fond ${theme}, ${p.nom} : pas de canvas #fond-theme`);
+    else if (!etat.visible || !etat.largeur || !etat.hauteur) rouge(`fond ${theme}, ${p.nom} : canvas invisible ou vide (${JSON.stringify(etat)})`);
+    else {
+      const avec = await page.screenshot({ path: join(DOSSIER_CAPTURES, nom) });
+      await page.evaluate(() => { document.getElementById('fond-theme').style.visibility = 'hidden'; });
+      const sans = await page.screenshot();
+      ecart = await page.evaluate(async ([a, b]) => {
+        const charge = (s) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/png;base64,' + s; });
+        const [ia, ib] = await Promise.all([charge(a), charge(b)]);
+        const lire = (img) => { const c = new OffscreenCanvas(img.width, img.height); const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height).data; };
+        const da = lire(ia), db = lire(ib);
+        let n = 0;
+        for (let i = 0; i < da.length; i += 4) if (Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2])) > 2) n++;
+        return n;
+      }, [avec.toString('base64'), sans.toString('base64')]);
+      if (ecart === 0 && !FONDS_UNIS.includes(theme)) rouge(`fond ${theme}, ${p.nom} : le canvas ne dessine rien (aucun pixel ne change quand on le masque)`);
+    }
+    res.fonds.push({ theme, page: p.nom, canvas: etat, pixelsDuFond: ecart, erreurs: [...erreurs], requetes: [...requetes] });
+    if (erreurs.length) rouge(`fond ${theme}, ${p.nom} : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+    if (requetes.length) rouge(`fond ${theme}, ${p.nom} : requête(s) en échec : ${[...new Set(requetes)].join(' | ')}`);
+    await ctx.close();
+  }
+}
+
 await navigateur.close();
 
 // ---------- 7. Lighthouse bureau et téléphone ----------
@@ -400,7 +456,7 @@ if (OPT.comparer) {
   const nav = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await nav.newPage();
   const DOSSIER_ECARTS = join(DOSSIER, 'captures-ecarts');
-  for (const f of readdirSync(DOSSIER_CAPTURES).filter((x) => x.endsWith('.png'))) {
+  for (const f of readdirSync(DOSSIER_CAPTURES).filter((x) => x.endsWith('.png') && !x.startsWith('fond-'))) {
     const ancien = join(OPT.comparer, 'captures', f);
     if (!existsSync(ancien)) { rouge(`comparaison : ${f} absente de la référence`); continue; }
     const a = readFileSync(ancien).toString('base64');
@@ -435,7 +491,7 @@ if (OPT.comparer) {
     } else console.log(`  = ${f}${r.n ? ` (${r.n} pixel(s) de bruit)` : ''}`);
   }
   // Capture de la référence absente du nouveau rapport
-  for (const f of readdirSync(join(OPT.comparer, 'captures')).filter((x) => x.endsWith('.png')))
+  for (const f of readdirSync(join(OPT.comparer, 'captures')).filter((x) => x.endsWith('.png') && !x.startsWith('fond-')))
     if (!existsSync(join(DOSSIER_CAPTURES, f)) && !(OPT.rapide && f.startsWith('theme-'))) rouge(`comparaison : ${f} présente dans la référence, absente de ce rapport`);
   await nav.close();
 }
@@ -470,6 +526,11 @@ function ecrireRapport() {
   if (Object.keys(res.themes).length) {
     L.push('## Contraste des 17 thèmes (éléments en défaut par page)', '', '| Thème | ' + PAGES.map((p) => p.nom).join(' | ') + ' |', '|---|' + PAGES.map(() => '---|').join(''));
     for (const [t, v] of Object.entries(res.themes)) L.push(`| ${t} | ${PAGES.map((p) => v[p.nom] ?? '—').join(' | ')} |`);
+    L.push('');
+  }
+  if (res.fonds.length) {
+    L.push('## Fond animé (canvas visible)', '', '| Thème | Page | Canvas | Pixels dessinés par le fond | Erreurs |', '|---|---|---|---|---|');
+    for (const f of res.fonds) L.push(`| ${f.theme} | ${f.page} | ${f.canvas ? f.canvas.largeur + '×' + f.canvas.hauteur : 'absent'} | ${f.pixelsDuFond} | ${f.erreurs.length + f.requetes.length} |`);
     L.push('');
   }
   if (res.externes.length) {

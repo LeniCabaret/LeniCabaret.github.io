@@ -129,6 +129,9 @@
         subtitle.appendChild(cursor);
 
         setTimeout(() => {
+          // Le clignotement s'arrête (curseur allumé) avant le fondu : une animation en cours l'emporterait sur l'opacité posée ici
+          cursor.style.animation = 'none';
+          void cursor.offsetWidth; // applique l'arrêt avant de lancer le fondu
           cursor.style.transition = 'opacity 0.5s ease';
           cursor.style.opacity = '0';
           setTimeout(() => {

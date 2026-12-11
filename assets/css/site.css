@@ -1442,6 +1442,13 @@ html:not(.js) .stat-histogram .hist-bar {
   transform: none;
 }
 
+/* Curseur de terminal après le sous-titre de l'accueil (créé par site.js, absent si prefers-reduced-motion) :
+   allumé puis éteint net, comme un vrai terminal */
+@keyframes terminal-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
 /* Ligne de balayage radar (carte de chaleur E5 et Gantt) */
 .radar-scan-line {
   position: absolute;

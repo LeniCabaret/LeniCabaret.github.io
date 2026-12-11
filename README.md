@@ -87,19 +87,20 @@ node tools/controle/controle.mjs
 La première fois, le script installe ses dépendances dans `tools/controle/node_modules` (`npm ci` : playwright-core, axe-core, lighthouse, chrome-launcher). Tout tourne dans Chrome sans fenêtre (environ 4 minutes) :
 
 1. build (`py tools/build.py`), puis un petit serveur local sur `dist/` qui répond comme GitHub Pages (404.html avec le statut 404) ;
-2. pour les 4 pages (accueil, E5, Mini-SI, page introuvable), en bureau 1366 px et en téléphone 390 px : statut HTTP, erreurs de la console, ressources en échec, axe (WCAG 2.2 A et AA), débordement horizontal ;
+2. pour les 4 pages (accueil, E5, Mini-SI, page introuvable), en bureau 1366 px et en téléphone 390 px : statut HTTP, erreurs de la console (y compris celles du worker du fond, `fond-worker.js`), ressources en échec, axe (WCAG 2.2 A et AA), débordement horizontal ;
 3. liens internes (fichier présent et ancre `#…` présente dans la page visée) et liens externes ;
 4. contraste (axe) sur les 4 pages dans chacun des 17 thèmes ;
-5. Lighthouse bureau et téléphone : accessibilité 100 exigée, bonnes pratiques et SEO 90 ou plus (SEO non compté pour la 404, en `noindex`), performance 80 ou plus (entre 80 et 90 : simple avertissement, la mesure locale varie), CLS 0,1 au plus ;
-6. captures pleine page (bureau, téléphone, visionneuse, palette de commandes, console, choix du thème, et une par thème), avec l'heure figée, le hasard rejoué à l'identique, les animations coupées et le fond dessiné en canvas masqué, pour qu'elles soient identiques d'une fois sur l'autre.
+5. fond animé visible, animations permises (canvas non masqué) : dans chacun des 17 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner quelque chose (la vue change quand on le masque ; sauf Contraste élevé, dont le fond est voulu noir uni) et ne produire aucune erreur ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
+6. Lighthouse bureau et téléphone : accessibilité 100 exigée, bonnes pratiques et SEO 90 ou plus (SEO non compté pour la 404, en `noindex`), performance 80 ou plus (entre 80 et 90 : simple avertissement, la mesure locale varie), CLS 0,1 au plus ;
+7. captures pleine page (bureau, téléphone, visionneuse, palette de commandes, console, choix du thème, et une par thème), avec le rendu de Chrome figé (sans GPU, sRGB), l'heure figée, le hasard rejoué à l'identique, les animations coupées et le fond dessiné en canvas masqué, pour qu'elles soient identiques d'une fois sur l'autre.
 
 Le rapport daté est écrit dans `tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/` (`rapport.md`, `resultats.json`, `captures/`, dossier ignoré par git). La dernière ligne affichée est `BILAN : TOUT EST VERT` (code de sortie 0) ou `BILAN : ROUGE (n problème(s))` (code 1) ; les points « à regarder » n'empêchent pas le vert.
 
 Options :
 
-- `--rapide` : sans Lighthouse ni passage des 17 thèmes (environ 1 minute) ;
+- `--rapide` : sans Lighthouse ni passage des 17 thèmes (fond vérifié en thème sombre sur l'accueil seulement ; environ 1 minute) ;
 - `--sans-externes` : ne vérifie pas les liens vers d'autres sites ;
-- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué, la transparence des panneaux est comparée sur le fond uni du thème. Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
+- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué dans les captures comparées, la transparence des panneaux y est comparée sur le fond uni du thème (le fond lui-même est vérifié à l'étape 5). Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
 
 ---
 
