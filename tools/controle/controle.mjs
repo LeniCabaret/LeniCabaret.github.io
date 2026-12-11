@@ -350,6 +350,13 @@ console.log("3 bis. Accueil : démarrage, titre et curseur selon la case « Anim
         ariaLabel: h ? h.getAttribute('aria-label') : null,
         curseurPresent: !!document.querySelector('.terminal-cursor'),
         demarragePresent: !!document.querySelector('.fx-boot'),
+        // Ce que donne un copier-coller du bloc du titre (le nom ne doit y être qu'une fois)
+        copie: (() => {
+          if (!h) return '';
+          const r = document.createRange(); r.selectNodeContents(h.parentElement);
+          const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+          const t = s.toString(); s.removeAllRanges(); return t;
+        })(),
       };
     });
     etat.nomAccessible = (await page.locator('#hero-title').ariaSnapshot()).trim();
@@ -391,6 +398,10 @@ console.log("3 bis. Accueil : démarrage, titre et curseur selon la case « Anim
     if (fin.visible !== attendu) err(`texte affiché à la fin « ${fin.visible} » au lieu de « ${attendu} »`);
     for (const [quand, e] of [['pendant', debut], ['à la fin', fin]])
       if (e.nomAccessible !== snapshotAttendu) err(`titre lu par un lecteur d'écran ${quand} : « ${e.nomAccessible.replace(/\n/g, ' ')} » au lieu de « ${snapshotAttendu} »`);
+    for (const [quand, e] of [['pendant', debut], ['à la fin', fin]]) {
+      const n = e.copie.split(attendu).length - 1;
+      if (n !== 1) err(`copier-coller du titre ${quand} : le nom y figure ${n} fois`);
+    }
     if (fin.curseurPresent) err('curseur encore présent à la fin');
     if (fin.demarragePresent) err('séquence de démarrage encore affichée à la fin');
     if (c.effet) {

@@ -113,6 +113,8 @@
       texteAccessible.textContent = rawText;
       const lettresVisibles = document.createElement('span');
       lettresVisibles.setAttribute('aria-hidden', 'true');
+      // Non sélectionnables : un copier-coller du titre donne le nom une seule fois (celui du texte masqué)
+      lettresVisibles.style.userSelect = 'none';
       heroTitle.append(texteAccessible, lettresVisibles);
       const minuteries = [];
       let cursor = null;
