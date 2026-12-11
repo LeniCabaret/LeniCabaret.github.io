@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page introuvable · 404 · Léni Cabaret</title>
   <meta name="description" content="Erreur 404 : page introuvable sur le portfolio de Léni Cabaret.">
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14171B">
 
   <!-- Open Graph -->
@@ -24,7 +25,6 @@
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="preload" href="/assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/themes.css">
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/fx.css">
@@ -88,7 +88,7 @@
       <span class="theme-popover-title">Thème</span>
       <span class="theme-popover-active-name" data-theme-name>Sombre</span>
     </div>
-    <div class="theme-picker" data-theme-picker aria-label="Choix du thème"></div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
     <div class="theme-popover-footer">
       <label class="theme-toggle-label" for="theme-anim-toggle">
         <span>Animations du fond</span>

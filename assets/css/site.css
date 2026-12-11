@@ -358,14 +358,15 @@ h1 {
   font-size: 19px;
   color: var(--text);
   font-weight: 500;
-  max-width: 48ch;
+  /* 48ch de Geist, en em : en ch, la police de secours (0 plus étroit) donnait une ligne plus courte et la page sautait à l'arrivée de Geist */
+  max-width: 32.3em;
   line-height: 1.4;
 }
 
 .hero-summary {
   margin: 0;
   color: var(--muted);
-  max-width: 68ch;
+  max-width: 45.76em; /* 68ch de Geist, voir .subtitle */
   font-size: 15px;
 }
 
@@ -1998,6 +1999,12 @@ section[id] {
    ========================================================================== */
 
 @media print {
+  /* Marges de page fixes (Chrome imprime sinon bord à bord quand on choisit « Aucune » ou en PDF automatique) */
+  @page {
+    size: A4;
+    margin: 12mm 12mm 14mm;
+  }
+
   *,
   *::before,
   *::after {
@@ -2161,6 +2168,35 @@ section[id] {
     opacity: 1 !important;
   }
 
+  /* Histogramme de la tuile « Réalisations E5 » : barres en gris foncé, à leur hauteur finale */
+  .stat-histogram {
+    border: 1px solid #999999 !important;
+  }
+
+  .stat-histogram .hist-bar {
+    background: #333333 !important;
+    transform: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Captures : trois par ligne, jamais coupées entre deux pages */
+  .captures-gallery-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .capture-card,
+  figure {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    border: 1px solid #cccccc !important;
+  }
+
+  .capture-zoom-overlay {
+    display: none !important;
+  }
+
   .e5-full-table,
   .e5-full-table thead th,
   .projects-table,
@@ -2176,6 +2212,23 @@ section[id] {
 
   .e5-full-table abbr {
     text-decoration: none;
+  }
+
+  /* Sur la largeur d'une feuille A4, les colonnes fixes (70 px en ligne dans le HTML) laissaient à peine 100 px
+     à l'intitulé des réalisations : colonnes des compétences resserrées, intitulé sur près de la moitié */
+  .e5-full-table thead th.cell-center {
+    width: 7.5% !important;
+  }
+
+  .e5-full-table thead th:nth-child(2) {
+    min-width: 0 !important;
+    width: 12% !important;
+  }
+
+  /* Fiches courtes des réalisations : jamais coupées entre deux pages */
+  .fiches-liste > li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }
 
