@@ -84,7 +84,7 @@ Avant toute publication, depuis la racine du dépôt (Node.js 18 ou plus et Goog
 node tools/controle/controle.mjs
 ```
 
-La première fois, le script installe ses dépendances dans `tools/controle/node_modules` (`npm ci` : playwright-core, axe-core, lighthouse, chrome-launcher). Tout tourne dans Chrome sans fenêtre, lancé avec un rendu figé (sans GPU, couleurs sRGB, texte sans sous-pixels ; environ 5 minutes) :
+La première fois, le script installe ses dépendances dans `tools/controle/node_modules` (`npm ci` : playwright-core, axe-core, lighthouse, chrome-launcher, html-validate). Tout tourne dans Chrome sans fenêtre, lancé avec un rendu figé (sans GPU, couleurs sRGB, texte sans sous-pixels ; environ 5 minutes) :
 
 1. build (`py tools/build.py`), puis un petit serveur local sur `dist/` qui répond comme GitHub Pages (404.html avec le statut 404, textes compressés en gzip, `Cache-Control: max-age=600`) ;
    validation HTML de chaque page de `dist/` (html-validate, règles du standard seulement : mêmes erreurs que le validateur du W3C) et métadonnées (`lang`, titre et description uniques, Open Graph complet avec image présente, adresse canonique et `og:url`, `noindex` sur la 404, `robots.txt` et `sitemap.xml` qui listent les pages hors 404 ; « 1 bis » à l'écran) ;

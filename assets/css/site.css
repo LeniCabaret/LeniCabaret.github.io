@@ -31,7 +31,7 @@
   --success: #5FB37E;
   --warning: #D9A441;
   --danger: #E06A62;
-  --font-mono: 'Geist Mono', monospace;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace; /* comme themes.css : sans data-theme (première visite, sans JS), Geist Mono était téléchargée puis remplacée */
 }
 
 /* ==========================================================================
