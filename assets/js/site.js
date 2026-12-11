@@ -32,7 +32,7 @@
   const benevolatYears = computeYearsSince(2016);
 
   // Effets coupés (texte final d'emblée) si prefers-reduced-motion ou si la case « Animations » (themes.js) est décochée ;
-  // décocher la case pendant un effet l'arrête aussitôt (compteurs, titre de l'accueil).
+  // décocher la case pendant un effet l'arrête aussitôt (compteurs, titre de l'accueil, inclinaison, onde, balayage, carte de chaleur).
   function animationsCoupees() {
     return prefersReducedMotion ||
       !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
@@ -200,6 +200,7 @@
       const elements = document.querySelectorAll('.stat-tile');
       elements.forEach(el => {
         el.addEventListener('mousemove', (e) => {
+          if (animationsCoupees()) return;
           const rect = el.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
@@ -273,7 +274,7 @@
 
       document.addEventListener('click', (e) => {
         const btn = e.target.closest('.btn, .nav-btn, .theme-fab, .back-to-top');
-        if (!btn) return;
+        if (!btn || animationsCoupees()) return;
 
         const rect = btn.getBoundingClientRect();
         const ripple = document.createElement('span');
@@ -302,7 +303,7 @@
   // 10. Ligne de balayage radar sur carte de chaleur E5 et Gantt
   function initRadarSweeps() {
     try {
-      if (prefersReducedMotion) return;
+      if (animationsCoupees()) return;
       const targets = document.querySelectorAll('.heatmap-grid, .gantt-board');
       targets.forEach(target => {
         if (!target.querySelector('.radar-scan-line')) {
@@ -319,6 +320,11 @@
     }
   }
   initRadarSweeps();
+  // Case « Animations » : lignes de balayage retirées quand on la décoche, remises quand on la recoche
+  document.addEventListener('portfolio-animations', (e) => {
+    if (e.detail && e.detail.autorisees) initRadarSweeps();
+    else document.querySelectorAll('.radar-scan-line').forEach(l => l.remove());
+  });
 
   // 11. Bouton « Retour en haut » flottant (apparaît après 600 px de défilement)
   function initBackToTop() {
@@ -351,6 +357,9 @@
           top: 0,
           behavior: prefersReducedMotion ? 'auto' : 'smooth'
         });
+        // Le bouton disparaît en haut de page : le focus part au début du contenu au lieu de retomber sur body
+        const debut = document.querySelector('main[tabindex="-1"]');
+        if (debut) debut.focus({ preventScroll: true });
       });
     } catch (err) {
       console.error('Erreur lors de l\'initialisation du bouton retour en haut :', err);
@@ -384,7 +393,7 @@
 
     // Déclenchement en cascade des cellules de la carte de chaleur E5
     const heatmapCells = target.querySelectorAll('.heatmap-cell.active');
-    if (heatmapCells.length > 0 && !prefersReducedMotion) {
+    if (heatmapCells.length > 0 && !animationsCoupees()) {
       heatmapCells.forEach((cell, idx) => {
         cell.style.opacity = '0';
         cell.style.transform = 'scale(0.5)';

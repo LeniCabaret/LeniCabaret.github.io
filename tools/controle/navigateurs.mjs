@@ -10,7 +10,8 @@
    Pour chaque moteur (Chrome, Firefox, WebKit), sans fenêtre :
    1. les 4 pages en bureau 1366 px et téléphone 390 px : statut HTTP, erreurs de la console (et du worker du fond),
       requêtes en échec, images cassées, polices Geist chargées, débordement horizontal, capture pleine page ;
-      fenêtres et menus : palette de commandes (Ctrl+K), visionneuse, choix du thème (ouverture, Échap, retour du focus) ;
+      fenêtres et menus : palette de commandes (Ctrl+K), visionneuse, paramètres d'affichage (ouverture, focus placé dedans,
+      fermeture à Échap, focus rendu à ce qui les a ouverts ; palette : retour du focus non exigé) ;
    2. les 17 thèmes : thème appliqué, contraste (axe) sur les 4 pages, capture du haut de l'accueil ;
    3. le fond animé (animations permises) dans les 17 thèmes, Firefox et WebKit : canvas visible, qui dessine et bouge,
       sans erreur (Chrome : déjà vérifié par controle.mjs, étape 6 bis).
@@ -122,7 +123,9 @@ for (const p of PAGES) {
             hauteur: document.documentElement.scrollHeight,
             imagesCassees: imgs,
             // Familles réellement employées par un texte de la page (une police non employée n'est jamais téléchargée)
+            // (affichés seulement : le texte d'une fenêtre fermée ne fait pas télécharger sa police)
             policesUtilisees: [...new Set([...document.querySelectorAll('body *')]
+              .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
               .filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
               .map((e) => getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, '')))],
             policesChargees: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
@@ -151,37 +154,35 @@ for (const p of PAGES) {
         }
 
         // Fenêtres et menus : s'ouvrent, se ferment à Échap, rendent le focus
-        const verifierDialogue = async (nom, ouvrir, selecteurOuvert) => {
+        // Fenêtre : s'ouvre, prend le focus, se ferme à Échap, rend le focus à son déclencheur (retourAttendu, évalué dans la page)
+        const verifierDialogue = async (nom, ouvrir, selecteurOuvert, retourAttendu) => {
           await ouvrir();
           await page.waitForTimeout(350);
           const ouvert = await page.locator(selecteurOuvert).count();
           if (!ouvert) { rouge(`${ici} : ${nom} ne s'ouvre pas`); return; }
+          let ok = true;
           const focusDedans = await page.evaluate((s) => { const d = document.querySelector(s); return !!(d && d.contains(document.activeElement)); }, selecteurOuvert);
-          if (!focusDedans) rouge(`${ici} : ${nom} ouvert(e) sans y mettre le focus`);
+          if (!focusDedans) { ok = false; rouge(`${ici} : ${nom} ouvert(e) sans y mettre le focus`); }
           await capturer(page, { path: join(DOSSIER_CAPTURES, `${p.nom}-${vue}-${m.nom}-${nom.replace(/\W+/g, '-')}.png`) });
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
-          if (await page.locator(selecteurOuvert).count()) rouge(`${ici} : ${nom} ne se ferme pas avec Échap`);
-          ligne[nom] = 'ok';
+          if (await page.locator(selecteurOuvert).count()) { ok = false; rouge(`${ici} : ${nom} ne se ferme pas avec Échap`); }
+          else if (retourAttendu && !(await page.evaluate(retourAttendu))) { ok = false; rouge(`${ici} : après ${nom}, le focus ne revient pas sur ce qui l'a ouvert(e)`); }
+          if (ok) ligne[nom] = 'ok';
         };
         if (p.nom === 'index') await verifierDialogue('palette', () => page.keyboard.press('Control+k'), 'dialog.fx-palette[open]');
         if (p.nom === 'e5' || p.nom === 'mini-si') {
           const b = page.locator('[data-gallery-src]').first();
           if (await b.count()) {
-            await verifierDialogue('visionneuse', async () => { await b.scrollIntoViewIfNeeded(); await b.click(); }, '#image-viewer[open]');
-            const retour = await page.evaluate(() => !!document.activeElement && document.activeElement.hasAttribute('data-gallery-src'));
-            if (!retour) rouge(`${ici} : après la visionneuse, le focus ne revient pas sur l'image cliquée`);
+            await verifierDialogue('visionneuse', async () => { await b.scrollIntoViewIfNeeded(); await b.click(); }, '#image-viewer[open]',
+              () => !!document.activeElement && document.activeElement.hasAttribute('data-gallery-src'));
           }
         }
         const boutonTheme = page.locator('#theme-toggle-btn');
         if (await boutonTheme.count()) {
-          await boutonTheme.click();
-          await page.waitForTimeout(350);
-          const visible = await page.locator('#theme-popover').isVisible();
-          if (!visible) rouge(`${ici} : le choix du thème ne s'ouvre pas`);
-          else ligne.themes = 'ok';
-          await page.keyboard.press('Escape');
-        }
+          await verifierDialogue('themes', () => boutonTheme.click(), '#theme-popover.is-open',
+            () => !!document.activeElement && document.activeElement.id === 'theme-toggle-btn');
+        } else rouge(`${ici} : bouton des paramètres d'affichage absent`);
       } catch (e) {
         rouge(`${ici} : contrôle interrompu : ${e.message.split('\n')[0]}`);
       }

@@ -168,6 +168,7 @@ const textesColles = () => {
 // Parcours au clavier : un arrêt par Tab jusqu'au retour au début
 async function parcoursClavier(page, ici) {
   const arrets = [];
+  let fin = 'limite';
   await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
   for (let i = 0; i < 400; i++) {
     await page.keyboard.press('Tab');
@@ -199,10 +200,21 @@ async function parcoursClavier(page, ici) {
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Tab');
     }
-    if (!a) { if (arrets.length) break; else continue; }
-    if (arrets.length && a.cle === arrets[0].cle) break; // retour au premier arrêt
-    if (arrets.length > 3 && arrets.slice(-3).some((x) => x.cle === a.cle)) { rouge(`${ici} : piège au clavier près de « ${a.nom} »`); break; }
+    if (!a) {
+      // Focus retombé sur body : normal seulement en fin de tour (après le dernier élément, avant de revenir au premier)
+      if (!arrets.length) continue;
+      fin = 'body'; break;
+    }
+    if (arrets.length && a.cle === arrets[0].cle) { fin = 'boucle'; break; } // retour au premier arrêt
+    if (arrets.length > 3 && arrets.slice(-3).some((x) => x.cle === a.cle)) { rouge(`${ici} : piège au clavier près de « ${a.nom} »`); fin = 'piege'; break; }
     arrets.push(a);
+  }
+  if (fin === 'limite') rouge(`${ici} : parcours au clavier sans fin après 400 Tab (piège ou boucle)`);
+  // Après le dernier arrêt, Tab sort de la page (body) puis revient au premier : le dernier arrêt doit être le dernier élément focalisable
+  if (fin === 'body') {
+    const reste = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
+      .filter((e) => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert], dialog:not([open])')).length);
+    if (reste > arrets.length) attention(`${ici} : parcours au clavier arrêté sur body après ${arrets.length} arrêt(s) alors que ${reste} élément(s) semblent focalisables`);
   }
   for (const a of arrets) {
     const quoi = `${a.balise} « ${a.nom.slice(0, 60)} »`;

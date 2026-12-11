@@ -130,6 +130,8 @@ export async function charger(page, url) {
   return r;
 }
 
+// Erreurs de la page et de ses workers (fond-worker.js) : console.error, exceptions non rattrapées, ressources en échec.
+// Une exception non rattrapée dans le worker remonte par workerFond.onerror (themes.js), qui l'écrit en console.error de la page.
 export function ecouterErreurs(page, baseExclue) {
   const erreurs = [], requetes = [];
   // « Failed to load resource » double les requêtes suivies ci-dessous (et la 404 voulue de la page 404) : ignoré ici.

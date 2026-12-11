@@ -392,7 +392,8 @@ console.log('3 ter. Titres décryptés (Mini-SI) et compteurs (accueil) selon la
         await page.evaluate(() => document.querySelectorAll('main h2')[1].scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(150);
         const pendant = await lire(page);
-        if (!pendant.retouchesTitres) err("aucun titre en cours de décryptage avant de décocher la case (l'essai ne prouve rien)");
+        // Un titre doit être encore brouillé à cet instant, sinon l'arrêt en cours d'effet n'est pas exercé
+        if (pendant.titres.join('|') === pendant.originaux.join('|')) err("aucun titre en cours de décryptage avant de décocher la case (l'essai ne prouve rien)");
         await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
         await page.waitForTimeout(60); // une image au plus
         const juste = await lire(page);
@@ -428,11 +429,13 @@ console.log('3 ter. Titres décryptés (Mini-SI) et compteurs (accueil) selon la
       const intermediaires = (v) => Object.entries(v.valeurs).flatMap(([a, l]) => l.filter((x) => x !== finals[a]).map((x) => `${a}=${x}`));
       if (c.decocher) {
         await page.waitForTimeout(250);
+        // Un compteur doit être encore en train de monter à cet instant, sinon l'arrêt en cours d'effet n'est pas exercé
+        const avant = await lire(page);
+        if (Object.entries(finals).every(([a, v]) => avant.compteurs[a] === v)) err("compteurs déjà à leur valeur finale avant de décocher la case (l'essai ne prouve rien)");
         await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
         await page.waitForTimeout(60);
         const juste = await lire(page);
         for (const [a, v] of Object.entries(finals)) if (juste.compteurs[a] !== v) err(`${a} affiche « ${juste.compteurs[a]} » juste après avoir décoché la case au lieu de « ${v} »`);
-        if (!intermediaires(juste).length) err("aucun compteur en train de monter avant de décocher la case (l'essai ne prouve rien)");
         await page.evaluate(() => { window.__fx.valeurs = {}; });
         await page.waitForTimeout(1200);
         const apres = await lire(page);
