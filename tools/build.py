@@ -4,6 +4,7 @@
 Usage : python3 tools/build.py
 - Vide puis recrée dist/
 - Copie src/*.html à la racine de dist/ et assets/ (sauf captures.json)
+- Copie les pages des sous-dossiers de src/ (hors portfolio, absentes du sitemap)
 - Injecte la clé publique Web3Forms
 - Vérifie l'absence de numéros de téléphone (règle stricte)
 - Vérifie l'existence de toutes les ressources référencées (relatives ou absolues /assets/...)
@@ -57,6 +58,15 @@ def main():
 
     for f in html_src_files:
         shutil.copy2(f, DIST_DIR / f.name)
+
+    # Pages hors portfolio (sous-dossiers de src/) : accessibles par leur seule adresse,
+    # en noindex, jamais liées depuis le portfolio ni listées dans le sitemap.
+    hidden_files = [f for f in SRC_DIR.rglob('*.html') if f.parent != SRC_DIR]
+    for f in hidden_files:
+        target = DIST_DIR / f.relative_to(SRC_DIR)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, target)
+    html_src_files += hidden_files
     print(f"✓ {len(html_src_files)} page(s) HTML copiée(s) dans dist/ : {[f.name for f in html_src_files]}")
 
     # 4. Copie du dossier assets/ (sauf assets/img/projets/mini-si/captures.json)
@@ -72,7 +82,7 @@ def main():
 
     # 5. Remplacement de __WEB3FORMS_KEY__
     key_replaced_count = 0
-    for html_file in DIST_DIR.glob('*.html'):
+    for html_file in DIST_DIR.rglob('*.html'):
         content = html_file.read_text(encoding='utf-8')
         if '__WEB3FORMS_KEY__' in content:
             content = content.replace('__WEB3FORMS_KEY__', WEB3FORMS_KEY)
@@ -84,7 +94,7 @@ def main():
     # Regex stricte : 0[1-9]( ?[0-9]{2}){4}
     phone_regex = re.compile(r'0[1-9](?: ?[0-9]{2}){4}')
     phone_errors = []
-    for html_file in DIST_DIR.glob('*.html'):
+    for html_file in DIST_DIR.rglob('*.html'):
         content = html_file.read_text(encoding='utf-8')
         matches = phone_regex.findall(content)
         if matches:
@@ -100,7 +110,7 @@ def main():
     missing_files = []
     checked_refs = 0
 
-    for html_file in DIST_DIR.glob('*.html'):
+    for html_file in DIST_DIR.rglob('*.html'):
         content = html_file.read_text(encoding='utf-8')
         for match in ref_regex.finditer(content):
             ref = match.group(1).strip()
