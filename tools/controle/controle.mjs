@@ -87,7 +87,7 @@ console.log('1. Build (py tools/build.py)');
 const build = spawnSync('py', ['tools/build.py'], { cwd: RACINE, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
 if (build.status !== 0) {
   console.log(build.stdout, build.stderr);
-  rouge('Le build a échoué : ' + (build.stderr || build.stdout).trim().split('\n').pop());
+  rouge('Le build a échoué : ' + (build.error ? build.error.message : ((build.stderr || '') + (build.stdout || '')).trim().split('\n').pop()));
   ecrireRapport();
   process.exit(1);
 }
@@ -99,7 +99,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
   '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.ico': 'image/x-icon', '.json': 'application/json' };
 const serveur = createServer((req, rep) => {
-  let chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let chemin;
+  try { chemin = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { rep.writeHead(400); rep.end(); return; }
   if (chemin.endsWith('/')) chemin += 'index.html';
   const fichier = normalize(join(DIST, chemin));
   if (!fichier.startsWith(DIST + sep) || !existsSync(fichier) || !statSync(fichier).isFile()) {
@@ -212,7 +213,8 @@ for (const p of PAGES) {
       ancresParPage.set(new URL(page.url()).pathname.replace(/\/$/, '/index.html'), new Set(infos.ids));
       for (const u of new Set(infos.refs)) {
         if (/^(mailto|tel|javascript|data):/.test(u)) continue;
-        if (u.startsWith(BASE)) { if (new URL(u).pathname !== p.chemin) liensInternes.push({ depuis: p.nom, url: u }); }
+        // Lien vers la page elle-même : seule son ancre est à vérifier (la page introuvable n'a pas d'adresse vérifiable).
+        if (u.startsWith(BASE)) { const x = new URL(u); if (x.pathname !== p.chemin || (x.hash.length > 1 && !p.statutAttendu)) liensInternes.push({ depuis: p.nom, url: u }); }
         else if (/^https?:/.test(u)) { if (!liensExternes.has(u)) liensExternes.set(u, []); liensExternes.get(u).push(p.nom); }
       }
       v.nbLiens = infos.refs.length;
@@ -250,6 +252,7 @@ for (const p of PAGES) {
     await capturer(page, {path: join(DOSSIER_CAPTURES, `${p.nom}-${vue}.png`), fullPage: true });
 
     // États ouverts (fenêtres et menus) : pour voir le CSS qui ne s'affiche qu'à l'ouverture
+    try {
     if (p.nom === 'e5' || p.nom === 'mini-si') {
       const bouton = page.locator('[data-gallery-src]').first();
       if (await bouton.count()) {
@@ -284,6 +287,7 @@ for (const p of PAGES) {
       await capturer(page, {path: join(DOSSIER_CAPTURES, `${p.nom}-${vue}-themes.png`) });
       await page.keyboard.press('Escape');
     }
+    } catch (e) { rouge(`${p.nom} (${vue}) : ouverture des fenêtres et menus impossible : ${e.message.split('\n')[0]}`); }
 
     if (erreursConsole.length) rouge(`${p.nom} (${vue}) : erreur(s) console : ${[...new Set(erreursConsole)].join(' | ')}`);
     if (requetesEchouees.length) rouge(`${p.nom} (${vue}) : requête(s) en échec : ${[...new Set(requetesEchouees)].join(' | ')}`);
@@ -398,7 +402,7 @@ if (OPT.comparer) {
   const DOSSIER_ECARTS = join(DOSSIER, 'captures-ecarts');
   for (const f of readdirSync(DOSSIER_CAPTURES).filter((x) => x.endsWith('.png'))) {
     const ancien = join(OPT.comparer, 'captures', f);
-    if (!existsSync(ancien)) { attention(`comparaison : ${f} absente de la référence`); continue; }
+    if (!existsSync(ancien)) { rouge(`comparaison : ${f} absente de la référence`); continue; }
     const a = readFileSync(ancien).toString('base64');
     const b = readFileSync(join(DOSSIER_CAPTURES, f)).toString('base64');
     const r = await page.evaluate(async ([a, b]) => {
@@ -411,7 +415,7 @@ if (OPT.comparer) {
       const img = sx.getImageData(0, 0, w, h);
       let n = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
       for (let i = 0; i < da.length; i += 4) {
-        if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 24) {
+        if (Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2])) > 2) {
           n++; const p = i / 4, x = p % w, y = (p - x) / w;
           x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
           img.data[i] = 255; img.data[i + 1] = 0; img.data[i + 2] = 0; img.data[i + 3] = 255;
@@ -427,9 +431,12 @@ if (OPT.comparer) {
     if ((r.n > BRUIT_PIXELS) || !memeTaille) {
       mkdirSync(DOSSIER_ECARTS, { recursive: true });
       if (r.png) writeFileSync(join(DOSSIER_ECARTS, f), Buffer.from(r.png, 'base64'));
-      attention(`capture différente : ${f} — ${r.n} pixel(s)${r.zone ? ` dans la zone ${r.zone.join(',')}` : ''}${memeTaille ? '' : ` ; taille ${r.taille[0]}×${r.taille[1]} → ${r.taille[2]}×${r.taille[3]}`}`);
+      rouge(`capture différente : ${f} — ${r.n} pixel(s)${r.zone ? ` dans la zone ${r.zone.join(',')}` : ''}${memeTaille ? '' : ` ; taille ${r.taille[0]}×${r.taille[1]} → ${r.taille[2]}×${r.taille[3]}`}`);
     } else console.log(`  = ${f}${r.n ? ` (${r.n} pixel(s) de bruit)` : ''}`);
   }
+  // Capture de la référence absente du nouveau rapport
+  for (const f of readdirSync(join(OPT.comparer, 'captures')).filter((x) => x.endsWith('.png')))
+    if (!existsSync(join(DOSSIER_CAPTURES, f)) && !(OPT.rapide && f.startsWith('theme-'))) rouge(`comparaison : ${f} présente dans la référence, absente de ce rapport`);
   await nav.close();
 }
 

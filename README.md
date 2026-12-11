@@ -99,7 +99,7 @@ Options :
 
 - `--rapide` : sans Lighthouse ni passage des 17 thèmes (environ 1 minute) ;
 - `--sans-externes` : ne vérifie pas les liens vers d'autres sites ;
-- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (10 pixels isolés tolérés : lissage des polices) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
+- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué, la transparence des panneaux est comparée sur le fond uni du thème. Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
 
 ---
 
