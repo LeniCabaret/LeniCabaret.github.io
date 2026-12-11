@@ -335,7 +335,7 @@ console.log("3 bis. Titre de l'accueil (machine à écrire et curseur)");
   };
   const lire = (page) => page.evaluate(() => {
     const h = document.getElementById('hero-title');
-    return { ...window.__titre, texte: h ? h.textContent.trim() : null, enfants: h ? h.children.length : -1, curseurPresent: !!document.querySelector('.terminal-cursor') };
+    return { ...window.__titre, texte: h ? h.textContent.trim() : null, enfants: h ? h.children.length : -1, ariaLabel: h ? h.getAttribute('aria-label') : null, curseurPresent: !!document.querySelector('.terminal-cursor') };
   });
   const cas = [
     { nom: 'case « Animations » décochée', mouvement: 'no-preference', animations: false, effet: false },
@@ -355,6 +355,11 @@ console.log("3 bis. Titre de l'accueil (machine à écrire et curseur)");
     if (c.decocher) {
       await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
       fin = await lire(page); // aussitôt, sans attendre
+      // Plus tard : aucune minuterie oubliée ne doit relancer l'effet ni remettre le curseur
+      await page.evaluate(() => { window.__titre.retouche = false; window.__titre.curseur = false; });
+      await page.waitForTimeout(4200);
+      const apres = await lire(page);
+      if (apres.retouche || apres.curseur || apres.curseurPresent || apres.texte !== attendu) rouge(`titre de l'accueil (${c.nom}) : l'effet ou le curseur reprend après l'arrêt`);
     } else {
       await page.waitForTimeout(4200); // effet fini : lettres 45 ms chacune, curseur 3 s + fondu 0,5 s
       fin = await lire(page);
@@ -367,6 +372,7 @@ console.log("3 bis. Titre de l'accueil (machine à écrire et curseur)");
       if (!debut.curseur) err("pas de curseur alors que les animations sont permises");
       if (!debut.retouche) err("pas d'effet machine à écrire alors que les animations sont permises");
       if (c.decocher && fin.enfants !== 0) err('lettres encore découpées juste après avoir décoché la case');
+      if (c.decocher && fin.ariaLabel !== null) err('aria-label laissé sur le titre redevenu texte simple');
     } else {
       if (debut.curseur || fin.curseur) err('un curseur a été créé');
       if (debut.retouche || fin.retouche) err('le titre a été retouché (effet machine à écrire)');
