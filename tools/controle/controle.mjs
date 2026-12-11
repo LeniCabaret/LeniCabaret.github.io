@@ -9,7 +9,8 @@
    effets selon la case « Animations » (titre de l'accueil, titres décryptés, compteurs),
    axe (WCAG 2.2 A/AA) bureau 1366 px et téléphone 390 px, contraste des 17 thèmes,
    débordement horizontal à 390 px, captures pleine page (bureau, téléphone, états ouverts),
-   Lighthouse bureau et téléphone. Écrit tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/rapport.md
+   validation HTML (règles du standard) et métadonnées, images pas plus lourdes que leur affichage,
+   impression en PDF A4, Lighthouse bureau et téléphone. Écrit tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/rapport.md
    (+ resultats.json et captures/, dont une par thème). Code de sortie 0 si tout est vert, 1 sinon.
 
    --rapide        : sans Lighthouse ni contraste des 17 thèmes
@@ -21,7 +22,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ICI, RACINE, PAGES, VUES, THEMES, FONDS_UNIS, ARGS_RENDU, HEURE_FIGEE, dependances, construire, demarrerServeur, horodatage as horodatageDe,
+import { ICI, RACINE, DIST, PAGES, VUES, THEMES, FONDS_UNIS, ARGS_RENDU, HEURE_FIGEE, dependances, construire, demarrerServeur, horodatage as horodatageDe,
   nouvellePage as nouvellePageCommune, capturer, charger, ecouterErreurs, comparerImages } from './commun.mjs';
 
 // ---------- Options ----------
@@ -48,6 +49,13 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const SEUIL_LH = { accessibility: 100, 'best-practices': 90, seo: 90 };
 const SEUIL_PERF_ROUGE = 80;
 const BRUIT_PIXELS = 10; // comparaison des captures : écart toléré
+const SITE = 'https://lenicabaret.github.io';
+// Image téléchargée plus de IMAGE_TROP_LARGE fois plus large que sa place à l'écran (et d'au moins 200 px) : rouge (srcset/sizes à revoir)
+const IMAGE_TROP_LARGE = 2;
+// Poids transféré au chargement (gzip, comme GitHub Pages), images différées non comprises : au-delà, « à regarder »
+const POIDS_A_REGARDER = 400 * 1024;
+// Impression en PDF A4 : au-delà de ce nombre de pages, rouge (garde-fou contre une feuille d'impression cassée)
+const PAGES_PDF_MAX = { index: 8, e5: 8, 'mini-si': 9 };
 
 // ---------- Rapport ----------
 const maintenant = new Date();
@@ -58,7 +66,7 @@ mkdirSync(DOSSIER_CAPTURES, { recursive: true });
 
 const problemes = [];   // rouge
 const attentions = [];  // à regarder, ne fait pas échouer
-const res = { date: maintenant.toISOString(), options: OPT, pages: {}, externes: [], fonds: [], lighthouse: {}, themes: {}, comparaison: [] };
+const res = { date: maintenant.toISOString(), options: OPT, pages: {}, externes: [], fonds: [], lighthouse: {}, themes: {}, comparaison: [], validation: {}, impression: {} };
 const rouge = (m) => { problemes.push(m); console.log('  ✗ ' + m); };
 const attention = (m) => { attentions.push(m); console.log('  ! ' + m); };
 
@@ -71,6 +79,58 @@ if (erreurBuild) {
   process.exit(1);
 }
 console.log('  ✓ build vert');
+
+// ---------- 1 bis. Validation HTML et métadonnées (fichiers de dist/) ----------
+// html-validate avec les seules règles du standard HTML : il relève les mêmes erreurs que le validateur du W3C (vnu),
+// vérifié le 11/12/2026 sur 5 erreurs (aria-label sur un div sans rôle, autocomplete sur une case à cocher), sans Java.
+console.log('1 bis. Validation HTML et métadonnées');
+{
+  const { HtmlValidate } = await import('html-validate');
+  const hv = new HtmlValidate({ extends: ['html-validate:standard'] });
+  const fichiers = readdirSync(DIST).filter((f) => f.endsWith('.html'));
+  const titres = new Map(), descriptions = new Map();
+  const attr = (html, re) => (html.match(re) || [])[1];
+  for (const f of fichiers) {
+    const v = await hv.validateFile(join(DIST, f));
+    const messages = v.results.flatMap((r) => r.messages);
+    res.validation[f] = messages.length;
+    for (const m of messages) rouge(`${f}:${m.line}:${m.column} : HTML non valide [${m.ruleId}] ${m.message}`);
+    // Métadonnées : titre et description uniques, Open Graph complet, adresse canonique, 404 non indexée
+    const html = readFileSync(join(DIST, f), 'utf8');
+    const p404 = f === '404.html';
+    const adresse = SITE + (f === 'index.html' ? '/' : '/' + f);
+    const meta = (nom) => attr(html, new RegExp(`<meta (?:name|property)="${nom}" content="([^"]*)"`));
+    const titre = attr(html, /<title>([^<]*)<\/title>/);
+    const description = meta('description');
+    if (!/<html lang="fr"/.test(html)) rouge(`${f} : <html lang="fr"> absent`);
+    if (!titre) rouge(`${f} : <title> absent ou vide`);
+    else { if (titres.has(titre)) rouge(`${f} : même titre que ${titres.get(titre)}`); titres.set(titre, f); }
+    if (!description) rouge(`${f} : meta description absente`);
+    else {
+      if (description.length < 50 || description.length > 160) attention(`${f} : description de ${description.length} caractères (50 à 160 conseillés)`);
+      if (descriptions.has(description)) rouge(`${f} : même description que ${descriptions.get(description)}`);
+      descriptions.set(description, f);
+    }
+    for (const nom of ['og:type', 'og:title', 'og:description', 'og:image', 'og:image:alt', 'twitter:card']) if (!meta(nom)) rouge(`${f} : meta ${nom} absente`);
+    const image = meta('og:image');
+    if (image && !(image.startsWith(SITE + '/') && existsSync(join(DIST, decodeURI(image.slice(SITE.length)))))) rouge(`${f} : og:image hors du site ou introuvable dans dist/ (${image})`);
+    if (p404) {
+      if (meta('robots') !== 'noindex') rouge(`${f} : meta robots « noindex » absente (page introuvable)`);
+    } else {
+      const canonique = attr(html, /<link rel="canonical" href="([^"]*)"/);
+      if (canonique !== adresse) rouge(`${f} : adresse canonique ${canonique || 'absente'} au lieu de ${adresse}`);
+      if (meta('og:url') !== adresse) rouge(`${f} : og:url ${meta('og:url') || 'absente'} au lieu de ${adresse}`);
+    }
+  }
+  // robots.txt et sitemap.xml (build.py) : toutes les pages sauf la 404, adresses absolues
+  const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
+  if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) rouge('robots.txt absent ou sans ligne Sitemap');
+  const plan = existsSync(join(DIST, 'sitemap.xml')) ? readFileSync(join(DIST, 'sitemap.xml'), 'utf8') : '';
+  const dansPlan = [...plan.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+  const attendues = fichiers.filter((f) => f !== '404.html').map((f) => SITE + (f === 'index.html' ? '/' : '/' + f)).sort();
+  if (JSON.stringify(dansPlan) !== JSON.stringify(attendues)) rouge(`sitemap.xml : ${dansPlan.join(', ') || 'vide'} au lieu de ${attendues.join(', ')}`);
+  console.log(`  ${fichiers.length} page(s) validée(s), ${Object.values(res.validation).reduce((a, b) => a + b, 0)} erreur(s) HTML`);
+}
 
 // ---------- 2. Serveur local sur dist/ (répond comme GitHub Pages) ----------
 const { serveur, BASE } = await demarrerServeur();
@@ -101,6 +161,9 @@ for (const p of PAGES) {
     console.log(`  · ${p.nom} (${vue})`);
     const { ctx, page } = await nouvellePage(vue);
     const { erreurs: erreursConsole, requetes: requetesEchouees } = ecouterErreurs(page, BASE + p.chemin);
+    // Octets reçus (corps compressé + en-têtes) : l'API Resource Timing est vide ici (horloge figée, routage de Playwright)
+    const tailles = [];
+    page.on('requestfinished', (r) => tailles.push(r.sizes().then((t) => t.responseBodySize + t.responseHeadersSize, () => 0)));
 
     const reponse = await charger(page, BASE + p.chemin);
     const statut = reponse ? reponse.status() : 0;
@@ -156,8 +219,13 @@ for (const p of PAGES) {
     // html et body coupent ce qui dépasse (overflow-x: clip) : un élément au-delà du bord est donc tronqué à l'écran.
     else if (v.debordement.fautifs.length) rouge(`${p.nom} (${vue}) : contenu coupé au bord droit (dépasse la largeur, masqué par html/body) : ${v.debordement.fautifs.join(', ')}`);
 
+    // Poids transféré au chargement (images différées non comprises : elles ne viennent qu'au défilement)
+    v.poids = (await Promise.all(tailles.splice(0))).reduce((a, b) => a + b, 0);
+    if (v.poids > POIDS_A_REGARDER) attention(`${p.nom} (${vue}) : ${Math.round(v.poids / 1024)} Kio transférés au chargement (plus de ${POIDS_A_REGARDER / 1024} Kio)`);
+
     // Captures pleine page
     await capturer(page, {path: join(DOSSIER_CAPTURES, `${p.nom}-${vue}.png`), fullPage: true });
+
 
     // États ouverts (fenêtres et menus) : pour voir le CSS qui ne s'affiche qu'à l'ouverture
     try {
@@ -574,6 +642,74 @@ if (!OPT.rapide) {
   }
 }
 
+// ---------- 6 ter. Images à la taille de leur place ----------
+// Page neuve parcourue en défilant, comme un visiteur : les images différées se chargent d'elles-mêmes et srcset choisit
+// selon sizes (forcer le chargement fait télécharger l'image de la visionneuse, que Chrome réutilise ensuite pour la vignette).
+console.log('6 ter. Images à la taille de leur place');
+for (const p of PAGES) for (const vue of Object.keys(VUES)) {
+  const { ctx, page } = await nouvellePage(vue);
+  await charger(page, BASE + p.chemin);
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 60)); }
+    // Images affichées seulement (celle de la visionneuse fermée, différée, ne se charge jamais), 5 s au plus
+    const attente = [...document.images].filter((i) => !i.complete && i.getClientRects().length).map((i) => new Promise((ok) => { i.onload = i.onerror = ok; }));
+    await Promise.race([Promise.all(attente), new Promise((ok) => setTimeout(ok, 5000))]);
+  });
+  // naturalWidth d'une image à srcset est corrigé par la densité choisie : la vraie largeur du fichier se relit à part (cache).
+  const images = await page.evaluate(() => Promise.all([...document.images].filter((i) => i.currentSrc && i.getBoundingClientRect().width > 0).map(async (i) => {
+    const f = new Image(); f.src = i.currentSrc; await f.decode().catch(() => {});
+    return { src: i.currentSrc.split('/').slice(-2).join('/'), naturelle: f.naturalWidth, affichee: Math.round(i.getBoundingClientRect().width * devicePixelRatio) };
+  })));
+  res.pages[p.nom].vues[vue].images = images;
+  for (const i of images) if (!i.naturelle) rouge(`${p.nom} (${vue}) : image ${i.src} illisible`);
+  else if (i.naturelle > IMAGE_TROP_LARGE * i.affichee && i.naturelle - i.affichee >= 200)
+    rouge(`${p.nom} (${vue}) : image ${i.src} de ${i.naturelle} px pour ${i.affichee} px affichés (srcset/sizes à revoir)`);
+  await ctx.close();
+}
+
+// ---------- 6 quater. Impression en PDF A4 (ce que voit un jury qui imprime la page) ----------
+// Le PDF de Chrome (comme « Enregistrer au format PDF ») est rangé dans le rapport ; la page est aussi capturée en média
+// « print » sur la largeur utile d'une feuille A4 (210 mm moins 2 × 12 mm de marges = 703 px), capture comparable d'une fois sur l'autre.
+console.log('6 quater. Impression (PDF A4)');
+for (const p of PAGES.filter((x) => PAGES_PDF_MAX[x.nom])) {
+  const { ctx, page } = await nouvellePage('bureau');
+  const { erreurs } = ecouterErreurs(page, BASE + p.chemin);
+  await charger(page, BASE + p.chemin);
+  await page.evaluate(async () => {
+    const imgs = [...document.images];
+    imgs.forEach((i) => { i.loading = 'eager'; });
+    await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((ok) => { i.onload = i.onerror = ok; }))));
+  });
+  const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true });
+  writeFileSync(join(DOSSIER, `impression-${p.nom}.pdf`), pdf);
+  const nbPages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  await page.setViewportSize({ width: 703, height: 1000 });
+  await page.emulateMedia({ media: 'print' });
+  const etat = await page.evaluate(() => {
+    const vus = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.checkVisibility()).length;
+    const barres = [...document.querySelectorAll('.stat-histogram .hist-bar')];
+    const cartes = [...document.querySelectorAll('.capture-card')];
+    return {
+      largeur: document.documentElement.clientWidth, defilement: document.documentElement.scrollWidth,
+      // Barre du haut, boutons de thème et de retour en haut, palette, console, formulaire : rien à imprimer
+      ecran: ['.topbar', '#theme-toggle-btn', '.theme-popover', '.back-to-top', '.skip-link', '.fx-palette-bouton', 'form', 'canvas'].filter((s) => vus(s)),
+      barres: barres.filter((b) => b.getBoundingClientRect().height < 2 || getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)').length,
+      cartesCoupables: cartes.filter((c) => getComputedStyle(c).breakInside !== 'avoid').length,
+    };
+  });
+  await capturer(page, { path: join(DOSSIER_CAPTURES, `impression-${p.nom}.png`), fullPage: true });
+  res.impression[p.nom] = { pagesPdf: nbPages, ...etat };
+  console.log(`  · ${p.nom} : ${nbPages} page(s) A4`);
+  if (!nbPages) rouge(`impression ${p.nom} : PDF vide ou illisible`);
+  else if (nbPages > PAGES_PDF_MAX[p.nom]) rouge(`impression ${p.nom} : ${nbPages} pages A4 (au plus ${PAGES_PDF_MAX[p.nom]} attendues)`);
+  if (etat.defilement > etat.largeur) rouge(`impression ${p.nom} : contenu plus large que la feuille (${etat.defilement} px pour ${etat.largeur})`);
+  if (etat.ecran.length) rouge(`impression ${p.nom} : éléments d'écran imprimés : ${etat.ecran.join(', ')}`);
+  if (etat.barres) rouge(`impression ${p.nom} : ${etat.barres} barre(s) de l'histogramme invisible(s) à l'impression`);
+  if (etat.cartesCoupables) rouge(`impression ${p.nom} : ${etat.cartesCoupables} capture(s) peuvent être coupées entre deux pages`);
+  if (erreurs.length) rouge(`impression ${p.nom} : erreur(s) console : ${[...new Set(erreurs)].join(' | ')}`);
+  await ctx.close();
+}
+
 await navigateur.close();
 
 // ---------- 7. Lighthouse bureau et téléphone ----------
@@ -652,9 +788,17 @@ function ecrireRapport() {
   if (problemes.length) { L.push('### Problèmes', ''); problemes.forEach((m) => L.push('- ' + m)); L.push(''); }
   if (attentions.length) { L.push('### À regarder (ne fait pas échouer)', ''); attentions.forEach((m) => L.push('- ' + m)); L.push(''); }
   if (Object.keys(res.pages).length) {
-    L.push('## Pages', '', '| Page | Vue | HTTP | axe | Largeur / défilement | Console | Requêtes en échec |', '|---|---|---|---|---|---|---|');
+    L.push('## Pages', '', '| Page | Vue | HTTP | axe | Largeur / défilement | Console | Requêtes en échec | Poids au chargement (Kio, gzip) |', '|---|---|---|---|---|---|---|---|');
     for (const [nom, p] of Object.entries(res.pages)) for (const [vue, v] of Object.entries(p.vues))
-      L.push(`| ${nom} | ${vue} | ${v.statut} | ${v.axe ? v.axe.length + ' violation(s)' : '—'} | ${v.debordement ? v.debordement.largeur + ' / ' + v.debordement.scrollWidth : '—'} | ${v.erreursConsole ? v.erreursConsole.length : '—'} | ${v.requetesEchouees ? v.requetesEchouees.length : '—'} |`);
+      L.push(`| ${nom} | ${vue} | ${v.statut} | ${v.axe ? v.axe.length + ' violation(s)' : '—'} | ${v.debordement ? v.debordement.largeur + ' / ' + v.debordement.scrollWidth : '—'} | ${v.erreursConsole ? v.erreursConsole.length : '—'} | ${v.requetesEchouees ? v.requetesEchouees.length : '—'} | ${v.poids !== undefined ? Math.round(v.poids / 1024) : '—'} |`);
+    L.push('');
+  }
+  if (Object.keys(res.validation).length) {
+    L.push('## Validation HTML (règles du standard)', '', Object.entries(res.validation).map(([f, n]) => `${f} : ${n} erreur(s)`).join(' · '), '');
+  }
+  if (Object.keys(res.impression).length) {
+    L.push('## Impression (PDF A4)', '', '| Page | Pages A4 | PDF |', '|---|---|---|');
+    for (const [nom, i] of Object.entries(res.impression)) L.push(`| ${nom} | ${i.pagesPdf} | impression-${nom}.pdf |`);
     L.push('');
   }
   if (Object.keys(res.lighthouse).length) {
