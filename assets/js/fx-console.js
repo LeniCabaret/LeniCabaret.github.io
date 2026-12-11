@@ -88,7 +88,7 @@
       lien('→ dossier complet du Mini-SI Albatros', 'mini-si-albatros.html');
     },
     e5: function () {
-      ecrire('Tableau de synthèse E5 : réalisations en formation et en milieu professionnel, avec les six compétences.');
+      ecrire('Tableau de synthèse E5 : réalisations en formation et en milieu professionnel, avec les six compétences.');
       lien('→ ouvrir le tableau E5', 'e5.html');
       lien('→ télécharger l\'Excel', 'assets/docs/tableau-synthese-e5-leni-cabaret.xlsx');
     },
