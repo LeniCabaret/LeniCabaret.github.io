@@ -88,18 +88,27 @@
   initStatsTiles();
 
   // 6. Titre « Léni Cabaret » : apparition lettre par lettre et curseur clignotant
+  // Coupés, texte final affiché d'emblée, si prefers-reduced-motion ou si la case « Animations » (themes.js) est décochée ;
+  // décocher la case pendant l'effet l'arrête aussitôt.
+  function animationsCoupees() {
+    return prefersReducedMotion ||
+      !!(window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function' && !window.PortfolioThemes.animationsActives());
+  }
+
   function initHeroTitleTypewriter() {
     try {
       const heroTitle = document.getElementById('hero-title');
       if (!heroTitle) return;
       const subtitle = document.querySelector('.hero-identity .subtitle');
-      if (prefersReducedMotion) return;
+      if (animationsCoupees()) return;
 
       const rawText = heroTitle.textContent.trim();
       if (!rawText) return;
 
       heroTitle.setAttribute('aria-label', rawText);
       heroTitle.textContent = '';
+      const minuteries = [];
+      let cursor = null;
 
       const letters = Array.from(rawText);
       letters.forEach((ch, idx) => {
@@ -111,15 +120,15 @@
         span.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
         heroTitle.appendChild(span);
 
-        setTimeout(() => {
+        minuteries.push(setTimeout(() => {
           span.style.opacity = '1';
           span.style.transform = 'none';
-        }, idx * 45);
+        }, idx * 45));
       });
 
       // Curseur de terminal qui clignote pendant 3 s après le sous-titre
       if (subtitle) {
-        const cursor = document.createElement('span');
+        cursor = document.createElement('span');
         cursor.className = 'terminal-cursor';
         cursor.setAttribute('aria-hidden', 'true');
         cursor.textContent = ' █';
@@ -128,17 +137,29 @@
         cursor.style.animation = 'terminal-blink 0.6s infinite';
         subtitle.appendChild(cursor);
 
-        setTimeout(() => {
+        minuteries.push(setTimeout(() => {
           // Le clignotement s'arrête (curseur allumé) avant le fondu : une animation en cours l'emporterait sur l'opacité posée ici
           cursor.style.animation = 'none';
           void cursor.offsetWidth; // applique l'arrêt avant de lancer le fondu
           cursor.style.transition = 'opacity 0.5s ease';
           cursor.style.opacity = '0';
-          setTimeout(() => {
+          minuteries.push(setTimeout(() => {
             if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
-          }, 500);
-        }, 3000);
+          }, 500));
+        }, 3000));
       }
+
+      // Case « Animations » décochée pendant l'effet : texte final tout de suite, curseur retiré
+      function terminer(e) {
+        if (e.detail && e.detail.autorisees) return;
+        document.removeEventListener('portfolio-animations', terminer);
+        minuteries.forEach(clearTimeout);
+        heroTitle.textContent = rawText;
+        heroTitle.removeAttribute('aria-label');
+        if (cursor && cursor.parentNode) cursor.parentNode.removeChild(cursor);
+      }
+      document.addEventListener('portfolio-animations', terminer);
+      minuteries.push(setTimeout(() => document.removeEventListener('portfolio-animations', terminer), 3600));
     } catch (err) {
       console.error('Erreur lors de l\'animation du titre hero :', err);
     }

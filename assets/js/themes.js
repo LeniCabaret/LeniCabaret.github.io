@@ -1151,6 +1151,11 @@
       animToggle.checked = animationsAutorisees;
     }
 
+    // Prévient les autres scripts (site.js : titre de l'accueil) que la case « Animations » a changé
+    if (typeof document !== 'undefined' && typeof window.CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('portfolio-animations', { detail: { autorisees: animationsAutorisees } }));
+    }
+
     if (modeWorker && workerFond) {
       workerFond.postMessage({
         type: 'animations',

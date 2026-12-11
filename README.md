@@ -88,11 +88,12 @@ La première fois, le script installe ses dépendances dans `tools/controle/node
 
 1. build (`py tools/build.py`), puis un petit serveur local sur `dist/` qui répond comme GitHub Pages (404.html avec le statut 404) ;
 2. pour les 4 pages (accueil, E5, Mini-SI, page introuvable), en bureau 1366 px et en téléphone 390 px : statut HTTP, erreurs de la console (y compris celles du worker du fond, `fond-worker.js`), ressources en échec, axe (WCAG 2.2 A et AA), débordement horizontal ;
-3. liens internes (fichier présent et ancre `#…` présente dans la page visée) et liens externes ;
-4. contraste (axe) sur les 4 pages dans chacun des 17 thèmes ;
-5. fond animé visible, animations permises (canvas non masqué ; « 6 bis » à l'écran) : dans chacun des 17 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner (plus de 10 pixels changent quand on le masque), bouger (plus de 10 pixels changent en 2 s) et ne produire ni erreur ni repli hors worker ; Contraste élevé, dont le fond est voulu noir uni et fixe, n'est pas soumis aux deux tests de pixels ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
-6. Lighthouse bureau et téléphone : accessibilité 100 exigée, bonnes pratiques et SEO 90 ou plus (SEO non compté pour la 404, en `noindex`), performance 80 ou plus (entre 80 et 90 : simple avertissement, la mesure locale varie), CLS 0,1 au plus ;
-7. captures pleine page (bureau, téléphone, visionneuse, palette de commandes, console, choix du thème, et une par thème), avec l'heure figée, le hasard rejoué à l'identique, les animations coupées et le fond dessiné en canvas masqué, pour qu'elles soient identiques d'une fois sur l'autre.
+3. titre de l'accueil : sans effet machine à écrire ni curseur (texte final d'emblée) quand la case « Animations » est décochée ou avec prefers-reduced-motion, effet et curseur présents sinon, et arrêt immédiat quand on décoche la case pendant l'effet (« 3 bis » à l'écran) ;
+4. liens internes (fichier présent et ancre `#…` présente dans la page visée) et liens externes ;
+5. contraste (axe) sur les 4 pages dans chacun des 17 thèmes ;
+6. fond animé visible, animations permises (canvas non masqué ; « 6 bis » à l'écran) : dans chacun des 17 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner (plus de 10 pixels changent quand on le masque), bouger (plus de 10 pixels changent en 2 s) et ne produire ni erreur ni repli hors worker ; Contraste élevé, dont le fond est voulu noir uni et fixe, n'est pas soumis aux deux tests de pixels ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
+7. Lighthouse bureau et téléphone : accessibilité 100 exigée, bonnes pratiques et SEO 90 ou plus (SEO non compté pour la 404, en `noindex`), performance 80 ou plus (entre 80 et 90 : simple avertissement, la mesure locale varie), CLS 0,1 au plus ;
+8. captures pleine page (bureau, téléphone, visionneuse, palette de commandes, console, choix du thème, et une par thème), avec l'heure figée, le hasard rejoué à l'identique, les animations coupées et le fond dessiné en canvas masqué, pour qu'elles soient identiques d'une fois sur l'autre.
 
 Le rapport daté est écrit dans `tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/` (`rapport.md`, `resultats.json`, `captures/`, dossier ignoré par git). La dernière ligne affichée est `BILAN : TOUT EST VERT` (code de sortie 0) ou `BILAN : ROUGE (n problème(s))` (code 1) ; les points « à regarder » n'empêchent pas le vert.
 
@@ -100,7 +101,7 @@ Options :
 
 - `--rapide` : sans Lighthouse ni passage des 17 thèmes (fond vérifié en thème sombre sur l'accueil seulement ; environ 1 minute) ;
 - `--sans-externes` : ne vérifie pas les liens vers d'autres sites ;
-- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué dans les captures comparées, la transparence des panneaux y est comparée sur le fond uni du thème (le fond lui-même est vérifié à l'étape 5). Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
+- `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué dans les captures comparées, la transparence des panneaux y est comparée sur le fond uni du thème (le fond lui-même est vérifié à l'étape 6). Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
 
 ---
 

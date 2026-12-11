@@ -311,6 +311,72 @@ for (const p of PAGES) {
   }
 }
 
+// ---------- 3 bis. Titre de l'accueil : effet machine à écrire et curseur ----------
+// Coupés (texte final d'emblée, jamais de curseur) si la case « Animations » est décochée ou si prefers-reduced-motion ;
+// présents sinon ; décocher la case pendant l'effet l'arrête aussitôt.
+console.log("3 bis. Titre de l'accueil (machine à écrire et curseur)");
+{
+  const html = await (await fetch(BASE + '/')).text();
+  const attendu = (html.match(/id="hero-title"[^>]*>([^<]*)</) || [])[1]?.trim();
+  if (!attendu) rouge("titre de l'accueil introuvable dans index.html (id=\"hero-title\")");
+  // Espion armé quand l'analyse du HTML est finie (readyState « interactive »), juste avant les scripts différés :
+  // note tout curseur créé et toute retouche du titre par les scripts
+  const espion = () => {
+    window.__titre = { curseur: false, retouche: false };
+    document.addEventListener('readystatechange', () => {
+      if (document.readyState !== 'interactive') return;
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          if (m.target.id === 'hero-title' || (m.target.closest && m.target.closest('#hero-title'))) window.__titre.retouche = true;
+          for (const n of m.addedNodes) if (n.classList && n.classList.contains('terminal-cursor')) window.__titre.curseur = true;
+        }
+      }).observe(document, { childList: true, subtree: true, characterData: true });
+    });
+  };
+  const lire = (page) => page.evaluate(() => {
+    const h = document.getElementById('hero-title');
+    return { ...window.__titre, texte: h ? h.textContent.trim() : null, enfants: h ? h.children.length : -1, curseurPresent: !!document.querySelector('.terminal-cursor') };
+  });
+  const cas = [
+    { nom: 'case « Animations » décochée', mouvement: 'no-preference', animations: false, effet: false },
+    { nom: 'prefers-reduced-motion', mouvement: 'reduce', animations: true, effet: false },
+    { nom: 'animations permises', mouvement: 'no-preference', animations: true, effet: true },
+    { nom: 'case décochée pendant l\'effet', mouvement: 'no-preference', animations: true, effet: true, decocher: true },
+  ];
+  res.titre = [];
+  for (const c of cas) {
+    const { ctx, page } = await nouvellePage('bureau', { mouvement: c.mouvement, animations: c.animations });
+    const { erreurs } = ecouterErreurs(page, BASE + '/');
+    await ctx.addInitScript(espion);
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(300);
+    const debut = await lire(page);
+    let fin;
+    if (c.decocher) {
+      await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
+      fin = await lire(page); // aussitôt, sans attendre
+    } else {
+      await page.waitForTimeout(4200); // effet fini : lettres 45 ms chacune, curseur 3 s + fondu 0,5 s
+      fin = await lire(page);
+    }
+    res.titre.push({ cas: c.nom, debut, fin, erreurs: [...erreurs] });
+    const err = (m) => rouge(`titre de l'accueil (${c.nom}) : ${m}`);
+    if (fin.texte !== attendu) err(`texte final « ${fin.texte} » au lieu de « ${attendu} »`);
+    if (fin.curseurPresent) err('curseur encore présent à la fin');
+    if (c.effet) {
+      if (!debut.curseur) err("pas de curseur alors que les animations sont permises");
+      if (!debut.retouche) err("pas d'effet machine à écrire alors que les animations sont permises");
+      if (c.decocher && fin.enfants !== 0) err('lettres encore découpées juste après avoir décoché la case');
+    } else {
+      if (debut.curseur || fin.curseur) err('un curseur a été créé');
+      if (debut.retouche || fin.retouche) err('le titre a été retouché (effet machine à écrire)');
+      if (debut.texte !== attendu) err(`texte au chargement « ${debut.texte} » au lieu de « ${attendu} »`);
+    }
+    if (erreurs.length) err(`erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+    await ctx.close();
+  }
+}
+
 // Liens internes : fichier présent + ancre présente
 console.log('4. Liens internes');
 let nbInternes = 0;
@@ -539,6 +605,11 @@ function ecrireRapport() {
   if (Object.keys(res.themes).length) {
     L.push('## Contraste des 17 thèmes (éléments en défaut par page)', '', '| Thème | ' + PAGES.map((p) => p.nom).join(' | ') + ' |', '|---|' + PAGES.map(() => '---|').join(''));
     for (const [t, v] of Object.entries(res.themes)) L.push(`| ${t} | ${PAGES.map((p) => v[p.nom] ?? '—').join(' | ')} |`);
+    L.push('');
+  }
+  if (res.titre && res.titre.length) {
+    L.push("## Titre de l'accueil (machine à écrire et curseur)", '', '| Cas | Curseur créé | Titre retouché | Texte final | Erreurs |', '|---|---|---|---|---|');
+    for (const t of res.titre) L.push(`| ${t.cas} | ${t.debut.curseur || t.fin.curseur ? 'oui' : 'non'} | ${t.debut.retouche || t.fin.retouche ? 'oui' : 'non'} | ${t.fin.texte} | ${t.erreurs.length} |`);
     L.push('');
   }
   if (res.fonds.length) {
