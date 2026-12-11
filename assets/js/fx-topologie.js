@@ -98,4 +98,12 @@
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     svg.querySelectorAll('animateMotion').forEach(function (a) { a.parentNode.remove(); });
   }
+
+  // Case « Animations » des paramètres d'affichage (themes.js) : décochée, les flux et les paquets s'arrêtent (WCAG 2.2.2)
+  function suivreCase(autorisees) {
+    figure.classList.toggle('fx-topo-arret', !autorisees);
+    if (svg.pauseAnimations) { if (autorisees) svg.unpauseAnimations(); else svg.pauseAnimations(); }
+  }
+  if (window.PortfolioThemes && typeof window.PortfolioThemes.animationsActives === 'function') suivreCase(window.PortfolioThemes.animationsActives());
+  document.addEventListener('portfolio-animations', function (e) { suivreCase(!!(e.detail && e.detail.autorisees)); });
 })();

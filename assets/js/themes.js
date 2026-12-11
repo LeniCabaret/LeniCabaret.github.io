@@ -33,8 +33,8 @@
 
   // Nuancier de référence pour chaque thème (génération des curseurs et pastilles)
   var PALETTES = {
-    'sombre': { bg: '#14171B', surface: '#1C2026', accent: '#4FB3C9', accentEnd: '#4FB3C9', text: '#F5F4F1' },
-    'clair': { bg: '#F3F2EF', surface: '#FFFFFF', accent: '#0F6E80', accentEnd: '#0F6E80', text: '#14171B' },
+    'sombre': { bg: '#14171B', surface: '#1C2026', accent: '#6CC4D8', accentEnd: '#6CC4D8', text: '#F5F4F1' },
+    'clair': { bg: '#F3F2EF', surface: '#FFFFFF', accent: '#09505D', accentEnd: '#09505D', text: '#14171B' },
     'contraste-eleve': { bg: '#000000', surface: '#0A0A0A', accent: '#FFD400', accentEnd: '#FFD400', text: '#FFFFFF' },
     'acrylique': { bg: '#1E2433', surface: '#262D3F', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
     'tons-de-gris': { bg: '#1A1A1A', surface: '#242424', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
@@ -73,6 +73,8 @@
 
   var CLE_STOCKAGE = 'portfolio-theme';
   var CLE_STOCKAGE_ANIM = 'portfolio-animations';
+  // Lecture facilitée (police plus lisible, espacements plus larges) : classe html.lecture-facilitee
+  var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
   var themeActif = 'sombre';
   var animationsAutorisees = true;
 
@@ -1171,6 +1173,40 @@
     }
   }
 
+  function lireLectureStockee() {
+    try {
+      return window.localStorage.getItem(CLE_STOCKAGE_LECTURE) === 'true';
+    } catch (err) {
+      console.warn('Accès à localStorage impossible pour la lecture facilitée :', err);
+      return false;
+    }
+  }
+
+  function changerLecture(val) {
+    document.documentElement.classList.toggle('lecture-facilitee', !!val);
+    try {
+      window.localStorage.setItem(CLE_STOCKAGE_LECTURE, val ? 'true' : 'false');
+    } catch (err) {
+      console.warn('Impossible d\'enregistrer la lecture facilitée dans localStorage :', err);
+    }
+  }
+
+  // Case « Lecture facilitée » ajoutée sous la case « Animations » des paramètres d'affichage
+  function ajouterCaseLecture(popover) {
+    var pied = popover.querySelector('.theme-popover-footer');
+    if (!pied || document.getElementById('theme-lecture-toggle')) return;
+    var label = document.createElement('label');
+    label.className = 'theme-toggle-label';
+    label.setAttribute('for', 'theme-lecture-toggle');
+    label.innerHTML = '<span>Lecture facilitée <span class="theme-toggle-aide">police et espacements plus lisibles</span></span>' +
+      '<span class="theme-switch-wrap"><input type="checkbox" id="theme-lecture-toggle" class="theme-switch-input">' +
+      '<span class="theme-switch-slider" aria-hidden="true"></span></span>';
+    pied.appendChild(label);
+    var caseLecture = document.getElementById('theme-lecture-toggle');
+    caseLecture.checked = document.documentElement.classList.contains('lecture-facilitee');
+    caseLecture.addEventListener('change', function () { changerLecture(caseLecture.checked); });
+  }
+
   function initialiserPanneauThemes() {
     if (typeof document === 'undefined') return;
 
@@ -1186,6 +1222,7 @@
     }
 
     if (!toggleBtn || !popover) return;
+    ajouterCaseLecture(popover);
 
     function ouvrirPopover() {
       popover.hidden = false;
@@ -1326,6 +1363,10 @@
   // 9. Initialisation hâtive et écouteurs d'événements
   // ------------------------------------------------------------------------
   var stocke = lireThemeStocke();
+  // Sans choix enregistré, la préférence système « contraste élevé » (prefers-contrast: more) donne le thème Contraste élevé
+  if (!stocke && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) {
+    themeActif = 'contraste-eleve';
+  }
   if (stocke) {
     for (var j = 0; j < THEMES.length; j++) {
       if (THEMES[j].id === stocke) {
@@ -1338,6 +1379,7 @@
   // Application immédiate sur documentElement pour éviter tout saut de style (FOUC)
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.dataset.theme = themeActif;
+    if (lireLectureStockee()) document.documentElement.classList.add('lecture-facilitee');
     actualiserCurseursCSS(themeActif);
   }
 

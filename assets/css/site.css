@@ -24,13 +24,13 @@
   --surface-2: #232830;
   --border: #2A2F36;
   --text: #F5F4F1;
-  --muted: #A7AEB6;
-  --accent: #4FB3C9;
-  --accent-end: #4FB3C9;
+  --muted: #B9C0C7;
+  --accent: #6CC4D8;
+  --accent-end: #6CC4D8;
   --on-accent: #0B1E24;
-  --success: #5FB37E;
-  --warning: #D9A441;
-  --danger: #E06A62;
+  --success: #84CA9D;
+  --warning: #E3B868;
+  --danger: #F2A29C;
   --font-mono: 'Geist Mono', monospace;
 }
 
@@ -46,6 +46,8 @@ html {
   background: var(--bg);
   scroll-behavior: smooth;
   overflow-x: clip;
+  /* Un élément qui reçoit le focus au clavier s'arrête au-dessus des boutons ronds fixes du bas (WCAG 2.4.12) */
+  scroll-padding-bottom: 84px;
 }
 
 body {
@@ -76,6 +78,16 @@ a {
 
 a:hover {
   color: var(--text);
+}
+
+/* Liens au fil du texte : soulignés, pour ne pas dépendre de la seule couleur (daltonisme, WCAG 1.4.1) */
+main p a:not(.btn),
+main li a:not(.btn),
+main td a:not(.btn),
+main dd a:not(.btn),
+main figcaption a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 :focus-visible {
@@ -288,6 +300,15 @@ a:hover {
   height: 9px;
   border-radius: 50%;
   flex: none;
+}
+
+/* État écrit sous la pastille (la couleur seule ne suffit pas : daltonisme, contraste forcé) */
+.etat-texte {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted);
 }
 
 .voyant-green {
@@ -1062,6 +1083,7 @@ h1 {
 .contact-link-item {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-size: 15px;
   font-weight: 600;
@@ -1111,6 +1133,13 @@ h1 {
 .form-group textarea:focus {
   border-color: var(--accent);
   outline: none;
+}
+
+/* Clavier : contour net en plus de la bordure (visible aussi en mode contraste élevé de Windows) */
+.form-group input:focus-visible,
+.form-group textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .form-group textarea {
@@ -1540,6 +1569,46 @@ html:not(.js) .stat-histogram .hist-bar {
   }
 }
 
+/* Fenêtre très basse (zoom 400 %, téléphone à l'horizontale) : la barre du haut ne reste plus collée,
+   sinon elle mangerait près de la moitié de l'écran et cacherait l'élément qui a le focus (WCAG 1.4.10, 2.4.11) */
+@media (max-height: 500px) {
+  .topbar {
+    position: static;
+  }
+}
+
+/* ==========================================================================
+   Mode contraste élevé de Windows (forced-colors) : le navigateur efface les fonds
+   et les ombres ; les repères qui ne tiennent qu'à un fond sont redessinés en couleurs système.
+   ========================================================================== */
+@media (forced-colors: active) {
+  /* Fond animé dessiné en canvas : ses couleurs ne sont pas adaptées par le système */
+  #fond-theme {
+    display: none;
+  }
+  .heatmap-cell.active,
+  .gantt-bar,
+  .stat-histogram .hist-bar,
+  .voyant,
+  .theme-switch-slider::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .theme-switch-input:checked + .theme-switch-slider::before {
+    background: Highlight;
+  }
+  /* Pastilles du choix de thème : leurs couleurs sont le contenu même du bouton */
+  .theme-picker button {
+    forced-color-adjust: none;
+  }
+  .theme-picker button[aria-pressed="true"]::before {
+    outline: 3px solid Highlight;
+  }
+  .fx-console-ligne:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
+
 /* ==========================================================================
    Pied de page
    ========================================================================== */
@@ -1547,7 +1616,8 @@ html:not(.js) .stat-histogram .hist-bar {
 .site-footer {
   max-width: 1340px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  /* En bas : la place des deux boutons ronds fixes (48 px à 20 px du bord), qui sinon couvrent le pied de page */
+  padding: 20px 16px 84px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-wrap: wrap;
@@ -1556,6 +1626,50 @@ html:not(.js) .stat-histogram .hist-bar {
   gap: 12px;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* Lien vers la déclaration d'accessibilité : souligné, cible de 44 px de haut */
+.site-footer .footer-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Pages de texte (déclaration d'accessibilité) */
+.page-texte {
+  max-width: 900px;
+}
+
+.page-texte p,
+.page-texte ul {
+  margin: 0 0 12px;
+  line-height: 1.65;
+}
+
+.page-texte ul {
+  padding-left: 22px;
+}
+
+.page-texte li + li {
+  margin-top: 6px;
+}
+
+.page-texte h3 {
+  margin: 22px 0 8px;
+  font-size: 17px;
+}
+
+.page-texte section > :last-child {
+  margin-bottom: 0;
+}
+
+.page-texte p a,
+.page-texte li a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ==========================================================================
@@ -1800,14 +1914,21 @@ section[id] {
     border: 0;
   }
 
+  /* État (pastille et mot) sur sa propre ligne, au-dessus du nom du projet */
   .projects-table td:first-child {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 1;
-    padding-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .projects-table td:nth-child(2) {
-    grid-row: 1;
+    grid-row: 2;
+  }
+
+  .projects-table .etat-texte {
+    margin-top: 0;
   }
 
   .projects-table td:nth-child(3),

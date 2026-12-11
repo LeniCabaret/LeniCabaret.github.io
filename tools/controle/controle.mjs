@@ -636,6 +636,18 @@ if (OPT.comparer) {
   await nav.close();
 }
 
+// ---------- 9. Accessibilité complète (accessibilite.mjs : WCAG 2.2 AA et critères AAA retenus) ----------
+// Lancé après la fermeture du serveur : il refait le build et sert dist/ lui-même. Sauté avec --rapide.
+if (!OPT.rapide) {
+  console.log('9. Accessibilité (node tools/controle/accessibilite.mjs)');
+  const a = spawnSync(process.execPath, [join(ICI, 'accessibilite.mjs')], { cwd: RACINE, encoding: 'utf8' });
+  const lignes = ((a.stdout || '') + (a.stderr || '')).trim().split(/\r?\n/);
+  const bilan = lignes.filter((l) => l.startsWith('BILAN')).pop() || 'pas de bilan';
+  const rapport = lignes.filter((l) => l.startsWith('Rapport :')).pop() || '';
+  if (a.status === 0) console.log(`  ✓ ${bilan} ${rapport}`);
+  else rouge(`accessibilité : ${bilan} — ${rapport}`);
+}
+
 ecrireRapport();
 process.exit(problemes.length ? 1 : 0);
 

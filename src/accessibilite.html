@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Déclaration d'accessibilité · Léni Cabaret</title>
+  <meta name="description" content="Déclaration d'accessibilité du portfolio de Léni Cabaret : état de conformité au RGAA 4.1 et aux WCAG 2.2, ce qui a été vérifié, profil par profil, et comment signaler un problème.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/accessibilite.html">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · accessibilité</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container page-texte" tabindex="-1">
+    <section class="panel hero-panel" aria-labelledby="titre">
+      <h1 id="titre">Déclaration d'accessibilité</h1>
+      <p class="subtitle">Ce que vaut ce site pour les personnes en situation de handicap, et comment me signaler un problème.</p>
+      <p><strong>En bref :</strong> le site respecte toutes les règles du niveau AA des WCAG 2.2 (l'équivalent du RGAA 4.1), ainsi que plusieurs règles du niveau le plus exigeant, AAA. Il se lit au clavier seul, avec un lecteur d'écran, avec un zoom jusqu'à 400 %, sans animation et dans le mode contraste élevé de Windows. Si quelque chose vous bloque, écrivez-moi.</p>
+    </section>
+
+    <section id="etat" class="panel" aria-labelledby="t-etat">
+      <h2 id="t-etat" class="panel-title">État de conformité</h2>
+      <p>Le portfolio de Léni Cabaret (<span lang="en">lenicabaret.github.io</span>) est <strong>en conformité totale</strong> avec le RGAA 4.1.2 et avec les WCAG 2.2 au niveau AA, selon un audit interne réalisé le 11 décembre 2026.</p>
+      <p>Critères du niveau AAA également respectés : contraste renforcé de 7 pour 1 pour le texte dans les thèmes Clair et Sombre, cibles cliquables d'au moins 44 pixels sur 44, aucune limite de temps, aucune animation imposée, langue des passages en anglais indiquée.</p>
+      <p>Ce site est personnel : il n'est pas soumis à l'obligation légale d'accessibilité. Cette déclaration suit tout de même le modèle officiel français, pour que chacun sache ce qu'il peut attendre.</p>
+    </section>
+
+    <section id="profils" class="panel" aria-labelledby="t-profils">
+      <h2 id="t-profils" class="panel-title">Profil par profil</h2>
+
+      <h3>Personnes aveugles</h3>
+      <ul>
+        <li>Chaque page a un seul titre principal, des titres de section dans l'ordre et des repères (en-tête, navigation, contenu, pied de page).</li>
+        <li>Un lien « Aller au contenu » en début de page saute la barre de navigation.</li>
+        <li>Images, schéma du réseau et graphiques ont un texte de remplacement ; les tableaux ont des en-têtes de colonnes.</li>
+        <li>Les fenêtres (recherche, visionneuse de captures, paramètres d'affichage) sont annoncées, reçoivent le focus et le rendent à leur fermeture ; le résultat de l'envoi du formulaire est annoncé.</li>
+      </ul>
+
+      <h3>Personnes malvoyantes</h3>
+      <ul>
+        <li>Le texte se lit sans perte jusqu'à un zoom de 400 % (largeur de 320 pixels), sans défilement horizontal, sauf dans les tableaux de données.</li>
+        <li>Contraste d'au moins 7 pour 1 pour le texte dans les thèmes Clair et Sombre, et d'au moins 4,5 pour 1 dans les 17 thèmes ; un thème « Contraste élevé » est proposé, et choisi d'office si votre système demande plus de contraste.</li>
+        <li>Le mode contraste élevé de Windows est respecté : contours de focus, états des cases et cases de la carte de chaleur restent visibles.</li>
+      </ul>
+
+      <h3>Personnes daltoniennes</h3>
+      <ul>
+        <li>Aucune information n'est donnée par la seule couleur : l'état des projets est écrit (« Terminé », « En cours », « Actif »), les compétences de la carte de chaleur se distinguent par une case pleine ou vide, et les liens dans le texte sont soulignés.</li>
+        <li>Pages relues en simulation de protanopie, deutéranopie, tritanopie et vision sans couleur.</li>
+      </ul>
+
+      <h3>Personnes ayant un handicap moteur</h3>
+      <ul>
+        <li>Tout se fait au clavier seul, sans piège, avec un contour de focus bien visible qui n'est jamais caché par la barre du haut.</li>
+        <li>Boutons et liens mesurent au moins 44 pixels sur 44, sauf les liens placés dans une phrase.</li>
+        <li>Commande vocale : le nom de chaque bouton contient le texte affiché, pour pouvoir le dire tel qu'on le lit.</li>
+      </ul>
+
+      <h3>Personnes sourdes ou malentendantes</h3>
+      <ul>
+        <li>Le site ne contient ni vidéo ni son : aucune information ne passe par l'audio.</li>
+      </ul>
+
+      <h3>Troubles cognitifs, dyslexie et troubles de l'attention</h3>
+      <ul>
+        <li>Les pages principales commencent par un résumé ; les sections gardent le même ordre et la même présentation d'une page à l'autre.</li>
+        <li>L'option « Lecture facilitée », dans les paramètres d'affichage (bouton rond en bas à droite), passe le texte dans une police plus ouverte, avec plus d'espace entre les lettres, les mots et les lignes, sans italique ni capitales forcées.</li>
+        <li>Les espacements de texte que vous imposez vous-même (extension de navigateur) ne coupent aucun texte.</li>
+      </ul>
+
+      <h3>Épilepsie et sensibilité au mouvement</h3>
+      <ul>
+        <li>Rien ne clignote plus de trois fois par seconde.</li>
+        <li>La case « Animations » des paramètres d'affichage arrête tout ce qui bouge : fond animé, effets d'écriture, compteurs, schéma du réseau. Si votre système demande de réduire les animations, elles sont coupées d'office.</li>
+      </ul>
+    </section>
+
+    <section id="limites" class="panel" aria-labelledby="t-limites">
+      <h2 id="t-limites" class="panel-title">Contenus et limites connues</h2>
+      <ul>
+        <li>Le tableau de synthèse E5 téléchargeable (fichier Excel) reprend le tableau de la page <a href="e5.html">Tableau E5</a>, qui en est la version accessible.</li>
+        <li>Le rapport sur la cyberattaque de Sony Pictures (PDF de 9 pages) est un PDF balisé : titres, tableaux, langue et titre du document sont déclarés.</li>
+        <li>Les captures d'écran des projets sont des images d'interfaces : leur texte de remplacement dit ce qu'elles montrent ; le détail utile est repris dans le texte de la page.</li>
+        <li>Les 15 thèmes décoratifs (Néon arcade, Synthwave…) respectent le contraste minimal de 4,5 pour 1, mais pas toujours le contraste renforcé de 7 pour 1 : choisissez Clair, Sombre ou Contraste élevé si vous en avez besoin.</li>
+      </ul>
+    </section>
+
+    <section id="methode" class="panel" aria-labelledby="t-methode">
+      <h2 id="t-methode" class="panel-title">Comment le site a été vérifié</h2>
+      <ul>
+        <li>Outils automatiques : axe-core (règles WCAG 2.0, 2.1 et 2.2, niveaux A, AA et contraste AAA) et Lighthouse, sur ordinateur et sur téléphone, en thèmes Clair et Sombre ; ces contrôles sont relancés avant chaque mise en ligne.</li>
+        <li>Contrôles programmés : parcours complet au clavier, zoom 200 % et 400 %, espacement du texte, animations réduites, mode contraste élevé de Windows, taille des cibles.</li>
+        <li>Lecteur d'écran simulé (arbre d'accessibilité de Chrome, relu comme on l'écouterait) ; pas encore de test avec NVDA ou le Narrateur de Windows.</li>
+        <li>Navigateurs : Chrome, Firefox et Safari (moteur WebKit), sous Windows.</li>
+        <li>Technologies utilisées : HTML, CSS et JavaScript. Sans JavaScript, tout le contenu reste lisible ; seuls les effets, la recherche et le choix du thème disparaissent.</li>
+      </ul>
+    </section>
+
+    <section id="contact-accessibilite" class="panel" aria-labelledby="t-contact">
+      <h2 id="t-contact" class="panel-title">Signaler un problème</h2>
+      <p>Si un contenu vous est inaccessible, écrivez à <a href="mailto:cabaret.leni@gmail.com">cabaret.leni@gmail.com</a> en indiquant la page et ce qui vous gêne : je vous enverrai le contenu sous une autre forme et corrigerai le site.</p>
+      <p>Si vous n'obtenez pas de réponse satisfaisante, vous pouvez saisir le Défenseur des droits : <a href="https://formulaire.defenseurdesdroits.fr/">formulaire en ligne</a>, ou courrier gratuit, sans timbre, à Défenseur des droits, Libre réponse 71120, 75342 Paris CEDEX 07.</p>
+      <p>Déclaration établie le 11 décembre 2026.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <a href="accessibilite.html" class="footer-lien" aria-current="page">Accessibilité : totalement conforme</a>
+  </footer>
+
+  <!-- Bouton flottant Retour en haut -->
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <!-- Bouton flottant Paramètres d'affichage (Thème) -->
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <!-- Panneau Popover des thèmes -->
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>

@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
   <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/themes.css">
@@ -70,7 +70,7 @@
         <div class="btn-group">
           <a href="assets/docs/tableau-synthese-e5-leni-cabaret.xlsx" download class="btn btn-primary">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Télécharger l'Excel (.xlsx)</span>
+            <span>Télécharger l'Excel (.xlsx, 10 Ko)</span>
           </a>
           <a href="mini-si-albatros.html" class="btn btn-secondary">Dossier Mini-SI Albatros</a>
           <a href="index.html" class="btn btn-secondary">Retour à l'accueil</a>
@@ -191,7 +191,7 @@
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
             </tr>
             <tr>
-              <td>Veille technologique : le jeu vidéo comme moyen d'apprentissage (Game-Based Learning) – Production : présentation PowerPoint</td>
+              <td>Veille technologique : le jeu vidéo comme moyen d'apprentissage (<span lang="en">Game-Based Learning</span>) – Production : présentation PowerPoint</td>
               <td>01/12/25 au 19/12/25</td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
               <td class="cell-center"><span class="pill-unchecked" aria-hidden="true"></span><span class="sr-only">Non</span></td>
@@ -449,7 +449,7 @@
       <div style="margin-bottom: 24px">
         <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px">
           <h3 style="margin: 0; font-size: 18px">Mini-SI Albatros (schéma et 15 captures d'écran)</h3>
-          <a href="mini-si-albatros.html" class="btn btn-secondary" style="min-height: 38px; padding: 0 14px">Consulter la page détaillée du projet &rarr;</a>
+          <a href="mini-si-albatros.html" class="btn btn-secondary" style="padding: 0 14px">Consulter la page détaillée du projet &rarr;</a>
         </div>
         <p style="margin: 0 0 14px; font-size: 14px; color: var(--muted)">
           Cliquez sur une capture pour l'agrandir dans la visionneuse accessible (navigation au clavier : Échap pour fermer, flèches gauche et droite).
@@ -632,6 +632,7 @@
   <footer class="site-footer">
     <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
     <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : totalement conforme</a>
   </footer>
 
   <!-- Bouton flottant Retour en haut -->
@@ -653,7 +654,7 @@
     <div class="theme-picker" data-theme-picker aria-label="Choix du thème"></div>
     <div class="theme-popover-footer">
       <label class="theme-toggle-label" for="theme-anim-toggle">
-        <span>Animations du fond</span>
+        <span>Animations</span>
         <span class="theme-switch-wrap">
           <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
           <span class="theme-switch-slider" aria-hidden="true"></span>

@@ -13,13 +13,13 @@
   --surface-2: #252B33;
   --border: #2A2F36;
   --text: #F5F4F1;
-  --muted: #A7AEB6;
-  --accent: #4FB3C9;
-  --accent-end: #4FB3C9;
+  --muted: #B9C0C7;
+  --accent: #6CC4D8;
+  --accent-end: #6CC4D8;
   --on-accent: #0B1E24;
-  --success: #5FB37E;
-  --warning: #D9A441;
-  --danger: #E06A62;
+  --success: #84CA9D;
+  --warning: #E3B868;
+  --danger: #F2A29C;
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -33,13 +33,13 @@ html[data-theme="sombre"] {
   --surface-2: #252B33;
   --border: #2A2F36;
   --text: #F5F4F1;
-  --muted: #A7AEB6;
-  --accent: #4FB3C9;
-  --accent-end: #4FB3C9;
+  --muted: #B9C0C7;
+  --accent: #6CC4D8;
+  --accent-end: #6CC4D8;
   --on-accent: #0B1E24;
-  --success: #5FB37E;
-  --warning: #D9A441;
-  --danger: #E06A62;
+  --success: #84CA9D;
+  --warning: #E3B868;
+  --danger: #F2A29C;
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -53,13 +53,13 @@ html[data-theme="clair"] {
   --surface-2: #E8E7E3;
   --border: #D5D9DE;
   --text: #14171B;
-  --muted: #56606B;
-  --accent: #0F6E80;
-  --accent-end: #0F6E80;
+  --muted: #434C56;
+  --accent: #09505D;
+  --accent-end: #09505D;
   --on-accent: #FFFFFF;
-  --success: #286F46;
-  --warning: #8A5A00;
-  --danger: #B3261E;
+  --success: #1A5232;
+  --warning: #654200;
+  --danger: #8A1D17;
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: light;
 }
@@ -576,11 +576,46 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 44px;
   font-size: 13px;
   font-weight: 500;
   color: var(--text);
   cursor: var(--cur-main, pointer);
   user-select: none;
+}
+
+.theme-toggle-aide {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Lecture facilitée (case des paramètres d'affichage, themes.js) : police sans empattement plus ouverte,
+   interligne et espacements élargis, texte jamais justifié ni en capitales forcées */
+html.lecture-facilitee {
+  --font-mono: Verdana, 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+html.lecture-facilitee body {
+  font-family: Verdana, 'Segoe UI', Tahoma, Arial, sans-serif;
+  line-height: 1.8;
+  letter-spacing: 0.05em;
+  word-spacing: 0.14em;
+}
+
+html.lecture-facilitee p,
+html.lecture-facilitee li {
+  text-align: left;
+}
+
+html.lecture-facilitee p {
+  margin-bottom: 1.2em;
+}
+
+html.lecture-facilitee * {
+  text-transform: none !important;
+  font-style: normal;
 }
 
 .theme-switch-wrap {

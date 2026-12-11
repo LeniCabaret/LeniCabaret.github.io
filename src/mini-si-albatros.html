@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
   <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/themes.css">
@@ -460,6 +460,7 @@
   <footer class="site-footer">
     <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
     <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : totalement conforme</a>
   </footer>
 
   <!-- Bouton flottant Retour en haut -->
@@ -481,7 +482,7 @@
     <div class="theme-picker" data-theme-picker aria-label="Choix du thème"></div>
     <div class="theme-popover-footer">
       <label class="theme-toggle-label" for="theme-anim-toggle">
-        <span>Animations du fond</span>
+        <span>Animations</span>
         <span class="theme-switch-wrap">
           <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
           <span class="theme-switch-slider" aria-hidden="true"></span>

@@ -14,6 +14,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 │   ├── index.html            # Page d'accueil : tableau de bord (chiffres clés, alternance, projets, heatmap E5, Gantt, contact)
 │   ├── e5.html               # Tableau de synthèse E5 officiel (22 réalisations, 6 compétences, galerie des captures, visionneuse)
 │   ├── mini-si-albatros.html # Fiche projet détaillée Mini-SI Albatros (architecture, AD/GPO, Docker, PRA restic, incidents, retex)
+│   ├── accessibilite.html    # Déclaration d'accessibilité (liée depuis le pied de page)
 │   └── 404.html              # Page « introuvable »
 ├── assets/
 │   ├── css/
@@ -117,7 +118,17 @@ node tools/controle/lecteur-ecran.mjs    # lecteur d'écran simulé (environ 1 m
 - `navigateurs.mjs` : dans Chrome, Firefox et WebKit (moteur de Safari), les 4 pages en bureau et téléphone (statut, erreurs de la console et du worker du fond, requêtes en échec, images cassées, polices employées et chargées, débordement horizontal, palette, visionneuse et paramètres d'affichage qui s'ouvrent, prennent le focus et se ferment à Échap), les 17 thèmes (thème appliqué, contraste axe sur les 4 pages) et le fond animé des 17 thèmes dans Firefox et WebKit. Les captures sont comparées à celles de Chrome : hauteur de page, position des titres, part de pixels différents (le texte est lissé différemment d'un moteur à l'autre : quelques % sont normaux) ; un écart notable n'est qu'« à regarder », avec l'image des écarts dans `ecarts/`.
 - `lecteur-ecran.mjs` : arbre d'accessibilité de Playwright de chaque page (bureau et téléphone), enregistré brut (`arbre-*.yml`) et en lecture linéaire en français (`lecture-*.txt`, à relire comme on l'écouterait) ; vérifie un seul titre de niveau 1 et aucun niveau sauté, titres, liens, boutons, champs et images nommés, repères (bannière, contenu principal, pied de page, navigation nommée), pas deux liens de même nom vers des adresses différentes ni de lien au nom vague, pas de mots collés pour un lecteur d'écran (« 28ans ») ; parcours complet au clavier (chaque arrêt visible, nommé, hors d'un bloc `aria-hidden`, avec un indicateur de focus) ; palette, visionneuse et paramètres d'affichage annoncés comme fenêtres nommées, focus placé dedans puis rendu.
 
-Les trois scripts partagent `tools/controle/commun.mjs` (pages, vues, thèmes, serveur local, rendu figé, captures stables, comparaison d'images).
+### Accessibilité complète
+
+```bash
+node tools/controle/accessibilite.mjs               # environ 10 minutes ; lancé aussi par controle.mjs (sauf --rapide)
+node tools/controle/accessibilite.mjs --lighthouse  # ajoute le score Lighthouse « accessibilité » de chaque page
+node tools/controle/accessibilite.mjs --captures    # ajoute les captures : zoom 400 %, contraste forcé, daltonismes, espacement
+```
+
+Sur les 4 pages, la déclaration d'accessibilité et les 2 pages /hl-sync/, en bureau et téléphone, thèmes Clair et Sombre : axe (WCAG 2.0 à 2.2, A et AA, bonnes pratiques, libellé visible dans le nom accessible), contraste renforcé 7:1 (AAA), cibles de 44 × 44 px (AAA, sauf liens dans une phrase), refusion à 320 et 640 px de large (zoom 400 % et 200 %), espacement du texte (WCAG 1.4.12), parcours au clavier sans piège avec focus visible, jamais caché sous la barre du haut, et avec un contour aussi en mode contraste élevé de Windows (forced-colors), animations arrêtées par prefers-reduced-motion et par la case « Animations », langue, autocomplete des champs, PDF balisés. La déclaration (`src/accessibilite.html`) dit ce qui est vérifié : la tenir à jour avec ce script.
+
+Les scripts partagent `tools/controle/commun.mjs` (pages, vues, thèmes, serveur local, rendu figé, captures stables, comparaison d'images).
 
 ---
 
