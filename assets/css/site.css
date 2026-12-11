@@ -234,22 +234,15 @@ a:hover {
   gap: 20px;
 }
 
+/* Translucide sans flou : backdrop-filter sur de grands panneaux au-dessus d'un fond animé faisait ramer le défilement.
+   Pas d'inclinaison 3D sur les panneaux (seulement sur les tuiles .stat-tile). */
 .panel {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 18px;
   position: relative;
-  transform-style: preserve-3d;
-  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease-out;
-}
-
-/* Translucide sans flou : backdrop-filter sur de grands panneaux au-dessus d'un fond animé faisait ramer le défilement */
-.panel {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-  transform: none;
-  transform-style: flat;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .panel:hover {
@@ -453,7 +446,7 @@ h1 {
 }
 
 .stat-tile {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 16px 18px;
@@ -465,10 +458,6 @@ h1 {
   transform-style: preserve-3d;
   transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: border-color 0.2s ease, transform 0.15s ease-out, box-shadow 0.2s ease;
-}
-
-.stat-tile {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
 }
 
 .stat-tile:hover {
@@ -1438,11 +1427,6 @@ html:not(.js) .stat-histogram .hist-bar {
   transform: none;
 }
 
-html.no-js .animate-on-scroll {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
 /* L'état initial n'est masqué QUE si JS est actif */
 .js .animate-on-scroll {
   opacity: 0;
@@ -1457,11 +1441,6 @@ html.no-js .animate-on-scroll {
   opacity: 1;
   transform: none;
 }
-
-.delay-1 { transition-delay: 0.05s; }
-.delay-2 { transition-delay: 0.1s; }
-.delay-3 { transition-delay: 0.15s; }
-.delay-4 { transition-delay: 0.2s; }
 
 /* Ligne de balayage radar (carte de chaleur E5 et Gantt) */
 .radar-scan-line {

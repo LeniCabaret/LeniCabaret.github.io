@@ -142,46 +142,38 @@
   }
   initHeroTitleTypewriter();
 
-  // 7. Inclinaison 3D (max 4°) et lueur de bordure suivant la souris
-  function initCardTiltAndGlow() {
+  // 7. Inclinaison 3D (max 4°) des tuiles de chiffres clés suivant la souris
+  // (la lueur sous la souris et l'inclinaison des panneaux ont été retirées du CSS : seules les tuiles .stat-tile s'inclinent)
+  function initCardTilt() {
     try {
       if (prefersReducedMotion) return;
 
-      const elements = document.querySelectorAll('.stat-tile, .panel, .projects-table tbody tr');
+      const elements = document.querySelectorAll('.stat-tile');
       elements.forEach(el => {
         el.addEventListener('mousemove', (e) => {
           const rect = el.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-
-          el.style.setProperty('--mx', `${x}px`);
-          el.style.setProperty('--my', `${y}px`);
-
-          // Inclinaison 3D max 4° sur les tuiles et panneaux
-          if (el.classList.contains('stat-tile') || el.classList.contains('panel')) {
-            const cx = rect.width / 2;
-            const cy = rect.height / 2;
-            const dx = (x - cx) / cx;
-            const dy = (y - cy) / cy;
-            const rx = (-dy * 4).toFixed(2);
-            const ry = (dx * 4).toFixed(2);
-            el.style.setProperty('--rx', `${rx}deg`);
-            el.style.setProperty('--ry', `${ry}deg`);
-          }
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          const dx = (x - cx) / cx;
+          const dy = (y - cy) / cy;
+          const rx = (-dy * 4).toFixed(2);
+          const ry = (dx * 4).toFixed(2);
+          el.style.setProperty('--rx', `${rx}deg`);
+          el.style.setProperty('--ry', `${ry}deg`);
         });
 
         el.addEventListener('mouseleave', () => {
           el.style.setProperty('--rx', '0deg');
           el.style.setProperty('--ry', '0deg');
-          el.style.setProperty('--mx', '-999px');
-          el.style.setProperty('--my', '-999px');
         });
       });
     } catch (err) {
-      console.error('Erreur lors de l\'initialisation de l\'inclinaison 3D et de la lueur :', err);
+      console.error('Erreur lors de l\'initialisation de l\'inclinaison 3D :', err);
     }
   }
-  initCardTiltAndGlow();
+  initCardTilt();
 
   // 8. Liens de navigation : section active surlignée au défilement
   function initNavScrollHighlight() {
