@@ -7,10 +7,20 @@
   <meta name="description" content="Déclaration d'accessibilité du portfolio de Léni Cabaret : état de conformité au RGAA 4.1 et aux WCAG 2.2, ce qui a été vérifié, profil par profil, et comment signaler un problème.">
   <meta name="theme-color" content="#14171B">
   <link rel="canonical" href="https://lenicabaret.github.io/accessibilite.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="Déclaration d'accessibilité · Léni Cabaret">
+  <meta property="og:description" content="Déclaration d'accessibilité du portfolio de Léni Cabaret : état de conformité, vérifications, limites connues.">
+  <meta property="og:url" content="https://lenicabaret.github.io/accessibilite.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
   <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/themes.css">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/fx.css">
@@ -37,12 +47,12 @@
     <section class="panel hero-panel" aria-labelledby="titre">
       <h1 id="titre">Déclaration d'accessibilité</h1>
       <p class="subtitle">Ce que vaut ce site pour les personnes en situation de handicap, et comment me signaler un problème.</p>
-      <p><strong>En bref :</strong> le site respecte toutes les règles du niveau AA des WCAG 2.2 (l'équivalent du RGAA 4.1), ainsi que plusieurs règles du niveau le plus exigeant, AAA. Il se lit au clavier seul, avec un lecteur d'écran, avec un zoom jusqu'à 400 %, sans animation et dans le mode contraste élevé de Windows. Si quelque chose vous bloque, écrivez-moi.</p>
+      <p><strong>En bref :</strong> aucun contrôle automatique ne relève d'écart au niveau AA des WCAG 2.2 (l'équivalent du RGAA 4.1), et plusieurs règles du niveau le plus exigeant, AAA, sont respectées ; la vérification à la main reste incomplète (voir « Contenus et limites connues »). Le site se lit au clavier seul, avec un lecteur d’écran simulé, avec un zoom jusqu'à 400 %, sans animation et dans le mode contraste élevé de Windows. Si quelque chose vous bloque, écrivez-moi.</p>
     </section>
 
     <section id="etat" class="panel" aria-labelledby="t-etat">
       <h2 id="t-etat" class="panel-title">État de conformité</h2>
-      <p>Le portfolio de Léni Cabaret (<span lang="en">lenicabaret.github.io</span>) est <strong>en conformité totale</strong> avec le RGAA 4.1.2 et avec les WCAG 2.2 au niveau AA, selon un audit interne réalisé le 11 décembre 2026.</p>
+      <p>Le portfolio de Léni Cabaret (<span lang="en">lenicabaret.github.io</span>) est <strong>partiellement conforme</strong> avec le RGAA 4.1.2 et avec les WCAG 2.2 au niveau AA. Les contrôles automatiques et programmés réalisés le 11 décembre 2026 ne relèvent aucun écart au niveau AA, mais je n'ai pas fait d'audit manuel des 106 critères du RGAA ni de test avec un lecteur d'écran réel : je ne peux donc pas affirmer la conformité totale. Les écarts et limites sont listés plus bas.</p>
       <p>Critères du niveau AAA également respectés : contraste renforcé de 7 pour 1 pour le texte dans les thèmes Clair et Sombre, cibles cliquables d'au moins 44 pixels sur 44, aucune limite de temps, aucune animation imposée, langue des passages en anglais indiquée.</p>
       <p>Ce site est personnel : il n'est pas soumis à l'obligation légale d'accessibilité. Cette déclaration suit tout de même le modèle officiel français, pour que chacun sache ce qu'il peut attendre.</p>
     </section>
@@ -100,6 +110,7 @@
     <section id="limites" class="panel" aria-labelledby="t-limites">
       <h2 id="t-limites" class="panel-title">Contenus et limites connues</h2>
       <ul>
+        <li>Écarts à la conformité totale : pas d'audit manuel critère par critère du RGAA 4.1.2 (seuls les contrôles automatiques et programmés listés plus bas ont été faits) ; pas de test avec un lecteur d'écran réel (NVDA, Narrateur) ni avec une commande vocale réelle ; le PDF Sony est balisé mais n'a pas été validé avec un outil dédié (PDF/UA).</li>
         <li>Le tableau de synthèse E5 téléchargeable (fichier Excel) reprend le tableau de la page <a href="e5.html">Tableau E5</a>, qui en est la version accessible.</li>
         <li>Le rapport sur la cyberattaque de Sony Pictures (PDF de 9 pages) est un PDF balisé : titres, tableaux, langue et titre du document sont déclarés.</li>
         <li>Les captures d'écran des projets sont des images d'interfaces : leur texte de remplacement dit ce qu'elles montrent ; le détail utile est repris dans le texte de la page.</li>
@@ -129,7 +140,7 @@
   <footer class="site-footer">
     <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
     <span>Hébergé sur GitHub Pages · Sans traceur</span>
-    <a href="accessibilite.html" class="footer-lien" aria-current="page">Accessibilité : totalement conforme</a>
+    <a href="accessibilite.html" class="footer-lien" aria-current="page">Accessibilité : partiellement conforme</a>
   </footer>
 
   <!-- Bouton flottant Retour en haut -->
@@ -148,7 +159,7 @@
       <span class="theme-popover-title">Thème</span>
       <span class="theme-popover-active-name" data-theme-name>Sombre</span>
     </div>
-    <div class="theme-picker" data-theme-picker aria-label="Choix du thème"></div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
     <div class="theme-popover-footer">
       <label class="theme-toggle-label" for="theme-anim-toggle">
         <span>Animations</span>

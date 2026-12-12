@@ -9,7 +9,7 @@ Usage : python3 tools/build.py
 - Vérifie l'absence de numéros de téléphone (règle stricte)
 - Vérifie l'existence de toutes les ressources référencées (relatives ou absolues /assets/...)
 - Génère dist/robots.txt (tout autorisé + ligne Sitemap)
-- Génère dist/sitemap.xml (les 3 pages principales avec lastmod = date du build, sans la 404)
+- Génère dist/sitemap.xml (les pages publiques avec lastmod = date du build, sans la 404)
 - Crée dist/.nojekyll pour GitHub Pages
 """
 
@@ -155,12 +155,13 @@ def main():
     (DIST_DIR / 'robots.txt').write_text(robots_content, encoding='utf-8')
     print("✓ Fichier dist/robots.txt généré.")
 
-    # 9. Génération de dist/sitemap.xml (les 3 pages principales, URL absolues, lastmod = date du build, pas de 404)
+    # 9. Génération de dist/sitemap.xml (les pages publiques, URL absolues, lastmod = date du build, pas de 404)
     build_date = datetime.date.today().isoformat()
     sitemap_pages = [
         'https://lenicabaret.github.io/',
         'https://lenicabaret.github.io/e5.html',
         'https://lenicabaret.github.io/mini-si-albatros.html',
+        'https://lenicabaret.github.io/accessibilite.html',
     ]
     sitemap_xml = [
         '<?xml version="1.0" encoding="UTF-8"?>',
