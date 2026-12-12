@@ -26,7 +26,6 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
   <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/geist-mono-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/themes.css">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/css/fx.css">
@@ -113,7 +112,7 @@
         </div>
         <div class="stat-main">
           <div class="stat-number"><span data-stat-e5 data-count="22">22</span></div>
-          <div class="stat-histogram" aria-label="Histogramme : 8 en formation, 7 en milieu professionnel (1re année), 7 en milieu professionnel (2e année)">
+          <div class="stat-histogram" role="img" aria-label="Histogramme : 8 en formation, 7 en milieu professionnel (1re année), 7 en milieu professionnel (2e année)">
             <span class="hist-bar" style="height: 100%" title="Formation : 8 réalisations"></span>
             <span class="hist-bar" style="height: 87.5%" title="Milieu professionnel, 1re année : 7 réalisations"></span>
             <span class="hist-bar" style="height: 87.5%" title="Milieu professionnel, 2e année : 7 réalisations"></span>
@@ -332,13 +331,13 @@
                 <div class="project-name-cell">
                   <span class="project-title">E6 MicroTech : pare-feu d'une PME fictive de 50 salariés</span>
                   <span class="tag-tools">FortiGate MT-FW01 · 11 VLAN · Politique « tout bloquer par défaut »</span>
-                  <img src="assets/img/projets/microtech-regles-extrait.jpg" alt="Politiques du FortiGate pendant le test du 16/10 : deux règles de test acceptent le ping, tout le reste est refusé (règles de test supprimées ensuite)" class="project-preview-thumb" width="776" height="192" loading="lazy" decoding="async">
+                  <img src="assets/img/projets/microtech-regles-extrait.webp" srcset="assets/img/projets/microtech-regles-extrait-388.webp 388w, assets/img/projets/microtech-regles-extrait.webp 776w" sizes="(max-width: 940px) calc(100vw - 116px), 320px" alt="Politiques du FortiGate pendant le test du 16/10 : deux règles de test acceptent le ping, tout le reste est refusé (règles de test supprimées ensuite)" class="project-preview-thumb" width="776" height="192" loading="lazy" decoding="async">
                 </div>
               </td>
               <td>Projet d'équipe de 4 étudiants, en cours · Mon rôle : pare-feu MT-FW01, puis PowerShell, AD et GPO</td>
               <td>FortiGate 100D, VLAN, DHCP, Cisco 2960-XR, Git</td>
               <td>
-                <a href="assets/img/projets/microtech-regles-extrait.jpg" target="_blank" rel="noopener" class="btn btn-secondary">Agrandir l'extrait des règles &rarr;<span class="sr-only"> (nouvel onglet)</span></a>
+                <a href="assets/img/projets/microtech-regles-extrait.webp" target="_blank" rel="noopener" class="btn btn-secondary">Agrandir l'extrait des règles &rarr;<span class="sr-only"> (nouvel onglet)</span></a>
               </td>
             </tr>
 
@@ -929,7 +928,7 @@
         <form data-form action="https://api.web3forms.com/submit" method="POST" class="contact-form">
           <input type="hidden" name="access_key" value="__WEB3FORMS_KEY__">
           <input type="hidden" name="subject" value="Nouveau message depuis le portfolio">
-          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
+          <input type="checkbox" name="botcheck" tabindex="-1" hidden>
 
           <div class="form-group">
             <label for="c-email">Votre adresse e-mail</label>
@@ -970,7 +969,7 @@
       <span class="theme-popover-title">Thème</span>
       <span class="theme-popover-active-name" data-theme-name>Sombre</span>
     </div>
-    <div class="theme-picker" data-theme-picker aria-label="Choix du thème"></div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
     <div class="theme-popover-footer">
       <label class="theme-toggle-label" for="theme-anim-toggle">
         <span>Animations</span>

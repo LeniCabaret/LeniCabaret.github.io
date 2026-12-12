@@ -5,6 +5,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { dirname, join, extname, resolve, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -59,6 +60,20 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
   '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.ico': 'image/x-icon', '.json': 'application/json' };
 
+// Comme GitHub Pages (en-têtes relevés sur lenicabaret.github.io le 11/12/2026) : textes compressés en gzip, Cache-Control max-age=600.
+// Sans ça, Lighthouse mesure des fichiers deux à quatre fois plus lourds que ceux que reçoit un visiteur.
+const COMPRESSES = /^(text\/|application\/(json|xml)|image\/svg)/;
+function repondre(req, rep, statut, type, corps) {
+  const entetes = { 'Content-Type': type, 'Cache-Control': 'max-age=600' };
+  if (COMPRESSES.test(type) && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    corps = gzipSync(corps);
+    entetes['Content-Encoding'] = 'gzip';
+    entetes['Vary'] = 'Accept-Encoding';
+  }
+  rep.writeHead(statut, entetes);
+  rep.end(corps);
+}
+
 // Serveur local sur dist/ ; renvoie { serveur, BASE }
 export async function demarrerServeur() {
   const serveur = createServer((req, rep) => {
@@ -68,12 +83,10 @@ export async function demarrerServeur() {
     const fichier = normalize(join(DIST, chemin));
     if (!fichier.startsWith(DIST + sep) || !existsSync(fichier) || !statSync(fichier).isFile()) {
       // Comme GitHub Pages : 404.html avec le statut 404
-      rep.writeHead(404, { 'Content-Type': TYPES['.html'] });
-      rep.end(readFileSync(join(DIST, '404.html')));
+      repondre(req, rep, 404, TYPES['.html'], readFileSync(join(DIST, '404.html')));
       return;
     }
-    rep.writeHead(200, { 'Content-Type': TYPES[extname(fichier).toLowerCase()] || 'application/octet-stream' });
-    rep.end(readFileSync(fichier));
+    repondre(req, rep, 200, TYPES[extname(fichier).toLowerCase()] || 'application/octet-stream', readFileSync(fichier));
   });
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   return { serveur, BASE: `http://127.0.0.1:${serveur.address().port}` };
