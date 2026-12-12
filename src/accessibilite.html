@@ -47,7 +47,7 @@
     <section class="panel hero-panel" aria-labelledby="titre">
       <h1 id="titre">Déclaration d'accessibilité</h1>
       <p class="subtitle">Ce que vaut ce site pour les personnes en situation de handicap, et comment me signaler un problème.</p>
-      <p><strong>En bref :</strong> aucun contrôle automatique ne relève d'écart au niveau AA des WCAG 2.2 (l'équivalent du RGAA 4.1), et plusieurs règles du niveau le plus exigeant, AAA, sont respectées ; la vérification à la main reste incomplète (voir « Contenus et limites connues »). Le site se lit au clavier seul, avec un lecteur d’écran simulé, avec un zoom jusqu'à 400 %, sans animation et dans le mode contraste élevé de Windows. Si quelque chose vous bloque, écrivez-moi.</p>
+      <p><strong>En bref :</strong> aucun contrôle automatique ne relève d'écart au niveau AA des WCAG 2.2 (l'équivalent du RGAA 4.1), et plusieurs règles du niveau le plus exigeant, AAA, sont respectées ; la vérification à la main reste incomplète (voir « Contenus et limites connues »). Le site se lit au clavier seul, avec un lecteur d’écran simulé (arbre d’accessibilité de Chrome), avec un zoom jusqu'à 400 %, sans animation et dans le mode contraste élevé de Windows. Si quelque chose vous bloque, écrivez-moi.</p>
     </section>
 
     <section id="etat" class="panel" aria-labelledby="t-etat">
@@ -85,7 +85,7 @@
       <ul>
         <li>Tout se fait au clavier seul, sans piège, avec un contour de focus bien visible qui n'est jamais caché par la barre du haut.</li>
         <li>Boutons et liens mesurent au moins 44 pixels sur 44, sauf les liens placés dans une phrase.</li>
-        <li>Commande vocale : le nom de chaque bouton contient le texte affiché, pour pouvoir le dire tel qu'on le lit.</li>
+        <li>Commande vocale : le nom de chaque bouton est conçu pour contenir le texte affiché, afin de pouvoir le dire tel qu'on le lit (non testé avec un vrai logiciel de commande vocale).</li>
       </ul>
 
       <h3>Personnes sourdes ou malentendantes</h3>
@@ -124,7 +124,7 @@
         <li>Outils automatiques : axe-core (règles WCAG 2.0, 2.1 et 2.2, niveaux A, AA et contraste AAA) et Lighthouse, sur ordinateur et sur téléphone, en thèmes Clair et Sombre ; ces contrôles sont relancés avant chaque mise en ligne.</li>
         <li>Contrôles programmés : parcours complet au clavier, zoom 200 % et 400 %, espacement du texte, animations réduites, mode contraste élevé de Windows, taille des cibles.</li>
         <li>Lecteur d'écran simulé (arbre d'accessibilité de Chrome, relu comme on l'écouterait) ; pas encore de test avec NVDA ou le Narrateur de Windows.</li>
-        <li>Navigateurs : Chrome, Firefox et Safari (moteur WebKit), sous Windows.</li>
+        <li>Navigateurs : Chrome, Firefox et WebKit (le moteur de Safari, sans Safari lui-même), testés sous Windows.</li>
         <li>Technologies utilisées : HTML, CSS et JavaScript. Sans JavaScript, tout le contenu reste lisible ; seuls les effets, la recherche et le choix du thème disparaissent.</li>
       </ul>
     </section>
