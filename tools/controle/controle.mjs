@@ -99,7 +99,13 @@ console.log('1 bis. Validation HTML et métadonnées');
     const html = readFileSync(join(DIST, f), 'utf8');
     const p404 = f === '404.html';
     const adresse = SITE + (f === 'index.html' ? '/' : '/' + f);
-    const meta = (nom) => attr(html, new RegExp(`<meta (?:name|property)="${nom}" content="([^"]*)"`));
+    // Quel que soit l'ordre des attributs (name/property avant ou après content)
+    const meta = (nom) => {
+      for (const [balise] of html.matchAll(/<meta\b[^>]*>/g)) {
+        if (new RegExp(`\\b(?:name|property)="${nom}"`).test(balise)) return attr(balise, /\bcontent="([^"]*)"/);
+      }
+      return undefined;
+    };
     const titre = attr(html, /<title>([^<]*)<\/title>/);
     const description = meta('description');
     if (!/<html lang="fr"/.test(html)) rouge(`${f} : <html lang="fr"> absent`);
@@ -463,7 +469,8 @@ console.log('3 ter. Titres décryptés (Mini-SI) et compteurs (accueil) selon la
         // Un titre doit être encore brouillé à cet instant, sinon l'arrêt en cours d'effet n'est pas exercé
         if (pendant.titres.join('|') === pendant.originaux.join('|')) err("aucun titre en cours de décryptage avant de décocher la case (l'essai ne prouve rien)");
         await page.evaluate(() => window.PortfolioThemes.definirAnimations(false));
-        await page.waitForTimeout(60); // une image au plus
+        // Trois images au plus (comptées en images, pas en millisecondes : sous charge, 60 ms pouvaient ne pas suffire)
+        await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
         const juste = await lire(page);
         if (juste.titres.join('|') !== juste.originaux.join('|')) err(`titre encore brouillé juste après avoir décoché la case : ${juste.titres.filter((t, i) => t !== juste.originaux[i]).join(' ; ')}`);
         await page.evaluate(() => { window.__fx.retouchesTitres = 0; });
@@ -662,6 +669,8 @@ for (const p of PAGES) for (const vue of Object.keys(VUES)) {
   })));
   res.pages[p.nom].vues[vue].images = images;
   for (const i of images) if (!i.naturelle) rouge(`${p.nom} (${vue}) : image ${i.src} illisible`);
+  else if (i.affichee > 1.25 * i.naturelle && i.affichee - i.naturelle >= 100)
+    attention(`${p.nom} (${vue}) : image ${i.src} de ${i.naturelle} px agrandie à ${i.affichee} px (floue ? fichier plus grand à prévoir)`);
   else if (i.naturelle > IMAGE_TROP_LARGE * i.affichee && i.naturelle - i.affichee >= 200)
     rouge(`${p.nom} (${vue}) : image ${i.src} de ${i.naturelle} px pour ${i.affichee} px affichés (srcset/sizes à revoir)`);
   await ctx.close();

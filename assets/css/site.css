@@ -2307,6 +2307,11 @@ section[id] {
     gap: 8px !important;
   }
 
+  /* Une capture seule dans sa galerie (Zabbix) : largeur de page, pas le tiers de la feuille */
+  .captures-gallery-grid:has(> .capture-card:only-child) {
+    grid-template-columns: 1fr !important;
+  }
+
   .capture-card,
   figure {
     break-inside: avoid !important;
