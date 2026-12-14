@@ -595,6 +595,8 @@ if (!OPT.rapide) {
   }
 }
 
+const STYLES_FOND_CHOIX = ['orbes', 'constellation', 'ondes', 'points', 'aucun'];
+
 // ---------- 6 bis. Fond animé visible (canvas non masqué, animations permises) ----------
 // Les captures comparées masquent le fond (il bouge) : ici on vérifie qu'il est bien dessiné, sans erreur, dans chaque thème.
 // Preuve : la même vue avec et sans le canvas doit différer. Captures fond-*.png gardées pour l'œil, jamais comparées.
@@ -603,8 +605,12 @@ if (!OPT.rapide) {
   console.log(`6 bis. Fond animé visible (${themesFond.length} thème(s), accueil bureau${OPT.rapide ? '' : ' ; toutes les pages en thème sombre'})`);
   const essais = themesFond.map((t) => ({ theme: t, page: PAGES[0] }));
   if (!OPT.rapide) for (const p of PAGES.slice(1)) essais.push({ theme: 'sombre', page: p });
-  for (const { theme, page: p } of essais) {
-    const { ctx, page } = await nouvellePage('bureau', { theme, mouvement: 'no-preference', animations: true });
+  // Fonds au choix (réglage « Fond animé », themes.js → fond-worker.js), sur l'accueil en thème sombre
+  for (const style of STYLES_FOND_CHOIX) essais.push({ theme: 'sombre', page: PAGES[0], style });
+  for (const { theme: themeBase, page: p, style } of essais) {
+    const theme = style ? `${themeBase}+${style}` : themeBase;
+    const { ctx, page } = await nouvellePage('bureau', { theme: themeBase, mouvement: 'no-preference', animations: true });
+    if (style) await ctx.addInitScript((v) => { try { localStorage.setItem('portfolio-fond', v); } catch (e) { /* ignoré */ } }, style);
     const { erreurs, requetes } = ecouterErreurs(page, BASE + p.chemin);
     await charger(page, BASE + p.chemin);
     await page.waitForTimeout(1200);
@@ -637,7 +643,7 @@ if (!OPT.rapide) {
       ecart = await compter(avec, sans);
       mouvement = await compter(avec, avec2);
       // Seuil au-dessus du bruit : un worker qui ne dessine rien laisse quelques pixels d'écart (lissage)
-      if (!FONDS_UNIS.includes(theme)) {
+      if (!FONDS_UNIS.includes(themeBase) && style !== 'aucun') {
         if (ecart <= BRUIT_PIXELS) rouge(`fond ${theme}, ${p.nom} : le canvas ne dessine rien (${ecart} pixel(s) changent quand on le masque)`);
         else if (mouvement <= BRUIT_PIXELS) rouge(`fond ${theme}, ${p.nom} : le fond ne bouge pas (${mouvement} pixel(s) changent en 2 s, animations permises)`);
       }
@@ -645,6 +651,25 @@ if (!OPT.rapide) {
     res.fonds.push({ theme, page: p.nom, canvas: etat, pixelsDuFond: ecart, pixelsQuiBougent: mouvement, erreurs: [...erreurs], requetes: [...requetes] });
     if (erreurs.length) rouge(`fond ${theme}, ${p.nom} : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
     if (requetes.length) rouge(`fond ${theme}, ${p.nom} : requête(s) en échec : ${[...new Set(requetes)].join(' | ')}`);
+    await ctx.close();
+  }
+}
+
+// ---------- 6 bis b. Fonds au choix immobiles quand les animations sont coupées ----------
+// Case « Animations » décochée ou prefers-reduced-motion : deux captures à 1,5 s d'écart doivent être identiques.
+console.log('6 bis b. Fonds au choix : immobiles sans animations');
+for (const style of STYLES_FOND_CHOIX.filter((x) => x !== 'aucun')) {
+  for (const cas of [{ nom: 'case « Animations » décochée', mouvement: 'no-preference', animations: false }, { nom: 'prefers-reduced-motion', mouvement: 'reduce', animations: true }]) {
+    const { ctx, page } = await nouvellePage('bureau', { theme: 'sombre', mouvement: cas.mouvement, animations: cas.animations });
+    await ctx.addInitScript((v) => { try { localStorage.setItem('portfolio-fond', v); } catch (e) { /* ignoré */ } }, style);
+    const { erreurs } = ecouterErreurs(page, BASE + PAGES[0].chemin);
+    await charger(page, BASE + PAGES[0].chemin);
+    await page.waitForTimeout(800);
+    const a = await page.screenshot();
+    await page.waitForTimeout(1500);
+    const b = await page.screenshot();
+    if (!a.equals(b)) rouge(`fond « ${style} » (${cas.nom}) : le fond bouge alors que les animations sont coupées`);
+    if (erreurs.length) rouge(`fond « ${style} » (${cas.nom}) : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
     await ctx.close();
   }
 }

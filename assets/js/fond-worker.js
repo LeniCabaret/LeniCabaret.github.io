@@ -816,6 +816,193 @@ var DESSINATEURS = {
 };
 
 // ------------------------------------------------------------------------
+// 5.20 Fonds au choix (réglage « Fond animé ») : indépendants du thème, aux couleurs de sa palette.
+// Hasard : générateur à graine (mulberry32), donc la même image fixe à chaque chargement.
+// ------------------------------------------------------------------------
+var styleFond = 'theme';
+var NOMS_STYLES = { orbes: true, constellation: true, ondes: true, points: true, aucun: true };
+
+function creerAlea(graine) {
+  var a = graine >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function fondEstClair() {
+  var p = paletteActuelle || PALETTES['sombre'];
+  var c = hexVersRgb(p.bg);
+  return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) > 150;
+}
+
+function rgba(hex, a) {
+  var c = hexVersRgb(hex);
+  return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')';
+}
+
+// Orbes : grandes taches de lumière floue qui dérivent lentement (dégradé « maillé »)
+function dessinerOrbes(ctx, w, h, t) {
+  var pal = paletteActuelle || PALETTES['sombre'];
+  var clair = fondEstClair();
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, w, h);
+  var base = Math.max(w, h);
+  var alpha = clair ? 0.2 : 0.3;
+  var defs = [
+    { x: 0.2, y: 0.25, r: 0.5, vx: 0.11, vy: 0.08, p: 0.0, c: pal.accent },
+    { x: 0.8, y: 0.2, r: 0.45, vx: 0.07, vy: 0.12, p: 1.7, c: pal.accentEnd },
+    { x: 0.55, y: 0.75, r: 0.55, vx: 0.09, vy: 0.06, p: 3.1, c: pal.accent },
+    { x: 0.1, y: 0.85, r: 0.4, vx: 0.13, vy: 0.1, p: 4.6, c: pal.accentEnd },
+    { x: 0.9, y: 0.7, r: 0.38, vx: 0.08, vy: 0.09, p: 5.9, c: pal.accent }
+  ];
+  for (var i = 0; i < defs.length; i++) {
+    var d = defs[i];
+    var cx = (d.x + 0.12 * Math.sin(t * d.vx + d.p)) * w;
+    var cy = (d.y + 0.12 * Math.cos(t * d.vy + d.p * 1.3)) * h;
+    var r = d.r * base * (1 + 0.06 * Math.sin(t * 0.2 + d.p));
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, rgba(d.c, alpha));
+    g.addColorStop(1, rgba(d.c, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+}
+
+// Constellation : points qui flottent, reliés quand ils se rapprochent ; la souris les attire doucement
+var etatConstellation = null;
+function dessinerConstellation(ctx, w, h, t) {
+  var pal = paletteActuelle || PALETTES['sombre'];
+  var clair = fondEstClair();
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, w, h);
+  var i, j;
+  if (!etatConstellation || etatConstellation.w !== w || etatConstellation.h !== h) {
+    var alea = creerAlea(20261214);
+    var n = Math.max(28, Math.min(90, Math.round(w * h / 22000)));
+    var neufs = [];
+    for (i = 0; i < n; i++) {
+      var ang = alea() * Math.PI * 2;
+      var v0 = 6 + alea() * 12;
+      neufs.push({ x: alea() * w, y: alea() * h, vx: Math.cos(ang) * v0, vy: Math.sin(ang) * v0, r: 1 + alea() * 1.6 });
+    }
+    etatConstellation = { w: w, h: h, pts: neufs, t: t };
+  }
+  var e = etatConstellation;
+  var dt = Math.max(0, Math.min(0.1, t - e.t));
+  e.t = t;
+  var pts = e.pts;
+  for (i = 0; i < pts.length; i++) {
+    var p = pts[i];
+    if (!reducedMotion && animationsAutorisees && sourisX > 0) {
+      var dx = sourisX - p.x, dy = sourisY - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < 40000 && d2 > 1) {
+        var f = 18 / Math.sqrt(d2);
+        p.vx += dx * f * dt * 0.05;
+        p.vy += dy * f * dt * 0.05;
+      }
+    }
+    var vit = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+    if (vit > 22) { p.vx *= 22 / vit; p.vy *= 22 / vit; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+    if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+  }
+  var portee = Math.min(150, Math.max(90, w / 9));
+  ctx.lineWidth = 1;
+  for (i = 0; i < pts.length; i++) {
+    for (j = i + 1; j < pts.length; j++) {
+      var ex = pts[i].x - pts[j].x, ey = pts[i].y - pts[j].y;
+      var dist = Math.sqrt(ex * ex + ey * ey);
+      if (dist < portee) {
+        ctx.strokeStyle = rgba(pal.accent, (1 - dist / portee) * (clair ? 0.3 : 0.4));
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.fillStyle = rgba(pal.accentEnd, clair ? 0.6 : 0.75);
+  for (i = 0; i < pts.length; i++) {
+    ctx.beginPath();
+    ctx.arc(pts[i].x, pts[i].y, pts[i].r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// Ondes : bandes de vagues superposées, qui glissent à des vitesses différentes
+function dessinerOndes(ctx, w, h, t) {
+  var pal = paletteActuelle || PALETTES['sombre'];
+  var clair = fondEstClair();
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, w, h);
+  for (var k = 0; k < 5; k++) {
+    var y0 = h * (0.45 + k * 0.12);
+    var amp = h * (0.04 + k * 0.012);
+    var freq = 0.0026 - k * 0.00025;
+    var vit = 0.18 + k * 0.07;
+    var g = ctx.createLinearGradient(0, y0 - amp, 0, h);
+    g.addColorStop(0, rgba(k % 2 ? pal.accentEnd : pal.accent, clair ? 0.18 : 0.22));
+    g.addColorStop(1, rgba(pal.accent, 0));
+    var haut = [];
+    for (var x = 0; x <= w + 12; x += 12) {
+      haut.push(y0 + Math.sin(x * freq + t * vit + k * 1.9) * amp + Math.sin(x * freq * 2.3 - t * vit * 0.7 + k) * amp * 0.35);
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (var i = 0; i < haut.length; i++) ctx.lineTo(i * 12, haut[i]);
+    ctx.lineTo((haut.length - 1) * 12, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = rgba(pal.accent, clair ? 0.3 : 0.35);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (i = 0; i < haut.length; i++) {
+      if (i === 0) ctx.moveTo(0, haut[0]); else ctx.lineTo(i * 12, haut[i]);
+    }
+    ctx.stroke();
+  }
+}
+
+// Points : trame de points dont la taille ondule comme une houle
+function dessinerPoints(ctx, w, h, t) {
+  var pal = paletteActuelle || PALETTES['sombre'];
+  var clair = fondEstClair();
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, w, h);
+  var pas = w < 600 ? 28 : 36;
+  for (var y = pas / 2; y < h + pas; y += pas) {
+    for (var x = pas / 2; x < w + pas; x += pas) {
+      var v = Math.sin(x * 0.012 + t * 0.7) + Math.sin(y * 0.015 - t * 0.5) + Math.sin((x + y) * 0.008 + t * 0.3);
+      var k = (v + 3) / 6;
+      ctx.fillStyle = rgba(k > 0.62 ? pal.accentEnd : pal.accent, (clair ? 0.12 : 0.1) + k * (clair ? 0.35 : 0.45));
+      ctx.beginPath();
+      ctx.arc(x, y, 0.8 + k * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+var STYLES_FOND = {
+  orbes: dessinerOrbes,
+  constellation: dessinerConstellation,
+  ondes: dessinerOndes,
+  points: dessinerPoints,
+  aucun: function (ctx, w, h) { dessinerStatiqueUni(ctx, w, h, (paletteActuelle || PALETTES['sombre']).bg); }
+};
+
+// Le fond est animé si le thème l'est, ou si un fond au choix animé le remplace
+function fondAnimable() {
+  if (styleFond !== 'theme') return styleFond !== 'aucun';
+  return !!THEMES_ANIMES[themeActif];
+}
+
+// ------------------------------------------------------------------------
 // 6. Moteur de rendu et boucle d'animation du Worker
 // ------------------------------------------------------------------------
 function dessinerImage(t, forcerImageUnique) {
@@ -828,7 +1015,7 @@ function dessinerImage(t, forcerImageUnique) {
     paralY = (sourisY / Math.max(1, hauteurVue) - 0.5) * 14 + (defilementY * 0.04) % 30;
   }
 
-  var dessinateur = DESSINATEURS[themeActif] || DESSINATEURS['sombre'];
+  var dessinateur = (styleFond !== 'theme' && STYLES_FOND[styleFond]) || DESSINATEURS[themeActif] || DESSINATEURS['sombre'];
   try {
     ctxFond.save();
     if (paralX !== 0 || paralY !== 0) {
@@ -892,7 +1079,7 @@ function boucleAnimation(timestamp) {
 function demarrerBoucle() {
   arreterBoucle();
 
-  if (reducedMotion || !animationsAutorisees || !THEMES_ANIMES[themeActif]) {
+  if (reducedMotion || !animationsAutorisees || !fondAnimable()) {
     estAnime = false;
     dessinerImage(0, true);
     return;
@@ -913,7 +1100,7 @@ function arreterBoucle() {
 }
 
 function evaluerEtatAnimation() {
-  var doitAnimer = ongletVisible && animationsAutorisees && !reducedMotion && !!THEMES_ANIMES[themeActif];
+  var doitAnimer = ongletVisible && animationsAutorisees && !reducedMotion && fondAnimable();
   if (doitAnimer) {
     demarrerBoucle();
   } else {
@@ -948,6 +1135,7 @@ self.addEventListener('message', function (e) {
       }
       if (msg.theme) themeActif = msg.theme;
       if (msg.palette) paletteActuelle = msg.palette;
+      if (msg.styleFond && NOMS_STYLES[msg.styleFond]) styleFond = msg.styleFond;
       if (typeof msg.animationsAutorisees !== 'undefined') animationsAutorisees = !!msg.animationsAutorisees;
       if (typeof msg.reducedMotion !== 'undefined') reducedMotion = !!msg.reducedMotion;
       if (typeof msg.visible !== 'undefined') ongletVisible = !!msg.visible;
@@ -964,6 +1152,7 @@ self.addEventListener('message', function (e) {
         canvasFond.height = hauteurVue;
       }
       canvasMotifsHorsEcran = {};
+      etatConstellation = null;
       ajusterPopulationNoeuds(largeurVue, hauteurVue);
       dessinerImage(tempsSec, true);
       break;
@@ -971,6 +1160,12 @@ self.addEventListener('message', function (e) {
     case 'theme':
       themeActif = msg.theme || 'sombre';
       if (msg.palette) paletteActuelle = msg.palette;
+      evaluerEtatAnimation();
+      break;
+
+    case 'style-fond':
+      styleFond = (msg.style && NOMS_STYLES[msg.style]) ? msg.style : 'theme';
+      etatConstellation = null;
       evaluerEtatAnimation();
       break;
 

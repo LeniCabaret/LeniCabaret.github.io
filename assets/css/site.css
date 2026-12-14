@@ -1169,9 +1169,15 @@ h1 {
 
 .captures-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  /* Cartes compactes (300 px au plus) : la capture se lit d'un coup d'œil, la visionneuse l'agrandit au clic */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 300px));
   gap: 14px;
   margin-top: 14px;
+}
+
+/* Une capture seule dans sa galerie (Zabbix) : un peu plus large, sans dépasser sa taille d'origine */
+.captures-gallery-grid:has(> .capture-card:only-child) {
+  grid-template-columns: minmax(min(100%, 220px), 420px);
 }
 
 .capture-card {
@@ -1210,14 +1216,15 @@ h1 {
   display: block;
 }
 
+/* Pas de voile sur la capture : seulement une petite pastille « Agrandir » au survol ou au focus */
 .capture-zoom-overlay {
   position: absolute;
-  inset: 0;
-  background: rgba(11, 30, 36, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  right: 8px;
+  bottom: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 8px;
   color: var(--text);
   font-size: 12px;
   font-weight: 600;
@@ -2404,4 +2411,13 @@ main[tabindex="-1"]:focus { outline: none; }
 .fiche-cadre a {
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+
+/* Mention sobre sur l'appui de l'IA */
+.mention-ia {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
 }

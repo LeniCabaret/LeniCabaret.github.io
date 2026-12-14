@@ -75,6 +75,21 @@
   var CLE_STOCKAGE_ANIM = 'portfolio-animations';
   // Lecture facilitée (police plus lisible, espacements plus larges) : classe html.lecture-facilitee
   var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
+  // Fond animé au choix, indépendant du thème (« theme » = celui du thème) : géré par fond-worker.js
+  var CLE_STOCKAGE_FOND = 'portfolio-fond';
+  var STYLES_FOND = [
+    { id: 'theme', nom: 'Selon le thème' },
+    { id: 'orbes', nom: 'Orbes lumineux' },
+    { id: 'constellation', nom: 'Constellation' },
+    { id: 'ondes', nom: 'Ondes' },
+    { id: 'points', nom: 'Houle de points' },
+    { id: 'aucun', nom: 'Aucun (fond uni)' }
+  ];
+  var styleFond = 'theme';
+  try {
+    var fondStocke = window.localStorage.getItem(CLE_STOCKAGE_FOND);
+    if (STYLES_FOND.some(function (f) { return f.id === fondStocke; })) styleFond = fondStocke;
+  } catch (errFond) { /* stockage inaccessible : fond du thème */ }
   var themeActif = 'sombre';
   var animationsAutorisees = true;
 
@@ -306,6 +321,7 @@
           dpr: 1,
           theme: themeActif,
           palette: PALETTES[themeActif] || PALETTES['sombre'],
+          styleFond: styleFond,
           animationsAutorisees: animationsAutorisees,
           reducedMotion: aReducedMotion(),
           visible: (typeof document !== 'undefined') ? !document.hidden : true
@@ -1207,6 +1223,33 @@
     caseLecture.addEventListener('change', function () { changerLecture(caseLecture.checked); });
   }
 
+  // Liste « Fond animé » sous la case « Lecture facilitée » (seulement si le fond tourne dans le worker)
+  function ajouterChoixFond(popover) {
+    var pied = popover.querySelector('.theme-popover-footer');
+    if (!pied || !modeWorker || document.getElementById('theme-fond-select')) return;
+    var label = document.createElement('label');
+    label.className = 'theme-toggle-label';
+    label.setAttribute('for', 'theme-fond-select');
+    label.innerHTML = '<span>Fond animé <span class="theme-toggle-aide">suit la case « Animations »</span></span>';
+    var select = document.createElement('select');
+    select.id = 'theme-fond-select';
+    select.className = 'theme-fond-select';
+    STYLES_FOND.forEach(function (f) {
+      var o = document.createElement('option');
+      o.value = f.id;
+      o.textContent = f.nom;
+      select.appendChild(o);
+    });
+    select.value = styleFond;
+    label.appendChild(select);
+    pied.appendChild(label);
+    select.addEventListener('change', function () {
+      styleFond = select.value;
+      try { window.localStorage.setItem(CLE_STOCKAGE_FOND, styleFond); } catch (err2) { /* non enregistré */ }
+      if (workerFond) workerFond.postMessage({ type: 'style-fond', style: styleFond });
+    });
+  }
+
   function initialiserPanneauThemes() {
     if (typeof document === 'undefined') return;
 
@@ -1223,6 +1266,7 @@
 
     if (!toggleBtn || !popover) return;
     ajouterCaseLecture(popover);
+    ajouterChoixFond(popover);
 
     function ouvrirPopover() {
       popover.hidden = false;

@@ -584,6 +584,20 @@ textarea {
   user-select: none;
 }
 
+.theme-fond-select {
+  flex: 0 0 auto;
+  max-width: 150px;
+  min-height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: var(--cur-main, pointer);
+}
+
 .theme-toggle-aide {
   display: block;
   font-size: 12px;
