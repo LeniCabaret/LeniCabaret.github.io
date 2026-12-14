@@ -43,8 +43,6 @@
         <a href="#accueil" class="nav-btn active">Accueil</a>
         <a href="#alternance" class="nav-btn">Alternance</a>
         <a href="#projets" class="nav-btn">Projets</a>
-        <a href="e5.html" class="nav-btn">Tableau E5</a>
-        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
         <a href="#competences" class="nav-btn">Compétences</a>
         <a href="#parcours" class="nav-btn">Parcours</a>
         <a href="#veille" class="nav-btn">Veille</a>
@@ -69,7 +67,8 @@
         <div class="btn-group">
           <a href="#projets" class="btn btn-primary">Voir les projets</a>
           <a href="e5.html" class="btn btn-secondary">Tableau de synthèse E5</a>
-          <a href="mini-si-albatros.html" class="btn btn-secondary">Dossier Mini-SI Albatros</a>
+          <a href="assets/docs/Oral-BTS-SIO-10min-Leni-Cabaret.pdf" target="_blank" rel="noopener" class="btn btn-secondary">Diaporama oral (PDF)<span class="sr-only"> (nouvel onglet)</span></a>
+          <a href="#veille" class="btn btn-secondary">Veille technologique</a>
           <a href="#contact" class="btn btn-secondary">Contactez-moi</a>
         </div>
       </div>
@@ -177,33 +176,37 @@
         <span>Mon alternance<span class="sr-only">,</span></span>
         <span class="panel-title-badge">Depuis septembre 2025</span>
       </h2>
-      <div class="alternance-layout">
-        <div>
-          <div class="company-badge-header">
-            <img src="assets/img/loste-tradi-france.png" alt="Logo Loste Tradi-France" width="96" height="59" class="company-logo">
-            <div class="company-title-wrap">
-              <h3 class="company-name">Loste Tradi-France</h3>
-              <span class="company-meta">
-                <span class="voyant voyant-green" aria-hidden="true"></span>
-                Technicien support helpdesk · Site de Bédée
-              </span>
-            </div>
+      <div class="alt-carte">
+        <div class="alt-entete">
+          <span class="alt-logo"><img src="assets/img/loste-tradi-france.png" alt="Logo Loste Tradi-France" width="96" height="59"></span>
+          <div class="company-title-wrap">
+            <h3 class="company-name">Loste Tradi-France</h3>
+            <span class="company-meta">
+              <span class="voyant voyant-green" aria-hidden="true"></span>
+              Technicien support helpdesk · Site de Bédée
+            </span>
           </div>
-          <p>
-            Entreprise française de l'agroalimentaire spécialisée dans la charcuterie : plus de 150 ans de savoir-faire, 10 ateliers et 5 sites de distribution. J'y suis technicien support helpdesk, à Bédée.
-          </p>
-          <ul class="missions-list">
-            <li>Demandes utilisateurs et qualification des incidents</li>
-            <li>Postes, téléphones, PDA et imprimantes</li>
-            <li>Tickets de niveau 1 et 2 sous Windows, escalade vers l'équipe INFRA</li>
-          </ul>
         </div>
-        <div class="inventory-tag">
-          <div class="inventory-header">Fiche de poste</div>
-          <div><strong>Poste :</strong> Technicien support helpdesk</div>
-          <div><strong>Depuis :</strong> Septembre 2025</div>
-          <div><strong>Outil 1 :</strong> GLPI (gestion du parc et des incidents)</div>
-          <div><strong>Outil 2 :</strong> ERP Copilote</div>
+        <div class="alt-colonnes">
+          <div class="alt-texte">
+            <p>
+              Entreprise française de l'agroalimentaire spécialisée dans la charcuterie : plus de 150 ans de savoir-faire, 10 ateliers et 5 sites de distribution. J'y suis technicien support helpdesk, à Bédée.
+            </p>
+            <ul class="missions-list">
+              <li>Demandes utilisateurs et qualification des incidents</li>
+              <li>Postes, téléphones, PDA et imprimantes</li>
+              <li>Tickets de niveau 1 et 2 sous Windows, escalade vers l'équipe INFRA</li>
+            </ul>
+          </div>
+          <div class="alt-fiche-bloc">
+            <h4 class="alt-fiche-titre">Fiche de poste</h4>
+            <dl class="alt-fiche">
+              <div class="alt-fiche-item"><dt>Poste</dt><dd>Technicien support helpdesk</dd></div>
+              <div class="alt-fiche-item"><dt>Depuis</dt><dd>Septembre 2025</dd></div>
+              <div class="alt-fiche-item"><dt>Outil 1</dt><dd>GLPI (gestion du parc et des incidents)</dd></div>
+              <div class="alt-fiche-item"><dt>Outil 2</dt><dd>ERP Copilote</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
 
@@ -304,7 +307,7 @@
               <th scope="col">Projet</th>
               <th scope="col">Contexte</th>
               <th scope="col">Outils &amp; Technologies</th>
-              <th scope="col">Action / Lien</th>
+              <th scope="col" class="col-fleche">Fiche</th>
             </tr>
           </thead>
           <tbody>
@@ -320,7 +323,7 @@
               <td>Projet seul (01/09/26 au 09/10/26) · PME fictive de 50 postes</td>
               <td>Active Directory, GPO, Docker, GLPI, Squid, Zabbix 7, Loki, Grafana, restic, MinIO</td>
               <td>
-                <a href="mini-si-albatros.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Mini-SI Albatros)</span></a>
+                <a href="mini-si-albatros.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Mini-SI Albatros" title="Consulter le projet : Mini-SI Albatros"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
 
@@ -336,7 +339,7 @@
               <td>Projet d'équipe de 4 étudiants, en cours · Mon rôle : pare-feu MT-FW01, puis PowerShell, AD et GPO</td>
               <td>FortiGate 100D, VLAN, DHCP, Cisco 2960-XR, Git</td>
               <td>
-                <a href="e6-microtech.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (E6 MicroTech)</span></a>
+                <a href="e6-microtech.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet E6 MicroTech" title="Consulter le projet : E6 MicroTech"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
 
@@ -352,7 +355,7 @@
               <td>Formation BTS SIO (juin 2026) · Rapport technique et soutenance</td>
               <td>Rapport d'analyse de 9 pages, présentation de 15 minutes</td>
               <td>
-                <a href="analyse-sony-pictures.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Analyse de la cyberattaque de Sony Pictures)</span></a>
+                <a href="analyse-sony-pictures.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Analyse de la cyberattaque de Sony Pictures" title="Consulter le projet : Analyse de la cyberattaque de Sony Pictures"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
 
@@ -368,7 +371,7 @@
               <td>Formation BTS SIO (01/01/26 au 31/03/26)</td>
               <td>Windows Server 2025, Active Directory, DHCP, DNS, Ubuntu Server, GLPI, LDAP</td>
               <td>
-                <a href="domaine-windows-glpi.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Domaine Windows avec GLPI et LDAP)</span></a>
+                <a href="domaine-windows-glpi.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Domaine Windows avec GLPI et LDAP" title="Consulter le projet : Domaine Windows avec GLPI et LDAP"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
 
@@ -384,7 +387,7 @@
               <td>Formation BTS SIO (01/01/26 au 28/02/26)</td>
               <td>pfSense, Debian, Windows Server, DNS, DHCP, routage statique</td>
               <td>
-                <a href="pfsense-sous-reseaux.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (pfSense entre deux sous-réseaux)</span></a>
+                <a href="pfsense-sous-reseaux.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet pfSense entre deux sous-réseaux" title="Consulter le projet : pfSense entre deux sous-réseaux"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
 
@@ -400,7 +403,7 @@
               <td>Projet personnel &amp; bénévolat (bêta 0.6) · EPN Bretagne Porte de Loire Communauté</td>
               <td>C#, .NET, WPF, Direct3D 11, tests automatisés, installateur &amp; version portable</td>
               <td>
-                <a href="superviseur-jer.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Superviseur JER)</span></a>
+                <a href="superviseur-jer.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Superviseur JER" title="Consulter le projet : Superviseur JER"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
 
@@ -416,7 +419,7 @@
               <td>Projet personnel &amp; outillage helpdesk (remplacé par Superviseur JER)</td>
               <td>PowerShell, WinForms, API Win32</td>
               <td>
-                <a href="parsec-multiview.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Parsec Multiview)</span></a>
+                <a href="parsec-multiview.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Parsec Multiview" title="Consulter le projet : Parsec Multiview"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
               </td>
             </tr>
           </tbody>
