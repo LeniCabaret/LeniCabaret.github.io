@@ -12,8 +12,8 @@
       requêtes en échec, images cassées, polices Geist chargées, débordement horizontal, capture pleine page ;
       fenêtres et menus : palette de commandes (Ctrl+K), visionneuse, paramètres d'affichage (ouverture, focus placé dedans,
       fermeture à Échap, focus rendu à ce qui les a ouverts ; palette : retour du focus non exigé) ;
-   2. les 17 thèmes : thème appliqué, contraste (axe) sur les 4 pages, capture du haut de l'accueil ;
-   3. le fond animé (animations permises) dans les 17 thèmes, Firefox et WebKit : canvas visible, qui dessine et bouge,
+   2. les 14 thèmes : thème appliqué, contraste (axe) sur les 4 pages, capture du haut de l'accueil ;
+   3. le fond animé (animations permises) dans les 14 thèmes, Firefox et WebKit : canvas visible, qui dessine et bouge,
       sans erreur (Chrome : déjà vérifié par controle.mjs, étape 6 bis).
    Les captures de Firefox et WebKit sont comparées à celles de Chrome : pixels qui changent de plus de 24 niveaux
    (les moteurs lissent le texte différemment : un écart de quelques % est normal ; au-delà de 15 % en pleine page
@@ -196,7 +196,7 @@ for (const p of PAGES) {
   }
 }
 
-// ---------- 4. 17 thèmes ----------
+// ---------- 4. 14 thèmes ----------
 const pagesThemes = RAPIDE ? [PAGES[0]] : PAGES;
 console.log(`4. Thèmes (${THEMES.length} × ${pagesThemes.length} page(s) × ${actifs.length} moteurs${RAPIDE ? ', sans axe' : ', contraste axe'})`);
 for (const theme of THEMES) {

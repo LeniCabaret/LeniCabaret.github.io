@@ -1,6 +1,6 @@
 /* ==========================================================================
    PORTFOLIO DE LÉNI — BTS SIO
-   Gestionnaire des 17 thèmes officiels portés de « Superviseur JER »
+   Gestionnaire des 14 thèmes distincts du portfolio
    Fichier autonome complet, encodage UTF-8, fins de ligne LF.
    IIFE, 'use strict', aucune dépendance, seule globale : window.PortfolioThemes
    ========================================================================== */
@@ -9,7 +9,7 @@
   'use strict';
 
   // ------------------------------------------------------------------------
-  // 1. Définition des 17 thèmes officiels
+  // 1. Définition des 14 thèmes distincts
   // ------------------------------------------------------------------------
   var THEMES = [
     { id: 'sombre', nom: 'Sombre', type: 'sombre', fond: 'statique' },
@@ -17,15 +17,12 @@
     { id: 'contraste-eleve', nom: 'Contraste élevé', type: 'sombre', fond: 'statique' },
     { id: 'acrylique', nom: 'Acrylique', type: 'sombre', fond: 'acrylique' },
     { id: 'tons-de-gris', nom: 'Tons de gris', type: 'sombre', fond: 'statique' },
-    { id: 'neon-arcade', nom: 'Néon arcade', type: 'sombre', fond: 'grille-neon' },
     { id: 'terminal-retro', nom: 'Terminal rétro', type: 'sombre', fond: 'crt' },
-    { id: 'aurore', nom: 'Aurore', type: 'sombre', fond: 'aurore' },
     { id: 'carbone', nom: 'Carbone', type: 'sombre', fond: 'carbone' },
     { id: 'papier', nom: 'Papier', type: 'clair', fond: 'papier' },
     { id: 'synthwave', nom: 'Synthwave', type: 'sombre', fond: 'synthwave' },
     { id: 'bretagne', nom: 'Bretagne', type: 'sombre', fond: 'granit' },
     { id: 'console-de-poche', nom: 'Console de poche', type: 'clair', fond: 'lcd' },
-    { id: 'volcan', nom: 'Volcan', type: 'sombre', fond: 'lave' },
     { id: 'abysses', nom: 'Abysses', type: 'sombre', fond: 'abysses' },
     { id: 'halloween', nom: 'Halloween', type: 'sombre', fond: 'halloween' },
     { id: 'noel', nom: 'Noël', type: 'sombre', fond: 'neige' }
@@ -36,20 +33,17 @@
     'sombre': { bg: '#14171B', surface: '#1C2026', accent: '#6CC4D8', accentEnd: '#6CC4D8', text: '#F5F4F1' },
     'clair': { bg: '#F3F2EF', surface: '#FFFFFF', accent: '#09505D', accentEnd: '#09505D', text: '#14171B' },
     'contraste-eleve': { bg: '#000000', surface: '#0A0A0A', accent: '#FFD400', accentEnd: '#FFD400', text: '#FFFFFF' },
-    'acrylique': { bg: '#1E2433', surface: '#262D3F', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
-    'tons-de-gris': { bg: '#1A1A1A', surface: '#242424', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
-    'neon-arcade': { bg: '#0D0A14', surface: '#140F1F', accent: '#FF3DAA', accentEnd: '#00E5FF', text: '#F5F0FF' },
+    'acrylique': { bg: '#182238', surface: '#212E4A', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
+    'tons-de-gris': { bg: '#2D2D2D', surface: '#383838', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
     'terminal-retro': { bg: '#030803', surface: '#071207', accent: '#39FF14', accentEnd: '#39FF14', text: '#B8FFB8' },
-    'aurore': { bg: '#0B1220', surface: '#111A2C', accent: '#5EEAD4', accentEnd: '#A78BFA', text: '#EAF2FF' },
     'carbone': { bg: '#111214', surface: '#18191C', accent: '#FF4D4D', accentEnd: '#FF8F5C', text: '#F2F2F2' },
-    'papier': { bg: '#F4EEE2', surface: '#FBF7EF', accent: '#2F5DA8', accentEnd: '#2F5DA8', text: '#1F2A44' },
+    'papier': { bg: '#EFE3CC', surface: '#FAF3E3', accent: '#244E91', accentEnd: '#244E91', text: '#1F2A44' },
     'synthwave': { bg: '#140B24', surface: '#1C1030', accent: '#FF71CE', accentEnd: '#B967FF', text: '#FBF3FF' },
-    'bretagne': { bg: '#15171C', surface: '#1C1F26', accent: '#F2C14E', accentEnd: '#FFF4D6', text: '#F4F1EA' },
+    'bretagne': { bg: '#15171C', surface: '#1C1F26', accent: '#E8A0B4', accentEnd: '#FFE9EE', text: '#F4F1EA' },
     'console-de-poche': { bg: '#C4CFA1', surface: '#D6DEB5', accent: '#1E4D1F', accentEnd: '#1E4D1F', text: '#0F2A10' },
-    'volcan': { bg: '#140C0A', surface: '#1E1310', accent: '#FF6A2B', accentEnd: '#FFC14D', text: '#FFF1EA' },
-    'abysses': { bg: '#050E1A', surface: '#0A1626', accent: '#22E5D0', accentEnd: '#7C5CFF', text: '#E6F6FF' },
+    'abysses': { bg: '#050E1A', surface: '#0A1626', accent: '#3DF2A0', accentEnd: '#7C5CFF', text: '#E6F6FF' },
     'halloween': { bg: '#120D1A', surface: '#1D1429', accent: '#FF7700', accentEnd: '#7C3AED', text: '#F6F2FA' },
-    'noel': { bg: '#0A170E', surface: '#13261A', accent: '#FF6B6B', accentEnd: '#FFD700', text: '#F5FAF6' }
+    'noel': { bg: '#0A170E', surface: '#13261A', accent: '#B8E986', accentEnd: '#FF6B6B', text: '#F5FAF6' }
   };
 
   var THEMES_ANIMES = {
@@ -61,11 +55,8 @@
     'papier': true,
     'bretagne': true,
     'console-de-poche': true,
-    'neon-arcade': true,
     'terminal-retro': true,
-    'aurore': true,
     'synthwave': true,
-    'volcan': true,
     'abysses': true,
     'halloween': true,
     'noel': true
@@ -77,11 +68,16 @@
   var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
   // Fond animé au choix, indépendant du thème (« nimbra » par défaut = fond de nimbra.me : quatre halos flous qui dérivent, ciel étoilé en sombre) : géré par fond-worker.js
   var CLE_STOCKAGE_FOND = 'portfolio-fond';
-  // Trois premiers = fonds WebGL (fluide.js, chargé à la demande) ; si WebGL manque, repli sur le fond 2D de FOND_REPLI_2D.
+  // Trois premiers = fonds WebGL (fluide.js, chargé à la demande) ; les suivants = fonds 2D minimalistes d'origine (fond-worker.js).
   var STYLES_FOND = [
     { id: 'fumee', nom: 'Fumée fluide (Nimbra, suit la souris)' },
     { id: 'rubans', nom: 'Rubans lumineux' },
     { id: 'caustiques', nom: 'Caustiques (prisme)' },
+    { id: 'orbes', nom: 'Orbes lumineux' },
+    { id: 'ondes', nom: 'Ondes' },
+    { id: 'points', nom: 'Houle de points' },
+    { id: 'constellation', nom: 'Constellation' },
+    { id: 'theme', nom: 'Selon le thème' },
     { id: 'aucun', nom: 'Aucun (fond uni)' }
   ];
   var FOND_REPLI_2D = { fumee: 'nimbra', rubans: 'ondes', caustiques: 'orbes' };
@@ -315,7 +311,7 @@
           canvas: offscreen,
           largeur: largeurVue,
           hauteur: hauteurVue,
-          dpr: 1,
+          dpr: Math.min(window.devicePixelRatio || 1, 2),
           theme: themeActif,
           palette: PALETTES[themeActif] || PALETTES['sombre'],
           styleFond: styleWorkerEffectif(),
@@ -364,7 +360,8 @@
       workerFond.postMessage({
         type: 'redimensionner',
         largeur: largeurVue,
-        hauteur: hauteurVue
+        hauteur: hauteurVue,
+        dpr: Math.min(window.devicePixelRatio || 1, 2)
       });
     } else if (!modeWorker) {
       redimensionnerCanvasRepli();
@@ -533,7 +530,7 @@
     obtenirCanvas();
     if (!canvasFond || !ctxFond || typeof window === 'undefined') return;
 
-    dpr = 1;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     largeurVue = window.innerWidth;
     hauteurVue = window.innerHeight;
 
@@ -677,7 +674,7 @@
   }
 
   function dessinerPapier(ctx, w, h) {
-    ctx.fillStyle = '#F4EEE2';
+    ctx.fillStyle = '#EFE3CC';
     ctx.fillRect(0, 0, w, h);
 
     var grad = ctx.createLinearGradient(0, 0, w, h);
@@ -989,7 +986,7 @@
   }
 
   function dessinerAcrylique(ctx, w, h) {
-    ctx.fillStyle = '#1E2433';
+    ctx.fillStyle = '#182238';
     ctx.fillRect(0, 0, w, h);
 
     var grad = ctx.createLinearGradient(0, 0, 0, 48);
@@ -1068,11 +1065,8 @@
       else dessinerLCD(ctx, w, h);
       dessinerReseauSupervise(ctx, w, h, t);
     },
-    'neon-arcade': dessinerGrilleNeon,
     'terminal-retro': dessinerCRT,
-    'aurore': dessinerAurore,
     'synthwave': dessinerSynthwave,
-    'volcan': dessinerLave,
     'abysses': dessinerAbysses,
     'halloween': dessinerHalloween,
     'noel': dessinerNeige
@@ -1090,7 +1084,7 @@
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
     // Mêmes halos que le worker (aurora-dark.svg de nimbra.me), en dégradés radiaux étirés en ellipses
-    var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique' || themeActif === 'tons-de-gris');
+    var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'acrylique' || themeActif === 'tons-de-gris');
     var halos = [
       { dx: -600, dy: -80, rx: 500, ry: 380, op: 0.55, c: neutre ? '#6B4DFF' : pal.accent },
       { dx: 630, dy: 680, rx: 410, ry: 320, op: 0.42, c: neutre ? '#FF4FA0' : pal.accentEnd },
@@ -1192,7 +1186,7 @@
   var COULEURS_NIMBRA = ['#6B4DFF', '#FF4FA0', '#FFA94D', '#3FA9FF'];
 
   function themeNeutre() {
-    return themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique' || themeActif === 'tons-de-gris';
+    return themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'acrylique' || themeActif === 'tons-de-gris';
   }
 
   function themeEstClair() {
@@ -1604,17 +1598,24 @@
   // 9. Initialisation hâtive et écouteurs d'événements
   // ------------------------------------------------------------------------
   var stocke = lireThemeStocke();
-  // Sans choix enregistré, la préférence système « contraste élevé » (prefers-contrast: more) donne le thème Contraste élevé
-  if (!stocke && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) {
-    themeActif = 'contraste-eleve';
-  }
+  var themeValide = false;
   if (stocke) {
     for (var j = 0; j < THEMES.length; j++) {
       if (THEMES[j].id === stocke) {
         themeActif = stocke;
+        themeValide = true;
         break;
       }
     }
+  }
+  // Sans choix valide enregistré (ou ancien thème retiré), la préférence système « contraste élevé » donne Contraste élevé, sinon Sombre
+  if (!themeValide) {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches) {
+      themeActif = 'contraste-eleve';
+    } else {
+      themeActif = 'sombre';
+    }
+    if (stocke) enregistrerTheme(themeActif);
   }
 
   // Application immédiate sur documentElement pour éviter tout saut de style (FOUC)

@@ -30,8 +30,8 @@ export const VUES = {
   bureau: { viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 },
   telephone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
 };
-export const THEMES = ['sombre', 'clair', 'contraste-eleve', 'acrylique', 'tons-de-gris', 'neon-arcade', 'terminal-retro',
-  'aurore', 'carbone', 'papier', 'synthwave', 'bretagne', 'console-de-poche', 'volcan', 'abysses', 'halloween', 'noel'];
+export const THEMES = ['sombre', 'clair', 'contraste-eleve', 'acrylique', 'tons-de-gris', 'terminal-retro',
+  'carbone', 'papier', 'synthwave', 'bretagne', 'console-de-poche', 'abysses', 'halloween', 'noel'];
 // Fond voulu uni de la couleur de la page (fond-worker.js : contraste élevé = noir plein) : masquer le canvas n'y change rien.
 export const FONDS_UNIS = ['contraste-eleve'];
 

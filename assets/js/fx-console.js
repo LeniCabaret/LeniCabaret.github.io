@@ -31,7 +31,7 @@
     '</form>' +
     '<p id="fx-console-aide" class="fx-console-aide">Essayez\u00a0: <button type="button" data-cmd="whoami">whoami</button> ' +
     '<button type="button" data-cmd="projets">projets</button> <button type="button" data-cmd="e5">e5</button> ' +
-    '<button type="button" data-cmd="theme aurore">theme aurore</button> <button type="button" data-cmd="help">help</button></p>';
+    '<button type="button" data-cmd="theme abysses">theme abysses</button> <button type="button" data-cmd="help">help</button></p>';
   contact.parentNode.insertBefore(section, contact);
 
   var sortie = section.querySelector('.fx-console-sortie');

@@ -19,13 +19,13 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 ├── assets/
 │   ├── css/
 │   │   ├── site.css          # Feuille de styles principale (variables CSS, mise en page, responsive, accessibilité)
-│   │   ├── themes.css        # Les 17 thèmes
+│   │   ├── themes.css        # Les 14 thèmes
 │   │   └── fx.css            # Effets : démarrage, palette de commandes, console, schéma réseau
 │   ├── js/
 │   │   ├── site.js           # Interactions : calcul de l'âge, animations, visionneuse de captures, formulaire
 │   │   ├── themes.js         # Sélecteur de thèmes et fond animé
 │   │   ├── fond-worker.js    # Fond animé dans un Web Worker
-│   │   ├── fluide.js         # Fonds WebGL fluides (simulation de nimbra.me : fumée, plasma, caustiques, encre), chargé à la demande
+│   │   ├── fluide.js         # Fonds WebGL fluides (simulation de nimbra.me : fumée, rubans, caustiques), chargé à la demande
 │   │   └── fx*.js            # Effets, console de l'accueil, schéma réseau Albatros
 │   ├── fonts/                # Polices locales (Geist et Geist Mono en WOFF2)
 │   ├── docs/                 # Documents téléchargeables (Tableau E5 .xlsx, rapport Sony Pictures .pdf)
@@ -94,8 +94,8 @@ La première fois, le script installe ses dépendances dans `tools/controle/node
 3. accueil : séquence de démarrage, titre en machine à écrire et curseur absents (texte final d'emblée) quand la case « Animations » est décochée ou avec prefers-reduced-motion, présents sinon (première visite), arrêtés aussitôt quand on décoche la case pendant les effets ; le titre est toujours lu en entier par un lecteur d'écran, jamais lettre par lettre (« 3 bis » à l'écran) ;
    de même, les titres de section « décryptés » (page Mini-SI) et les compteurs de l'accueil : coupés par la case ou prefers-reduced-motion, joués sinon, rendus aussitôt à leur texte ou valeur finale quand on décoche la case (« 3 ter » à l'écran) ;
 4. liens internes (fichier présent et ancre `#…` présente dans la page visée) et liens externes ;
-5. contraste (axe) sur les 4 pages dans chacun des 17 thèmes ;
-6. fond animé visible, animations permises (canvas non masqué ; « 6 bis » à l'écran) : dans chacun des 17 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner (plus de 10 pixels changent quand on le masque), bouger (plus de 10 pixels changent en 2 s) et ne produire ni erreur ni repli hors worker ; Contraste élevé, dont le fond est voulu noir uni et fixe, n'est pas soumis aux deux tests de pixels ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
+5. contraste (axe) sur les 4 pages dans chacun des 14 thèmes ;
+6. fond animé visible, animations permises (canvas non masqué ; « 6 bis » à l'écran) : dans chacun des 14 thèmes sur l'accueil et en thème sombre sur les autres pages, le canvas doit exister, être visible, dessiner (plus de 10 pixels changent quand on le masque), bouger (plus de 10 pixels changent en 2 s) et ne produire ni erreur ni repli hors worker ; Contraste élevé, dont le fond est voulu noir uni et fixe, n'est pas soumis aux deux tests de pixels ; captures `fond-*.png`, jamais comparées puisqu'il bouge ;
 7. Lighthouse bureau et téléphone : accessibilité 100 exigée, bonnes pratiques et SEO 90 ou plus (SEO non compté pour la 404, en `noindex`), performance 80 ou plus (entre 80 et 90 : simple avertissement, la mesure locale varie), CLS 0,1 au plus ;
    avant Lighthouse, « 6 ter » : chaque page parcourue en défilant, aucune image téléchargée plus de deux fois plus large que sa place à l'écran (et d'au moins 200 px : srcset/sizes à revoir) ;
    « 6 quater » : impression de l'accueil, de l'E5 et du Mini-SI en PDF A4 (`impression-*.pdf` dans le rapport, nombre de pages plafonné), et en média « print » sur la largeur utile d'une feuille : rien de plus large que la feuille, ni barre du haut, ni boutons de thème ou de retour en haut, ni palette, ni formulaire, ni fond, histogramme visible, captures jamais coupées entre deux pages (captures `impression-*.png`, comparées comme les autres) ;
@@ -105,7 +105,7 @@ Le rapport daté est écrit dans `tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/` 
 
 Options :
 
-- `--rapide` : sans Lighthouse ni passage des 17 thèmes (fond vérifié en thème sombre sur l'accueil seulement ; environ 1 minute) ;
+- `--rapide` : sans Lighthouse ni passage des 14 thèmes (fond vérifié en thème sombre sur l'accueil seulement ; environ 1 minute) ;
 - `--sans-externes` : ne vérifie pas les liens vers d'autres sites ;
 - `--comparer tools/controle/rapports/<rapport précédent>` : compare chaque capture pixel par pixel avec celles d'un rapport précédent (un pixel compte s'il change de plus de 2 niveaux sur un canal ; jusqu'à 10 pixels isolés tolérés) et range l'image des écarts (en rouge) dans `captures-ecarts/`. Une capture différente, ou présente d'un seul côté, rend le bilan ROUGE. Limite : le fond en canvas étant masqué dans les captures comparées, la transparence des panneaux y est comparée sur le fond uni du thème (le fond lui-même est vérifié à l'étape 6). Sert à prouver qu'une retouche du CSS ou du JavaScript ne change pas l'aspect : faire un contrôle avant, retoucher, puis un contrôle avec `--comparer`.
 
@@ -119,7 +119,7 @@ node tools/controle/navigateurs.mjs      # Firefox et WebKit comparés à Chrome
 node tools/controle/lecteur-ecran.mjs    # lecteur d'écran simulé (environ 1 minute)
 ```
 
-- `navigateurs.mjs` : dans Chrome, Firefox et WebKit (moteur de Safari), les 4 pages en bureau et téléphone (statut, erreurs de la console et du worker du fond, requêtes en échec, images cassées, polices employées et chargées, débordement horizontal, palette, visionneuse et paramètres d'affichage qui s'ouvrent, prennent le focus et se ferment à Échap), les 17 thèmes (thème appliqué, contraste axe sur les 4 pages) et le fond animé des 17 thèmes dans Firefox et WebKit. Les captures sont comparées à celles de Chrome : hauteur de page, position des titres, part de pixels différents (le texte est lissé différemment d'un moteur à l'autre : quelques % sont normaux) ; un écart notable n'est qu'« à regarder », avec l'image des écarts dans `ecarts/`.
+- `navigateurs.mjs` : dans Chrome, Firefox et WebKit (moteur de Safari), les 4 pages en bureau et téléphone (statut, erreurs de la console et du worker du fond, requêtes en échec, images cassées, polices employées et chargées, débordement horizontal, palette, visionneuse et paramètres d'affichage qui s'ouvrent, prennent le focus et se ferment à Échap), les 14 thèmes (thème appliqué, contraste axe sur les 4 pages) et le fond animé des 14 thèmes dans Firefox et WebKit. Les captures sont comparées à celles de Chrome : hauteur de page, position des titres, part de pixels différents (le texte est lissé différemment d'un moteur à l'autre : quelques % sont normaux) ; un écart notable n'est qu'« à regarder », avec l'image des écarts dans `ecarts/`.
 - `lecteur-ecran.mjs` : arbre d'accessibilité de Playwright de chaque page (bureau et téléphone), enregistré brut (`arbre-*.yml`) et en lecture linéaire en français (`lecture-*.txt`, à relire comme on l'écouterait) ; vérifie un seul titre de niveau 1 et aucun niveau sauté, titres, liens, boutons, champs et images nommés, repères (bannière, contenu principal, pied de page, navigation nommée), pas deux liens de même nom vers des adresses différentes ni de lien au nom vague, pas de mots collés pour un lecteur d'écran (« 28ans ») ; parcours complet au clavier (chaque arrêt visible, nommé, hors d'un bloc `aria-hidden`, avec un indicateur de focus) ; palette, visionneuse et paramètres d'affichage annoncés comme fenêtres nommées, focus placé dedans puis rendu.
 
 ### Accessibilité complète

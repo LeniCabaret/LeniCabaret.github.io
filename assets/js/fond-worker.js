@@ -2,7 +2,7 @@
    PORTFOLIO DE LÉNI — BTS SIO
    Web Worker de rendu du fond animé (OffscreenCanvas)
    Fichier autonome complet, encodage UTF-8, fins de ligne LF.
-   Exécute le dessin des 17 thèmes en arrière-plan sans bloquer le fil principal.
+   Exécute le dessin des 14 thèmes en arrière-plan sans bloquer le fil principal.
    ========================================================================== */
 
 'use strict';
@@ -14,20 +14,20 @@ var PALETTES = {
   'sombre': { bg: '#14171B', surface: '#1C2026', accent: '#4FB3C9', accentEnd: '#4FB3C9', text: '#F5F4F1' },
   'clair': { bg: '#F3F2EF', surface: '#FFFFFF', accent: '#0F6E80', accentEnd: '#0F6E80', text: '#14171B' },
   'contraste-eleve': { bg: '#000000', surface: '#0A0A0A', accent: '#FFD400', accentEnd: '#FFD400', text: '#FFFFFF' },
-  'acrylique': { bg: '#1E2433', surface: '#262D3F', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
-  'tons-de-gris': { bg: '#1A1A1A', surface: '#242424', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
+  'acrylique': { bg: '#182238', surface: '#212E4A', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
+  'tons-de-gris': { bg: '#2D2D2D', surface: '#383838', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
   'neon-arcade': { bg: '#0D0A14', surface: '#140F1F', accent: '#FF3DAA', accentEnd: '#00E5FF', text: '#F5F0FF' },
   'terminal-retro': { bg: '#030803', surface: '#071207', accent: '#39FF14', accentEnd: '#39FF14', text: '#B8FFB8' },
   'aurore': { bg: '#0B1220', surface: '#111A2C', accent: '#5EEAD4', accentEnd: '#A78BFA', text: '#EAF2FF' },
   'carbone': { bg: '#111214', surface: '#18191C', accent: '#FF4D4D', accentEnd: '#FF8F5C', text: '#F2F2F2' },
-  'papier': { bg: '#F4EEE2', surface: '#FBF7EF', accent: '#2F5DA8', accentEnd: '#2F5DA8', text: '#1F2A44' },
+  'papier': { bg: '#EFE3CC', surface: '#FAF3E3', accent: '#244E91', accentEnd: '#244E91', text: '#1F2A44' },
   'synthwave': { bg: '#140B24', surface: '#1C1030', accent: '#FF71CE', accentEnd: '#B967FF', text: '#FBF3FF' },
-  'bretagne': { bg: '#15171C', surface: '#1C1F26', accent: '#F2C14E', accentEnd: '#FFF4D6', text: '#F4F1EA' },
+  'bretagne': { bg: '#15171C', surface: '#1C1F26', accent: '#E8A0B4', accentEnd: '#FFE9EE', text: '#F4F1EA' },
   'console-de-poche': { bg: '#C4CFA1', surface: '#D6DEB5', accent: '#1E4D1F', accentEnd: '#1E4D1F', text: '#0F2A10' },
   'volcan': { bg: '#140C0A', surface: '#1E1310', accent: '#FF6A2B', accentEnd: '#FFC14D', text: '#FFF1EA' },
-  'abysses': { bg: '#050E1A', surface: '#0A1626', accent: '#22E5D0', accentEnd: '#7C5CFF', text: '#E6F6FF' },
+  'abysses': { bg: '#050E1A', surface: '#0A1626', accent: '#3DF2A0', accentEnd: '#7C5CFF', text: '#E6F6FF' },
   'halloween': { bg: '#120D1A', surface: '#1D1429', accent: '#FF7700', accentEnd: '#7C3AED', text: '#F6F2FA' },
-  'noel': { bg: '#0A170E', surface: '#13261A', accent: '#FF4D4D', accentEnd: '#FFD700', text: '#F5FAF6' }
+  'noel': { bg: '#0A170E', surface: '#13261A', accent: '#B8E986', accentEnd: '#FF6B6B', text: '#F5FAF6' }
 };
 
 var THEMES_ANIMES = {
@@ -56,6 +56,7 @@ var canvasFond = null;
 var ctxFond = null;
 var largeurVue = 0;
 var hauteurVue = 0;
+var dpr = 1;
 var themeActif = 'sombre';
 var paletteActuelle = PALETTES['sombre'];
 var animationsAutorisees = true;
@@ -411,7 +412,7 @@ function dessinerCarbone(ctx, w, h) {
 
 // 5.6 Grain papier parchemin (dégradé + tuile de bruit fixe 96×96)
 function dessinerPapier(ctx, w, h) {
-  ctx.fillStyle = '#F4EEE2';
+  ctx.fillStyle = '#EFE3CC';
   ctx.fillRect(0, 0, w, h);
 
   var grad = ctx.createLinearGradient(0, 0, w, h);
@@ -739,7 +740,7 @@ function dessinerNeige(ctx, w, h, t) {
 
 // 5.13 Acrylique : bandeau supérieur verre translucide statique
 function dessinerAcrylique(ctx, w, h) {
-  ctx.fillStyle = '#1E2433';
+  ctx.fillStyle = '#182238';
   ctx.fillRect(0, 0, w, h);
 
   var grad = ctx.createLinearGradient(0, 0, 0, 48);
@@ -1266,6 +1267,7 @@ function fondAnimable() {
 function dessinerImage(t) {
   if (!ctxFond || largeurVue <= 0 || hauteurVue <= 0) return;
 
+  ctxFond.setTransform(dpr, 0, 0, dpr, 0, 0);
   var dessinateur = (themeActif === 'contraste-eleve')
     ? DESSINATEURS['contraste-eleve']
     : ((styleFond !== 'theme' && STYLES_FOND[styleFond]) || DESSINATEURS[themeActif] || DESSINATEURS['sombre']);
@@ -1381,10 +1383,12 @@ self.addEventListener('message', function (e) {
       }
       largeurVue = msg.largeur || 0;
       hauteurVue = msg.hauteur || 0;
+      dpr = Math.min(Math.max(Number(msg.dpr) || 1, 1), 2);
       if (canvasFond) {
-        canvasFond.width = largeurVue;
-        canvasFond.height = hauteurVue;
+        canvasFond.width = Math.max(1, Math.round(largeurVue * dpr));
+        canvasFond.height = Math.max(1, Math.round(hauteurVue * dpr));
       }
+      if (ctxFond) ctxFond.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (msg.theme) themeActif = msg.theme;
       if (msg.palette) paletteActuelle = msg.palette;
       if (msg.styleFond && NOMS_STYLES[msg.styleFond]) styleFond = msg.styleFond;
@@ -1399,10 +1403,12 @@ self.addEventListener('message', function (e) {
     case 'redimensionner':
       largeurVue = msg.largeur || 0;
       hauteurVue = msg.hauteur || 0;
+      if (msg.dpr) dpr = Math.min(Math.max(Number(msg.dpr) || 1, 1), 2);
       if (canvasFond) {
-        canvasFond.width = largeurVue;
-        canvasFond.height = hauteurVue;
+        canvasFond.width = Math.max(1, Math.round(largeurVue * dpr));
+        canvasFond.height = Math.max(1, Math.round(hauteurVue * dpr));
       }
+      if (ctxFond) ctxFond.setTransform(dpr, 0, 0, dpr, 0, 0);
       canvasMotifsHorsEcran = {};
       etatEtoilesNimbra = null;
       etatConstellation = null;

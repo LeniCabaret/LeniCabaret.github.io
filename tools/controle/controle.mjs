@@ -7,13 +7,13 @@
    Étapes : build (py tools/build.py) → serveur local sur dist/ → pour chaque page :
    liens internes et ancres, liens externes, erreurs console et requêtes en échec,
    effets selon la case « Animations » (titre de l'accueil, titres décryptés, compteurs),
-   axe (WCAG 2.2 A/AA) bureau 1366 px et téléphone 390 px, contraste des 17 thèmes,
+   axe (WCAG 2.2 A/AA) bureau 1366 px et téléphone 390 px, contraste des 14 thèmes,
    débordement horizontal à 390 px, captures pleine page (bureau, téléphone, états ouverts),
    validation HTML (règles du standard) et métadonnées, images pas plus lourdes que leur affichage,
    impression en PDF A4, Lighthouse bureau et téléphone. Écrit tools/controle/rapports/AAAA-MM-JJ_HHhMMmSS/rapport.md
    (+ resultats.json et captures/, dont une par thème). Code de sortie 0 si tout est vert, 1 sinon.
 
-   --rapide        : sans Lighthouse ni contraste des 17 thèmes
+   --rapide        : sans Lighthouse ni contraste des 14 thèmes
    --sans-externes : ne vérifie pas les liens vers d'autres sites
    --comparer D    : compare les captures à celles du rapport D (pixel par pixel), images des écarts dans captures-ecarts/
 
@@ -43,7 +43,7 @@ const { chromium } = await import('playwright-core');
 const axeSource = readFileSync(join(ICI, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8');
 
 // ---------- Réglages ----------
-// Pages, vues, 17 thèmes, fonds unis : commun.mjs
+// Pages, vues, 14 thèmes, fonds unis : commun.mjs
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // Lighthouse : sous ce score → rouge ; perf entre SEUIL_PERF_ROUGE et 90 → attention seulement (mesure locale variable).
 const SEUIL_LH = { accessibility: 100, 'best-practices': 90, seo: 90 };
@@ -579,9 +579,9 @@ if (!OPT.sansExternes) {
   }
 } else console.log('5. Liens externes : ignorés (--sans-externes)');
 
-// ---------- 6. Contraste des 17 thèmes ----------
+// ---------- 6. Contraste des 14 thèmes ----------
 if (!OPT.rapide) {
-  console.log('6. Contraste des 17 thèmes (axe color-contrast, bureau)');
+  console.log('6. Contraste des 14 thèmes (axe color-contrast, bureau)');
   for (const theme of THEMES) {
     const t = (res.themes[theme] = {});
     for (const p of PAGES) {
@@ -599,7 +599,7 @@ if (!OPT.rapide) {
   }
 }
 
-const STYLES_FOND_CHOIX = ['fumee', 'rubans', 'caustiques', 'aucun'];
+const STYLES_FOND_CHOIX = ['fumee', 'rubans', 'caustiques', 'orbes', 'ondes', 'points', 'constellation', 'theme', 'aucun'];
 
 // ---------- 6 bis. Fond animé visible (canvas non masqué, animations permises) ----------
 // Les captures comparées masquent le fond (il bouge) : ici on vérifie qu'il est bien dessiné, sans erreur, dans chaque thème.
@@ -957,7 +957,7 @@ function ecrireRapport() {
     L.push('');
   }
   if (Object.keys(res.themes).length) {
-    L.push('## Contraste des 17 thèmes (éléments en défaut par page)', '', '| Thème | ' + PAGES.map((p) => p.nom).join(' | ') + ' |', '|---|' + PAGES.map(() => '---|').join(''));
+    L.push('## Contraste des 14 thèmes (éléments en défaut par page)', '', '| Thème | ' + PAGES.map((p) => p.nom).join(' | ') + ' |', '|---|' + PAGES.map(() => '---|').join(''));
     for (const [t, v] of Object.entries(res.themes)) L.push(`| ${t} | ${PAGES.map((p) => v[p.nom] ?? '—').join(' | ')} |`);
     L.push('');
   }
