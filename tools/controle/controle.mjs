@@ -759,9 +759,13 @@ console.log('6 bis c. Sans WebGL (repli), couches d\'effet sans clic, liens cliq
     await page.goBack();
     await page.waitForLoadState('load');
     const lienProjet = page.locator('#projets a[href$=".html"]').first();
-    await lienProjet.scrollIntoViewIfNeeded();
     const cible = await lienProjet.getAttribute('href');
-    await lienProjet.click();
+    // Toute la ligne est cliquable : clic sur la cellule « Contexte » (pas sur le titre)
+    const celluleContexte = lienProjet.locator('xpath=ancestor::tr[1]/td[3]');
+    await celluleContexte.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    // Souris réelle (le lien étendu recouvre la cellule : Playwright refuse un clic « sur » la cellule, un visiteur non)
+    const boite = await celluleContexte.boundingBox();
+    await page.mouse.click(boite.x + boite.width / 2, boite.y + boite.height / 2);
     await page.waitForURL('**/' + cible, { timeout: 6000 }).catch(() => rouge(`clic réel : lien du tableau Projets (${cible}) sans effet`));
     const retour = page.locator('a.btn-back-home, a[href="index.html"], a[href="./"], a[href="/"]').first();
     if (await retour.count()) {

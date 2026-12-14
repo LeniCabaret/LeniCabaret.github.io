@@ -178,8 +178,7 @@
     <!-- 4. Panneau Alternance chez Loste Tradi-France -->
     <section id="alternance" class="panel" aria-labelledby="alt-title">
       <h2 id="alt-title" class="panel-title">
-        <span>Mon alternance<span class="sr-only">,</span></span>
-        <span class="panel-title-badge">Depuis septembre 2025</span>
+        <span>Mon alternance</span>
       </h2>
       <div class="alt-carte">
         <div class="alt-entete">
@@ -188,31 +187,36 @@
             <h3 class="company-name">Loste Tradi-France</h3>
             <span class="company-meta">
               <span class="voyant voyant-green" aria-hidden="true"></span>
-              Technicien support helpdesk · Site de Bédée
+              Technicien support helpdesk
             </span>
+            <ul class="alt-badges" aria-label="En bref">
+              <li class="alt-badge alt-badge-date">Depuis septembre 2025</li>
+              <li class="alt-badge">Multi-sites depuis Bédée</li>
+              <li class="alt-badge">GLPI</li>
+              <li class="alt-badge">ERP Copilote</li>
+              <li class="alt-badge">AD / Entra ID</li>
+              <li class="alt-badge">MDM Windows</li>
+            </ul>
           </div>
         </div>
         <div class="alt-colonnes">
           <div class="alt-texte">
             <p>
-              Entreprise française de l'agroalimentaire spécialisée dans la charcuterie : plus de 150 ans de savoir-faire, 10 ateliers et 5 sites de distribution. J'y suis technicien support helpdesk : basé à Bédée, j'assure le support multi-sites à distance pour l'ensemble des ateliers et des sites de distribution.
+              Entreprise française de l'agroalimentaire spécialisée dans la charcuterie : plus de 150 ans de savoir-faire, 10 ateliers et 5 sites de distribution. J'assure le support multi-sites à distance pour l'ensemble des ateliers et des sites de distribution.
             </p>
             <ul class="missions-list">
               <li>Demandes utilisateurs et qualification des incidents</li>
               <li>Postes, téléphones, PDA et imprimantes</li>
               <li>Tickets de niveau 1 et 2 sous Windows, escalade vers l'équipe INFRA</li>
-              <li><strong>Réalisations marquantes :</strong> déploiement de la MFA (environ 2 000 postes), MDM des PDA, préparation de postes, GPO de mise à jour d'Office</li>
             </ul>
           </div>
           <div class="alt-fiche-bloc">
-            <h4 class="alt-fiche-titre">Fiche de poste</h4>
+            <h4 class="alt-fiche-titre">Réalisations phares</h4>
             <dl class="alt-fiche">
-              <div class="alt-fiche-item"><dt>Poste</dt><dd>Technicien support helpdesk</dd></div>
-              <div class="alt-fiche-item"><dt>Depuis</dt><dd>Septembre 2025</dd></div>
-              <div class="alt-fiche-item"><dt>Outil 1</dt><dd>GLPI (gestion du parc et des incidents)</dd></div>
-              <div class="alt-fiche-item"><dt>Outil 2</dt><dd>ERP Copilote</dd></div>
-              <div class="alt-fiche-item"><dt>Outil 3</dt><dd>Active Directory / Entra ID</dd></div>
-              <div class="alt-fiche-item"><dt>Outil 4</dt><dd>MDM / gestion de parc Windows</dd></div>
+              <div class="alt-fiche-item"><dt>MFA</dt><dd>Déploiement sur environ 2&#160;000 postes</dd></div>
+              <div class="alt-fiche-item"><dt>MDM</dt><dd>Gestion des PDA</dd></div>
+              <div class="alt-fiche-item"><dt>Postes</dt><dd>Préparation de postes</dd></div>
+              <div class="alt-fiche-item"><dt>Office</dt><dd>GPO de mise à jour d'Office</dd></div>
             </dl>
           </div>
         </div>
@@ -315,7 +319,6 @@
               <th scope="col">Projet</th>
               <th scope="col">Contexte</th>
               <th scope="col">Outils &amp; Technologies</th>
-              <th scope="col" class="col-fleche">Fiche</th>
             </tr>
           </thead>
           <tbody>
@@ -324,15 +327,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">Mini-SI Albatros</span>
+                  <a class="project-title lien-ligne" href="mini-si-albatros.html">Mini-SI Albatros</a>
                   <span class="tag-tools">3 VM · 11 conteneurs Docker · RTO mesuré 41 s</span>
                 </div>
               </td>
               <td>Projet seul (01/09/26 au 09/10/26) · PME fictive de 50 postes</td>
               <td>Active Directory, GPO, Docker, GLPI, Squid, Zabbix 7, Loki, Grafana, restic, MinIO</td>
-              <td>
-                <a href="mini-si-albatros.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Mini-SI Albatros" title="Consulter le projet : Mini-SI Albatros"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
 
             <!-- E6 MicroTech -->
@@ -340,15 +340,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">En cours</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">E6 MicroTech : pare-feu d'une PME fictive de 50 salariés</span>
+                  <a class="project-title lien-ligne" href="e6-microtech.html">E6 MicroTech : pare-feu d'une PME fictive de 50 salariés</a>
                   <span class="tag-tools">FortiGate MT-FW01 · 11 VLAN · Politique « tout bloquer par défaut »</span>
                 </div>
               </td>
               <td>Projet d'équipe de 4 étudiants, en cours · Mon rôle : pare-feu MT-FW01, puis PowerShell, AD et GPO</td>
               <td>FortiGate 100D, VLAN, DHCP, Cisco 2960-XR, Git</td>
-              <td>
-                <a href="e6-microtech.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet E6 MicroTech" title="Consulter le projet : E6 MicroTech"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
 
             <!-- Cyberattaque Sony Pictures -->
@@ -356,15 +353,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">Analyse de la cyberattaque de Sony Pictures</span>
+                  <a class="project-title lien-ligne" href="analyse-sony-pictures.html">Analyse de la cyberattaque de Sony Pictures</a>
                   <span class="tag-tools">Chaîne d'attaque en 6 étapes · Perspective RSSI · PDF 9 pages</span>
                 </div>
               </td>
               <td>Formation BTS SIO (juin 2026) · Rapport technique et soutenance</td>
               <td>Rapport d'analyse de 9 pages, présentation de 15 minutes</td>
-              <td>
-                <a href="analyse-sony-pictures.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Analyse de la cyberattaque de Sony Pictures" title="Consulter le projet : Analyse de la cyberattaque de Sony Pictures"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
 
             <!-- Domaine Windows avec GLPI et LDAP -->
@@ -372,15 +366,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">Domaine Windows avec GLPI et LDAP</span>
+                  <a class="project-title lien-ligne" href="domaine-windows-glpi.html">Domaine Windows avec GLPI et LDAP</a>
                   <span class="tag-tools">Interconnexion annuaire LDAPS (port 636) et gestionnaire de tickets</span>
                 </div>
               </td>
               <td>Formation BTS SIO (01/01/26 au 31/03/26)</td>
               <td>Windows Server 2025, Active Directory, DHCP, DNS, Ubuntu Server, GLPI, LDAP</td>
-              <td>
-                <a href="domaine-windows-glpi.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Domaine Windows avec GLPI et LDAP" title="Consulter le projet : Domaine Windows avec GLPI et LDAP"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
 
             <!-- pfSense entre deux sous-réseaux -->
@@ -388,15 +379,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">pfSense entre deux sous-réseaux</span>
+                  <a class="project-title lien-ligne" href="pfsense-sous-reseaux.html">pfSense entre deux sous-réseaux</a>
                   <span class="tag-tools">Segmentation réseau LAN1 / LAN2 et filtrage des flux</span>
                 </div>
               </td>
               <td>Formation BTS SIO (01/01/26 au 28/02/26)</td>
               <td>pfSense, Debian, Windows Server, DNS, DHCP, routage statique</td>
-              <td>
-                <a href="pfsense-sous-reseaux.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet pfSense entre deux sous-réseaux" title="Consulter le projet : pfSense entre deux sous-réseaux"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
 
             <!-- Superviseur JER -->
@@ -404,15 +392,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">Bêta 0.6</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">Superviseur JER</span>
+                  <a class="project-title lien-ligne" href="superviseur-jer.html">Superviseur JER</a>
                   <span class="tag-tools">Pilotage régie pour espaces publics numériques (1 à 12 postes)</span>
                 </div>
               </td>
               <td>Projet personnel &amp; bénévolat (bêta 0.6) · EPN Bretagne Porte de Loire Communauté</td>
               <td>C#, .NET, WPF, Direct3D 11, tests automatisés, installateur &amp; version portable</td>
-              <td>
-                <a href="superviseur-jer.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Superviseur JER" title="Consulter le projet : Superviseur JER"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
 
             <!-- Parsec Multiview -->
@@ -420,15 +405,12 @@
               <td><span class="etat-badge"><span class="voyant voyant-muted" aria-hidden="true"></span><span class="etat-texte">Supplanté</span></span></td>
               <td>
                 <div class="project-name-cell">
-                  <span class="project-title">Parsec Multiview</span>
+                  <a class="project-title lien-ligne" href="parsec-multiview.html">Parsec Multiview</a>
                   <span class="tag-tools">Supplanté par Superviseur JER · Ancienne supervision multi-postes</span>
                 </div>
               </td>
               <td>Projet personnel &amp; outillage helpdesk (remplacé par Superviseur JER)</td>
               <td>PowerShell, WinForms, API Win32</td>
-              <td>
-                <a href="parsec-multiview.html" class="btn btn-secondary btn-fleche" aria-label="Consulter le projet Parsec Multiview" title="Consulter le projet : Parsec Multiview"><span class="btn-fleche-texte" aria-hidden="true">Consulter le projet</span><span class="btn-fleche-symbole" aria-hidden="true">&rarr;</span></a>
-              </td>
             </tr>
           </tbody>
         </table>
