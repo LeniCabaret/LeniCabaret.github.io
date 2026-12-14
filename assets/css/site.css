@@ -535,6 +535,23 @@ html[data-theme="console-de-poche"] .hero-photo-cadre::after {
   height: auto;
 }
 
+/* Photo de la session : entière, jamais recadrée (object-fit: contain), centrée sur fond neutre, coins arrondis */
+.benevolat-photo {
+  margin: 18px 0 0;
+}
+
+.benevolat-photo img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(78vh, 720px);
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
 .hero-status-tag {
   display: inline-flex;
   align-items: center;
