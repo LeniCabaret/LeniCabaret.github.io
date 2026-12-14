@@ -75,7 +75,7 @@
   var CLE_STOCKAGE_ANIM = 'portfolio-animations';
   // Lecture facilitée (police plus lisible, espacements plus larges) : classe html.lecture-facilitee
   var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
-  // Fond animé au choix, indépendant du thème (« nimbra » par défaut = aurore boréale douce, halos, grille fine, étoiles) : géré par fond-worker.js
+  // Fond animé au choix, indépendant du thème (« nimbra » par défaut = fond de nimbra.me : quatre halos flous qui dérivent, ciel étoilé en sombre) : géré par fond-worker.js
   var CLE_STOCKAGE_FOND = 'portfolio-fond';
   var STYLES_FOND = [
     { id: 'nimbra', nom: 'Aurore (Nimbra)' },
@@ -1090,25 +1090,35 @@
     }
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
-    var rgbBg = hexVersRgb(pal.bg);
-    var clair = (0.2126 * rgbBg.r + 0.7152 * rgbBg.g + 0.0722 * rgbBg.b) > 150;
-    var kAlpha = clair ? 0.55 : 1.0;
+    // Mêmes halos que le worker (aurora-dark.svg de nimbra.me), en dégradés radiaux étirés en ellipses
+    var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique' || themeActif === 'tons-de-gris');
     var halos = [
-      { x: 0.22, y: 0.18, r: 0.45, c: '#6B4DFF', a: 0.28 * kAlpha, p: 0 },
-      { x: 0.78, y: 0.18, r: 0.40, c: '#3FA9FF', a: 0.22 * kAlpha, p: 1.6 },
-      { x: 0.72, y: 0.68, r: 0.42, c: '#FF4FA0', a: 0.20 * kAlpha, p: 3.1 }
+      { dx: -600, dy: -80, rx: 500, ry: 380, op: 0.55, c: neutre ? '#6B4DFF' : pal.accent },
+      { dx: 630, dy: 680, rx: 410, ry: 320, op: 0.42, c: neutre ? '#FF4FA0' : pal.accentEnd },
+      { dx: -80, dy: 820, rx: 340, ry: 260, op: 0.28, c: neutre ? '#FFA94D' : pal.accent },
+      { dx: 640, dy: -150, rx: 300, ry: 210, op: 0.26, c: neutre ? '#3FA9FF' : pal.accentEnd }
     ];
-    var base = Math.max(w, h);
+    var s = Math.min(1, Math.max(0.55, w / 1440));
+    var tt = t + 40;
     for (var i = 0; i < halos.length; i++) {
       var hl = halos[i];
-      var cx = (hl.x + 0.08 * Math.sin(t * 0.12 + hl.p)) * w;
-      var cy = (hl.y + 0.07 * Math.cos(t * 0.1 + hl.p)) * h;
+      var cx = w / 2 + hl.dx * s + (Math.sin(tt * (0.26 + i * 0.047) + i * 1.7) + 0.35 * Math.sin(tt * (0.61 + i * 0.09) + i)) * hl.rx * s * 0.22;
+      var cy = hl.dy * s + (Math.cos(tt * (0.21 + i * 0.041) + i * 2.3) + 0.35 * Math.cos(tt * (0.53 + i * 0.07) + i * 0.5)) * hl.ry * s * 0.22;
+      var respire = 1 + 0.1 * Math.sin(tt * (0.37 + i * 0.06) + i);
       var rgb = hexVersRgb(hl.c);
-      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, hl.r * base);
-      g.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + hl.a + ')');
-      g.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
+      var rayon = (hl.rx + 200) * s * respire;
+      var cc = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',';
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, cc + hl.op + ')');
+      g.addColorStop(0.55, cc + (hl.op * 0.8) + ')');
+      g.addColorStop(0.75, cc + (hl.op * 0.35) + ')');
+      g.addColorStop(1, cc + '0)');
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(rayon, rayon * hl.ry / hl.rx);
       ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
     }
   }
 

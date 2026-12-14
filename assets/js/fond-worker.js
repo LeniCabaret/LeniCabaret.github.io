@@ -840,7 +840,6 @@ var NOMS_STYLES = { nimbra: true, theme: true, orbes: true, constellation: true,
 
 // Caches hors écran pour le mode Aurore / Nimbra et Orbes (zéro gradient recréé par image)
 var cacheHalos = {};
-var cacheGrilleNimbra = null;
 var etatEtoilesNimbra = null;
 
 function creerAlea(graine) {
@@ -882,36 +881,67 @@ function obtenirSpriteHalo(hex, alpha) {
   return off;
 }
 
-function obtenirGrilleNimbra(w, h, clair) {
-  var cle = w + 'x' + h + '_' + (clair ? '1' : '0');
-  if (cacheGrilleNimbra && cacheGrilleNimbra.cle === cle) return cacheGrilleNimbra.canvas;
-  var off = creerCanvasHorsEcran(w, h);
+// ------------------------------------------------------------------------
+// Aurore (Nimbra) : reproduction du fond de nimbra.me
+//   - 4 halos elliptiques très flous (violet, rose, ambre, bleu : positions, rayons, flous et opacités
+//     de aurora-dark.svg / aurora-light.svg), ancrés au centre de la page comme sur nimbra.me ;
+//   - mouvement du shader de nimbra.me : chaque halo dérive sur une courbe lente (deux sinus), « respire » (±10 % de
+//     rayon) et subit une déformation ondulante lente de ±46 px ;
+//   - en thème sombre : ciel étoilé qui scintille et étoile filante rare (NightSky de nimbra.me).
+// Chaque halo est pré-rendu une seule fois dans un sprite (bord gaussien) : par image, quatre drawImage seulement.
+// ------------------------------------------------------------------------
+var HALOS_NIMBRA = [
+  // dx, dy : centre par rapport au milieu haut de la page (px à 1440 de large) ; rx, ry : rayons ; flou : écart-type du flou
+  { dx: -600, dy: -80, rx: 500, ry: 380, flou: 120, op: 0.55, neutre: '#6B4DFF', role: 'accent' },
+  { dx: 630, dy: 680, rx: 410, ry: 320, flou: 120, op: 0.42, neutre: '#FF4FA0', role: 'rose' },
+  { dx: -80, dy: 820, rx: 340, ry: 260, flou: 130, op: 0.28, neutre: '#FFA94D', role: 'fin' },
+  { dx: 640, dy: -150, rx: 300, ry: 210, flou: 110, op: 0.26, neutre: '#3FA9FF', role: 'fin2' }
+];
+var cacheSpritesNimbra = {};
+
+// Sprite d'un halo : ellipse au bord flou, même profil que le shader de nimbra.me
+// (couverture = 0,5 − 0,5·tanh(1,2025·bord / (flou·√2)), bord = (distance normalisée − 1)·√(rx·ry)).
+function obtenirSpriteNimbra(hex, rx, ry, flou, op) {
+  var cle = hex + '_' + rx.toFixed(1) + '_' + ry.toFixed(1) + '_' + flou.toFixed(1) + '_' + op.toFixed(3);
+  if (cacheSpritesNimbra[cle]) return cacheSpritesNimbra[cle];
+  var ECHELLE = 0.25; // le flou est large : un sprite au quart de la taille suffit, le lissage fait le reste
+  var demiW = rx + 3 * flou;
+  var demiH = ry + 3 * flou;
+  var pw = Math.max(8, Math.ceil(demiW * 2 * ECHELLE));
+  var ph = Math.max(8, Math.ceil(demiH * 2 * ECHELLE));
+  var off = creerCanvasHorsEcran(pw, ph);
   if (!off) return null;
   var octx = off.getContext('2d');
-  var pas = w < 600 ? 40 : 48;
-  octx.strokeStyle = clair ? 'rgba(20, 23, 27, 0.045)' : 'rgba(255, 255, 255, 0.032)';
-  octx.lineWidth = 1;
-  octx.beginPath();
-  for (var x = pas; x < w; x += pas) {
-    octx.moveTo(x + 0.5, 0);
-    octx.lineTo(x + 0.5, h);
+  var img = octx.createImageData(pw, ph);
+  var d = img.data;
+  var c = hexVersRgb(hex);
+  var moy = Math.sqrt(rx * ry);
+  var k = 1.2025 / (flou * 1.41421356);
+  for (var j = 0; j < ph; j++) {
+    var y = ((j + 0.5) / ph * 2 - 1) * demiH;
+    for (var i = 0; i < pw; i++) {
+      var x = ((i + 0.5) / pw * 2 - 1) * demiW;
+      var dist = Math.sqrt((x * x) / (rx * rx) + (y * y) / (ry * ry));
+      var bord = (dist - 1) * moy;
+      var e = Math.exp(2 * k * bord);
+      var couv = 1 / (1 + e); // = 0,5 − 0,5·tanh(k·bord)
+      var o = (j * pw + i) * 4;
+      d[o] = c.r;
+      d[o + 1] = c.g;
+      d[o + 2] = c.b;
+      d[o + 3] = Math.round(255 * couv * op);
+    }
   }
-  for (var y = pas; y < h; y += pas) {
-    octx.moveTo(0, y + 0.5);
-    octx.lineTo(w, y + 0.5);
-  }
-  octx.stroke();
-  // Fondu doux en bas (façon nimbra.me)
-  octx.globalCompositeOperation = 'destination-in';
-  var mask = octx.createLinearGradient(0, 0, 0, h);
-  mask.addColorStop(0, 'rgba(0,0,0,0.95)');
-  mask.addColorStop(0.55, 'rgba(0,0,0,0.55)');
-  mask.addColorStop(1, 'rgba(0,0,0,0.12)');
-  octx.fillStyle = mask;
-  octx.fillRect(0, 0, w, h);
-  octx.globalCompositeOperation = 'source-over';
-  cacheGrilleNimbra = { cle: cle, canvas: off };
-  return off;
+  octx.putImageData(img, 0, 0);
+  var res = { canvas: off, demiW: demiW, demiH: demiH };
+  cacheSpritesNimbra[cle] = res;
+  return res;
+}
+
+// Ciel étoilé de nimbra.me : étoiles fixes qui scintillent (période 4,5 à 9 s, un tiers reste stable),
+// léger éclat sur les plus brillantes, étoile filante toutes les 8 à 22 s.
+function hashNimbra(n) {
+  return Math.imul(n, 0x9e3779b1) >>> 0;
 }
 
 function obtenirEtoilesNimbra(w, h) {
@@ -919,25 +949,112 @@ function obtenirEtoilesNimbra(w, h) {
     return etatEtoilesNimbra.etoiles;
   }
   var alea = creerAlea(20261214);
-  var nb = Math.max(45, Math.min(95, Math.round((w * h) / 14500)));
+  var nb = Math.max(36, Math.min(80, Math.round((w * h) / 17000)));
   var liste = [];
   for (var i = 0; i < nb; i++) {
     liste.push({
       x: alea() * w,
-      y: alea() * h,
-      r: alea() > 0.78 ? 1.45 : 0.9,
-      vx: (alea() - 0.5) * 4.5,
-      vy: -(2.5 + alea() * 5.5),
-      phase: alea() * Math.PI * 2,
-      freq: 0.45 + alea() * 0.9,
-      baseAlpha: 0.25 + alea() * 0.5
+      y: alea() * h * 0.62, // le ciel reste en partie haute, comme sur nimbra.me
+      r: alea() > 0.8 ? 1.5 : 0.9,
+      o: 0.2 + alea() * 0.6
     });
   }
-  etatEtoilesNimbra = { w: w, h: h, etoiles: liste };
+  etatEtoilesNimbra = { w: w, h: h, etoiles: liste, filante: null, prochaine: 3.5, graine: 0x2545f491 };
   return liste;
 }
 
-// Aurore / Nimbra (rendu principal par défaut) : aurore boréale douce + halos lumineux pré-rendus + grille fine + étoiles/particules
+function brillanceEtoileNimbra(i, t) {
+  var hs = hashNimbra(i);
+  if (hs % 3 === 0) return 1;
+  var a = 0.5 + 0.5 * Math.cos(2 * Math.PI * t / (4.5 + ((hs >>> 8) % 100) / 100 * 4.5) + ((hs >>> 16) % 628) / 100);
+  var lisse = a * a * (3 - 2 * a);
+  return 1 - 0.9 * Math.min(t / 2, 1) * (1 - lisse);
+}
+
+function hasardFilanteNimbra(etat) {
+  var s = etat.graine;
+  s ^= s << 13; s >>>= 0;
+  s ^= s >>> 17;
+  s ^= s << 5;
+  etat.graine = s >>> 0;
+  return (etat.graine % 10000) / 10000;
+}
+
+function dessinerCielNimbra(ctx, w, h, t) {
+  var etoiles = obtenirEtoilesNimbra(w, h);
+  var etat = etatEtoilesNimbra;
+  var i;
+  var tuilesBlanches = [[], [], [], []]; // 4 paliers d'opacité : peu de fill()
+  for (i = 0; i < etoiles.length; i++) {
+    var st = etoiles[i];
+    var al = st.o * brillanceEtoileNimbra(i, t);
+    var p = al > 0.5 ? 3 : al > 0.33 ? 2 : al > 0.18 ? 1 : 0;
+    tuilesBlanches[p].push(st.x, st.y, st.r);
+    if (hashNimbra(i) % 3 !== 0) {
+      var sp = Math.max((brillanceEtoileNimbra(i, t) - 0.8) / 0.2, 0);
+      if (sp > 0.05 && st.r > 1) {
+        var rr = 7;
+        var g = ctx.createRadialGradient(st.x, st.y, 0, st.x, st.y, rr);
+        g.addColorStop(0, 'rgba(255,255,255,' + (0.35 * sp * sp * st.o).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(st.x - rr, st.y - rr, rr * 2, rr * 2);
+      }
+    }
+  }
+  var alphas = [0.2, 0.4, 0.62, 0.85];
+  for (var q = 0; q < 4; q++) {
+    var arr = tuilesBlanches[q];
+    if (!arr.length) continue;
+    ctx.fillStyle = 'rgba(255,255,255,' + alphas[q] + ')';
+    ctx.beginPath();
+    for (var j = 0; j < arr.length; j += 3) {
+      ctx.moveTo(arr[j] + arr[j + 2], arr[j + 1]);
+      ctx.arc(arr[j], arr[j + 1], arr[j + 2], 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+
+  // Étoile filante
+  if (etat.filante && t - etat.filante.debut >= 1.1) etat.filante = null;
+  if (!etat.filante && t >= etat.prochaine) {
+    var fx = 0.15 + 0.7 * hasardFilanteNimbra(etat);
+    var fy = 0.03 + 0.2 * hasardFilanteNimbra(etat);
+    var ang = (18 + 20 * hasardFilanteNimbra(etat)) * Math.PI / 180;
+    etat.filante = { debut: t, x: fx, y: fy, dx: (fx < 0.5 ? 1 : -1) * Math.cos(ang), dy: Math.sin(ang) };
+    etat.prochaine = t + 8 + 14 * hasardFilanteNimbra(etat);
+  }
+  var f = etat.filante;
+  if (f) {
+    var u = Math.min(Math.max((t - f.debut) / 1.1, 0), 1);
+    var dist = 260 * (1 - (1 - u) * (1 - u));
+    var queue = Math.min(dist, 120 * (1 - 0.4 * u));
+    var vis = Math.min(u / 0.12, 1) * Math.min((1 - u) / 0.35, 1);
+    var sx = f.x * w;
+    var sy = f.y * h * 0.62;
+    var tx = sx + f.dx * dist;
+    var ty = sy + f.dy * dist;
+    var qx = sx + f.dx * (dist - queue);
+    var qy = sy + f.dy * (dist - queue);
+    var lg = ctx.createLinearGradient(tx, ty, qx, qy);
+    lg.addColorStop(0, 'rgba(255,255,255,' + (0.7 * vis).toFixed(3) + ')');
+    lg.addColorStop(0.35, 'rgba(255,255,255,' + (0.22 * vis).toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = lg;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(qx, qy);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,' + vis.toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// Aurore / Nimbra (rendu principal par défaut)
 function dessinerNimbra(ctx, w, h, t) {
   var pal = paletteActuelle || PALETTES['sombre'];
   if (themeActif === 'contraste-eleve') {
@@ -948,91 +1065,40 @@ function dessinerNimbra(ctx, w, h, t) {
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Nuancier façon nimbra.me (violet, cyan, rose, ambre) sur les thèmes neutres/aurore, ou teinté par le thème actif
+  // Couleurs de nimbra.me (violet, rose, ambre, bleu) sur les thèmes neutres ; teintées par le thème actif sinon
   var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique' || themeActif === 'tons-de-gris');
-  var c1 = neutre ? '#6B4DFF' : pal.accent;
-  var c2 = neutre ? (clair ? '#0F8FA8' : '#3FA9FF') : pal.accentEnd;
-  var c3 = neutre ? '#FF4FA0' : pal.accent;
-  var c4 = neutre ? '#FFA94D' : pal.accentEnd;
-  var kAlpha = clair ? 0.58 : 1.0;
+  var couleurs = neutre
+    ? [HALOS_NIMBRA[0].neutre, HALOS_NIMBRA[1].neutre, HALOS_NIMBRA[2].neutre, HALOS_NIMBRA[3].neutre]
+    : [pal.accent, pal.accentEnd, pal.accent, pal.accentEnd];
+  // Tons-de-gris : halos gris, sans teinte
+  if (themeActif === 'tons-de-gris') couleurs = [pal.accent, pal.accent, pal.accent, pal.accent];
+  var kOp = clair ? 0.92 : 1;
 
-  var halos = [
-    { x: 0.22, y: 0.18, rx: 0.46, ry: 0.38, vx: 0.14, vy: 0.11, p: 0.0, c: c1, a: 0.30 * kAlpha },
-    { x: 0.78, y: 0.16, rx: 0.40, ry: 0.34, vx: 0.11, vy: 0.15, p: 1.6, c: c2, a: 0.25 * kAlpha },
-    { x: 0.74, y: 0.66, rx: 0.44, ry: 0.36, vx: 0.12, vy: 0.09, p: 3.1, c: c3, a: 0.22 * kAlpha },
-    { x: 0.32, y: 0.76, rx: 0.38, ry: 0.30, vx: 0.09, vy: 0.13, p: 4.7, c: c4, a: 0.16 * kAlpha }
-  ];
-
-  var base = Math.max(w, h);
-  for (var i = 0; i < halos.length; i++) {
-    var hl = halos[i];
-    var cx = (hl.x + 0.09 * Math.sin(t * hl.vx + hl.p)) * w;
-    var cy = (hl.y + 0.08 * Math.cos(t * hl.vy + hl.p * 1.2)) * h;
-    var rw = hl.rx * base * (1 + 0.05 * Math.sin(t * 0.28 + hl.p));
-    var rh = hl.ry * base * (1 + 0.05 * Math.cos(t * 0.24 + hl.p));
-    var sprite = obtenirSpriteHalo(hl.c, hl.a);
-    if (sprite) {
-      ctx.drawImage(sprite, cx - rw, cy - rh, rw * 2, rh * 2);
-    }
+  // Mise à l'échelle : le tracé de nimbra.me est donné pour 1440 px de large
+  var s = Math.min(1, Math.max(0.55, w / 1440));
+  var tt = t + 40; // nimbra.me démarre son horloge à 40 s
+  for (var i = 0; i < HALOS_NIMBRA.length; i++) {
+    var hl = HALOS_NIMBRA[i];
+    var sp = obtenirSpriteNimbra(couleurs[i], hl.rx * s, hl.ry * s, hl.flou * s, hl.op * kOp);
+    if (!sp) continue;
+    var px = w / 2 + hl.dx * s;
+    var py = hl.dy * s;
+    // Dérive lente (deux sinus), amplitude 22 % des rayons
+    var derX = (Math.sin(tt * (0.26 + i * 0.047) + i * 1.7) + 0.35 * Math.sin(tt * (0.61 + i * 0.09) + i)) * hl.rx * s * 0.22;
+    var derY = (Math.cos(tt * (0.21 + i * 0.041) + i * 2.3) + 0.35 * Math.cos(tt * (0.53 + i * 0.07) + i * 0.5)) * hl.ry * s * 0.22;
+    // Déformation ondulante lente (±46 px), évaluée au centre du halo
+    var warpX = (Math.sin(py * 0.0042 + tt * 0.35) + 0.5 * Math.sin(py * 0.009 - tt * 0.27 + 1.3)) * 46 * s;
+    var warpY = (Math.cos(px * 0.0038 - tt * 0.31) + 0.5 * Math.cos(px * 0.0081 + tt * 0.23 + 2.1)) * 46 * s;
+    var respire = 1 + 0.1 * Math.sin(tt * (0.37 + i * 0.06) + i);
+    var cx = px + derX - warpX;
+    var cy = py + derY - warpY;
+    var dw = sp.demiW * respire;
+    var dh = sp.demiH * respire;
+    ctx.drawImage(sp.canvas, cx - dw, cy - dh, dw * 2, dh * 2);
   }
 
-  // Ruban d'aurore boréale douce en partie haute (ondulation lente)
-  var yRuban = h * 0.18 + Math.sin(t * 0.25) * 26;
-  var gRuban = ctx.createLinearGradient(0, yRuban - 90, w, yRuban + 110);
-  gRuban.addColorStop(0, rgba(c1, 0));
-  gRuban.addColorStop(0.28, rgba(c1, 0.09 * kAlpha));
-  gRuban.addColorStop(0.55, rgba(c2, 0.11 * kAlpha));
-  gRuban.addColorStop(0.82, rgba(c3, 0.07 * kAlpha));
-  gRuban.addColorStop(1, rgba(c3, 0));
-  ctx.fillStyle = gRuban;
-  ctx.beginPath();
-  ctx.moveTo(0, yRuban + Math.sin(t * 0.35) * 18);
-  var pasR = Math.max(48, Math.round(w / 14));
-  for (var xr = 0; xr <= w + pasR; xr += pasR) {
-    var yr = yRuban + Math.sin(xr * 0.0032 + t * 0.42) * 26 + Math.cos(xr * 0.0018 - t * 0.26) * 14;
-    ctx.lineTo(xr, yr);
-  }
-  ctx.lineTo(w, yRuban + 140);
-  ctx.lineTo(0, yRuban + 140);
-  ctx.closePath();
-  ctx.fill();
-
-  // Grille fine architecturale (pré-rendue en cache)
-  var grille = obtenirGrilleNimbra(w, h, clair);
-  if (grille) {
-    ctx.drawImage(grille, 0, 0);
-  }
-
-  // Étoiles / particules fines (3 paliers d'opacité regroupés : 3 fill() seulement)
-  var etoiles = obtenirEtoilesNimbra(w, h);
-  var e0 = [], e1 = [], e2 = [];
-  for (var k = 0; k < etoiles.length; k++) {
-    var st = etoiles[k];
-    var sx = ((st.x + st.vx * t) % w + w) % w;
-    var sy = ((st.y + st.vy * t) % h + h) % h;
-    var tw = 0.55 + 0.45 * Math.sin(t * st.freq + st.phase);
-    var al = st.baseAlpha * tw;
-    if (al > 0.52) e2.push(sx, sy, st.r);
-    else if (al > 0.30) e1.push(sx, sy, st.r);
-    else e0.push(sx, sy, st.r);
-  }
-  var rgbStar = clair ? hexVersRgb(pal.accent) : { r: 245, g: 248, b: 255 };
-  var paliers = [
-    { arr: e0, a: clair ? 0.16 : 0.24 },
-    { arr: e1, a: clair ? 0.28 : 0.46 },
-    { arr: e2, a: clair ? 0.42 : 0.72 }
-  ];
-  for (var p = 0; p < paliers.length; p++) {
-    var arr = paliers[p].arr;
-    if (!arr.length) continue;
-    ctx.fillStyle = 'rgba(' + rgbStar.r + ',' + rgbStar.g + ',' + rgbStar.b + ',' + paliers[p].a + ')';
-    ctx.beginPath();
-    for (var j = 0; j < arr.length; j += 3) {
-      ctx.moveTo(arr[j] + arr[j + 2], arr[j + 1]);
-      ctx.arc(arr[j], arr[j + 1], arr[j + 2], 0, Math.PI * 2);
-    }
-    ctx.fill();
-  }
+  // Ciel étoilé : thème sombre seulement, comme nimbra.me
+  if (!clair) dessinerCielNimbra(ctx, w, h, t);
 }
 
 // Orbes : grandes taches de lumière floue qui dérivent lentement (sprites pré-rendus pour fluidité)
@@ -1338,7 +1404,6 @@ self.addEventListener('message', function (e) {
         canvasFond.height = hauteurVue;
       }
       canvasMotifsHorsEcran = {};
-      cacheGrilleNimbra = null;
       etatEtoilesNimbra = null;
       etatConstellation = null;
       ajusterPopulationNoeuds(largeurVue, hauteurVue);
