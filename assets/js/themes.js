@@ -77,8 +77,13 @@
   var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
   // Fond animé au choix, indépendant du thème (« nimbra » par défaut = fond de nimbra.me : quatre halos flous qui dérivent, ciel étoilé en sombre) : géré par fond-worker.js
   var CLE_STOCKAGE_FOND = 'portfolio-fond';
+  // Quatre premiers = fonds WebGL fluides (fluide.js, chargé à la demande) ; si WebGL manque, repli sur le fond 2D de FOND_REPLI_2D.
   var STYLES_FOND = [
-    { id: 'nimbra', nom: 'Aurore (Nimbra)' },
+    { id: 'fumee', nom: 'Fumée fluide (Nimbra, WebGL)' },
+    { id: 'plasma', nom: 'Nébuleuse plasma (WebGL)' },
+    { id: 'caustiques', nom: 'Ondes et caustiques (WebGL)' },
+    { id: 'encre', nom: 'Encre fluide (WebGL)' },
+    { id: 'nimbra', nom: 'Aurore (Nimbra, 2D)' },
     { id: 'theme', nom: 'Selon le thème' },
     { id: 'orbes', nom: 'Orbes lumineux' },
     { id: 'constellation', nom: 'Constellation' },
@@ -86,11 +91,12 @@
     { id: 'points', nom: 'Houle de points' },
     { id: 'aucun', nom: 'Aucun (fond uni)' }
   ];
-  var styleFond = 'nimbra';
+  var FOND_REPLI_2D = { fumee: 'nimbra', plasma: 'orbes', caustiques: 'ondes', encre: 'constellation' };
+  var styleFond = 'fumee';
   try {
     var fondStocke = window.localStorage.getItem(CLE_STOCKAGE_FOND);
     if (STYLES_FOND.some(function (f) { return f.id === fondStocke; })) styleFond = fondStocke;
-  } catch (errFond) { /* stockage inaccessible : fond Aurore / Nimbra */ }
+  } catch (errFond) { /* stockage inaccessible : fumée fluide */ }
   var themeActif = 'sombre';
   var animationsAutorisees = true;
 
@@ -319,7 +325,7 @@
           dpr: 1,
           theme: themeActif,
           palette: PALETTES[themeActif] || PALETTES['sombre'],
-          styleFond: styleFond,
+          styleFond: styleWorkerEffectif(),
           animationsAutorisees: animationsAutorisees,
           reducedMotion: aReducedMotion(),
           visible: (typeof document !== 'undefined') ? !document.hidden : true
@@ -1127,7 +1133,7 @@
 
     var dessinateur = (themeActif === 'contraste-eleve')
       ? DESSINATEURS['contraste-eleve']
-      : (styleFond === 'nimbra' ? dessinerNimbraRepli : (DESSINATEURS[themeActif] || DESSINATEURS['sombre']));
+      : (styleFond === 'nimbra' || styleFond === 'fumee' ? dessinerNimbraRepli : (DESSINATEURS[themeActif] || DESSINATEURS['sombre']));
     try {
       dessinateur(ctxFond, largeurVue, hauteurVue, t);
     } catch (err) {
@@ -1184,6 +1190,115 @@
     }
     estAnime = false;
   }
+
+  // ------------------------------------------------------------------------
+  // 4.1 Fonds WebGL fluides (fluide.js) : chargé à la demande, repli sur le fond 2D si WebGL est absent
+  // ------------------------------------------------------------------------
+  var fluideEtat = 'inconnu'; // inconnu | chargement | pret | absent
+  var fluideActif = false;
+  var COULEURS_NIMBRA = ['#6B4DFF', '#FF4FA0', '#FFA94D', '#3FA9FF'];
+
+  function themeNeutre() {
+    return themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique' || themeActif === 'tons-de-gris';
+  }
+
+  function themeEstClair() {
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === themeActif) return THEMES[i].type === 'clair';
+    return false;
+  }
+
+  function fondEstWebGL() {
+    return !!FOND_REPLI_2D[styleFond] && themeActif !== 'contraste-eleve';
+  }
+
+  // Style que le worker 2D doit dessiner : le repli si WebGL manque, un fond uni quand le WebGL (opaque) le recouvre
+  function styleWorkerEffectif() {
+    if (!FOND_REPLI_2D[styleFond]) return styleFond;
+    return fluideActif ? 'aucun' : FOND_REPLI_2D[styleFond];
+  }
+
+  function optionsFluide() {
+    var pal = PALETTES[themeActif] || PALETTES['sombre'];
+    var clair = themeEstClair();
+    var couleurs;
+    if (themeNeutre()) {
+      couleurs = COULEURS_NIMBRA;
+    } else {
+      var fin = pal.accentEnd;
+      if (fin === pal.accent) {
+        // Thème à un seul accent : seconde teinte tirée vers le texte, pour que le fluide ne soit pas monochrome plat
+        var a = hexVersRgb(pal.accent), t = hexVersRgb(pal.text);
+        var m = function (x, y) { return Math.round(x + (y - x) * 0.45); };
+        fin = '#' + [m(a.r, t.r), m(a.g, t.g), m(a.b, t.b)].map(function (n) { return ('0' + n.toString(16)).slice(-2); }).join('');
+      }
+      couleurs = [pal.accent, fin, pal.accent, fin];
+    }
+    return {
+      effet: fondEstWebGL() ? styleFond : null,
+      bg: pal.bg,
+      couleurs: couleurs,
+      opacites: clair ? [0.34, 0.28, 0.2, 0.2] : [0.55, 0.42, 0.28, 0.26],
+      sombre: !clair,
+      anime: animationsAutorisees,
+      visible: (typeof document === 'undefined') ? true : !document.hidden
+    };
+  }
+
+  var styleWorkerEnvoye = null; // dernier style connu du worker : rien n'est renvoyé s'il n'a pas changé
+  function envoyerStyleWorker() {
+    if (modeWorker && workerFond) {
+      var st = styleWorkerEffectif();
+      if (styleWorkerEnvoye === null) styleWorkerEnvoye = (st === 'aucun' && FOND_REPLI_2D[styleFond]) ? FOND_REPLI_2D[styleFond] : st;
+      if (st !== styleWorkerEnvoye) { styleWorkerEnvoye = st; workerFond.postMessage({ type: 'style-fond', style: st }); }
+    } else if (!modeWorker) {
+      // Repli sur le fil principal : « nimbra » et « fumee » partagent le même dessin ; les autres choix n'y existent pas
+      redimensionnerCanvasRepli();
+      demarrerBoucleRepli();
+    }
+  }
+
+  function majFondWebGL() {
+    var F = window.PortfolioFluide;
+    if (!F) return;
+    var etait = fluideActif;
+    var ok = false;
+    try { ok = F.configurer(optionsFluide()); } catch (err) {
+      console.warn('Fond WebGL en échec, repli sur le fond 2D :', err);
+      ok = false;
+    }
+    if (!ok && fondEstWebGL()) fluideEtat = 'absent';
+    fluideActif = !!ok;
+    if (document.body) document.body.classList.toggle('fond-webgl', fluideActif);
+    if (etait !== fluideActif) envoyerStyleWorker();
+  }
+
+  function appliquerFondWebGL() {
+    if (typeof document === 'undefined') return;
+    if (!FOND_REPLI_2D[styleFond]) {
+      // Fond 2D choisi : on coupe le WebGL s'il tournait
+      if (window.PortfolioFluide && fluideActif) majFondWebGL();
+      fluideActif = false;
+      envoyerStyleWorker();
+      return;
+    }
+    if (window.PortfolioFluide) { majFondWebGL(); envoyerStyleWorker(); return; }
+    if (fluideEtat === 'chargement' || fluideEtat === 'absent') { envoyerStyleWorker(); return; }
+    fluideEtat = 'chargement';
+    var sc = document.createElement('script');
+    sc.src = 'assets/js/fluide.js';
+    sc.async = true;
+    sc.onload = function () { fluideEtat = 'pret'; majFondWebGL(); };
+    sc.onerror = function () { fluideEtat = 'absent'; console.warn('assets/js/fluide.js introuvable : fond 2D de repli.'); };
+    document.head.appendChild(sc);
+    envoyerStyleWorker();
+  }
+
+  document.addEventListener('portfolio-fluide-perdu', function () {
+    fluideActif = false;
+    fluideEtat = 'absent';
+    if (document.body) document.body.classList.remove('fond-webgl');
+    envoyerStyleWorker();
+  });
 
   // ------------------------------------------------------------------------
   // 4.2 Halo radial doux suivant la souris (couche GPU translate3d, zéro repaint au scroll)
@@ -1259,6 +1374,7 @@
       document.dispatchEvent(new CustomEvent('portfolio-animations', { detail: { autorisees: animationsAutorisees } }));
     }
 
+    majFondWebGL();
     if (modeWorker && workerFond) {
       workerFond.postMessage({
         type: 'animations',
@@ -1331,7 +1447,7 @@
     select.addEventListener('change', function () {
       styleFond = select.value;
       try { window.localStorage.setItem(CLE_STOCKAGE_FOND, styleFond); } catch (err2) { /* non enregistré */ }
-      if (workerFond) workerFond.postMessage({ type: 'style-fond', style: styleFond });
+      appliquerFondWebGL();
     });
   }
 
@@ -1477,12 +1593,14 @@
     actualiserSelecteurs();
     actualiserHaloVisibilite();
 
+    majFondWebGL();
     if (modeWorker && workerFond) {
       workerFond.postMessage({
         type: 'theme',
         theme: id,
         palette: PALETTES[id] || PALETTES['sombre']
       });
+      envoyerStyleWorker();
     } else {
       redimensionnerCanvasRepli();
       demarrerBoucleRepli();
@@ -1518,6 +1636,7 @@
     initialiserHaloSouris();
     actualiserSelecteurs();
     initialiserPanneauThemes();
+    appliquerFondWebGL();
     if (!modeWorker) {
       demarrerBoucleRepli();
     }
@@ -1532,6 +1651,7 @@
 
     // Mise en pause / reprise lors des changements d'onglet
     document.addEventListener('visibilitychange', function () {
+      majFondWebGL();
       if (modeWorker && workerFond) {
         workerFond.postMessage({
           type: 'visibilite',
@@ -1563,6 +1683,7 @@
     // Écoute des changements de réglage système prefers-reduced-motion
     if (mediaReducedMotion) {
       var gererChangementMotion = function () {
+        majFondWebGL();
         if (modeWorker && workerFond) {
           workerFond.postMessage({
             type: 'reduced-motion',

@@ -131,8 +131,7 @@ export async function nouvellePage(navigateur, vue, { theme = 'sombre', mouvemen
 export async function capturer(page, opts) {
   await page.evaluate(async () => {
     document.querySelectorAll('svg').forEach((s) => { if (s.pauseAnimations) { s.pauseAnimations(); s.setCurrentTime(0); } });
-    const fond = document.getElementById('fond-theme');
-    if (fond) fond.style.visibility = 'hidden';
+    for (const id of ['fond-theme', 'fond-fluide']) { const fond = document.getElementById(id); if (fond) fond.style.visibility = 'hidden'; }
     const imgs = [...document.images];
     imgs.forEach((i) => { i.loading = 'eager'; });
     await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((ok) => { i.onload = i.onerror = ok; }))));

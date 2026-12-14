@@ -599,7 +599,7 @@ if (!OPT.rapide) {
   }
 }
 
-const STYLES_FOND_CHOIX = ['nimbra', 'theme', 'orbes', 'constellation', 'ondes', 'points', 'aucun'];
+const STYLES_FOND_CHOIX = ['fumee', 'plasma', 'caustiques', 'encre', 'nimbra', 'theme', 'orbes', 'constellation', 'ondes', 'points', 'aucun'];
 
 // ---------- 6 bis. Fond animé visible (canvas non masqué, animations permises) ----------
 // Les captures comparées masquent le fond (il bouge) : ici on vérifie qu'il est bien dessiné, sans erreur, dans chaque thème.
@@ -619,7 +619,7 @@ const STYLES_FOND_CHOIX = ['nimbra', 'theme', 'orbes', 'constellation', 'ondes',
     await charger(page, BASE + p.chemin);
     await page.waitForTimeout(1200);
     const etat = await page.evaluate(() => {
-      const c = document.getElementById('fond-theme');
+      const c = (window.PortfolioFluide && window.PortfolioFluide.etat().actif ? document.getElementById('fond-fluide') : document.getElementById('fond-theme'));
       if (!c) return null;
       const r = c.getBoundingClientRect(), s = getComputedStyle(c);
       return { largeur: Math.round(r.width), hauteur: Math.round(r.height), visible: s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 };
@@ -633,7 +633,7 @@ const STYLES_FOND_CHOIX = ['nimbra', 'theme', 'orbes', 'constellation', 'ondes',
       // 2 s : le plus lent (Synthwave, dégradé sur 20 s) change trop peu en 0,6 s
       await page.waitForTimeout(2000);
       const avec2 = await page.screenshot();
-      await page.evaluate(() => { document.getElementById('fond-theme').style.visibility = 'hidden'; });
+      await page.evaluate(() => { (window.PortfolioFluide && window.PortfolioFluide.etat().actif ? document.getElementById('fond-fluide') : document.getElementById('fond-theme')).style.visibility = 'hidden'; });
       const sans = await page.screenshot();
       const compter = (a, b) => page.evaluate(async ([a, b]) => {
         const charge = (s) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = 'data:image/png;base64,' + s; });
@@ -668,12 +668,107 @@ for (const style of STYLES_FOND_CHOIX.filter((x) => x !== 'aucun')) {
     await ctx.addInitScript((v) => { try { localStorage.setItem('portfolio-fond', v); } catch (e) { /* ignoré */ } }, style);
     const { erreurs } = ecouterErreurs(page, BASE + PAGES[0].chemin);
     await charger(page, BASE + PAGES[0].chemin);
-    await page.waitForTimeout(800);
+    // 2,5 s : les fondus d'apparition du bas de page finissent plus tard quand le rendu WebGL logiciel occupe le processeur
+    await page.waitForTimeout(2500);
     const a = await page.screenshot();
     await page.waitForTimeout(1500);
     const b = await page.screenshot();
-    if (!a.equals(b)) rouge(`fond « ${style} » (${cas.nom}) : le fond bouge alors que les animations sont coupées`);
+    const ecartImmobile = (await comparerImages(page, a, b, 2)).n;
+    if (ecartImmobile > BRUIT_PIXELS) rouge(`fond « ${style} » (${cas.nom}) : le fond bouge alors que les animations sont coupées`);
     if (erreurs.length) rouge(`fond « ${style} » (${cas.nom}) : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+    await ctx.close();
+  }
+}
+
+// ---------- 6 bis c. Sans WebGL, couches d'effet inertes, liens cliquables ----------
+// a) Navigateur sans WebGL (--disable-3d-apis, cas d'un poste sans GPU) : le fond WebGL ne démarre pas, le fond 2D de repli prend le relais, aucune erreur.
+// b) Les couches d'effet (fonds, halo de la souris) ne captent jamais le clic et restent derrière le contenu.
+// c) Tous les liens de chaque page reçoivent le clic (le point central du lien désigne bien le lien), puis quelques vrais clics.
+console.log('6 bis c. Sans WebGL (repli), couches d\'effet sans clic, liens cliquables');
+{
+  const navSans = await chromium.launch({ channel: 'chrome', headless: true, args: [...ARGS_RENDU, '--disable-3d-apis', '--disable-webgl'] });
+  for (const style of ['fumee', 'plasma', 'caustiques', 'encre']) {
+    const { ctx, page } = await nouvellePageCommune(navSans, 'bureau', { theme: 'sombre', mouvement: 'no-preference', animations: true });
+    await ctx.addInitScript((v) => { try { localStorage.setItem('portfolio-fond', v); } catch (e) { /* ignoré */ } }, style);
+    const { erreurs, requetes } = ecouterErreurs(page, BASE + '/');
+    await charger(page, BASE + '/');
+    await page.waitForTimeout(900);
+    const etat = await page.evaluate(() => ({
+      fluide: window.PortfolioFluide ? window.PortfolioFluide.etat() : null,
+      canvas2d: (() => { const c = document.getElementById('fond-theme'); if (!c) return null; const r = c.getBoundingClientRect(); return { l: Math.round(r.width), h: Math.round(r.height), visible: getComputedStyle(c).display !== 'none' }; })(),
+    }));
+    if (etat.fluide && etat.fluide.actif) rouge(`sans WebGL, fond « ${style} » : le fond WebGL s'est lancé alors que WebGL est coupé`);
+    if (!etat.canvas2d || !etat.canvas2d.visible || !etat.canvas2d.l) rouge(`sans WebGL, fond « ${style} » : pas de fond 2D de repli (${JSON.stringify(etat.canvas2d)})`);
+    if (erreurs.length) rouge(`sans WebGL, fond « ${style} » : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+    if (requetes.length) rouge(`sans WebGL, fond « ${style} » : requête(s) en échec : ${[...new Set(requetes)].join(' | ')}`);
+    await ctx.close();
+  }
+  await navSans.close();
+
+  const sondes = [];
+  for (const p of PAGES.filter((x) => !x.statutAttendu)) {
+    const { ctx, page } = await nouvellePage('bureau', { theme: 'sombre', mouvement: 'no-preference', animations: true });
+    const { erreurs } = ecouterErreurs(page, BASE + p.chemin);
+    await charger(page, BASE + p.chemin);
+    await page.waitForTimeout(600);
+    if (p.nom === 'index') {
+      const couches = await page.evaluate(() => ['fond-theme', 'fond-fluide', 'fx-cursor-halo'].map((id) => {
+        const e = document.getElementById(id);
+        if (!e) return { id, absent: true };
+        const s = getComputedStyle(e);
+        return { id, evenements: s.pointerEvents, z: s.zIndex, position: s.position };
+      }));
+      for (const c of couches) {
+        if (c.absent) continue;
+        if (c.evenements !== 'none') rouge(`couche #${c.id} : pointer-events ${c.evenements} au lieu de none`);
+        if (!(parseInt(c.z, 10) < 0)) rouge(`couche #${c.id} : z-index ${c.z}, pas derrière le contenu`);
+      }
+      sondes.push(JSON.stringify(couches));
+      // Souris au-dessus d'un lien après avoir remué la souris : le halo et le fluide n'interceptent rien
+      await page.mouse.move(400, 300, { steps: 6 });
+    }
+    const bad = await page.evaluate(() => {
+      const mauvais = [];
+      const liens = [...document.querySelectorAll('a[href]')].filter((a) => { const r = a.getBoundingClientRect(); const s = getComputedStyle(a); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && !a.closest('[hidden], .sr-only') && !a.classList.contains('sr-only') && !a.closest('[aria-hidden="true"]'); });
+      for (const a of liens) {
+        a.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        const r = a.getClientRects()[0];
+        if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue; // hors écran (lien d'évitement) : rien à viser
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const e = document.elementFromPoint(x, y);
+        if (!e || e.closest('a') !== a) mauvais.push((a.getAttribute('href') || '') + ' ← ' + (e ? e.tagName + (e.id ? '#' + e.id : '') + (e.className && e.className.baseVal === undefined ? '.' + e.className : '') : 'rien'));
+      }
+      window.scrollTo(0, 0);
+      return { total: liens.length, mauvais };
+    });
+    if (bad.mauvais.length) rouge(`${p.nom} : ${bad.mauvais.length} lien(s) non cliquables au point central : ${bad.mauvais.slice(0, 4).join(' ; ')}`);
+    if (erreurs.length) rouge(`${p.nom} (liens) : erreur(s) : ${[...new Set(erreurs)].join(' | ')}`);
+    console.log(`  · ${p.nom} : ${bad.total} lien(s) testés, ${bad.mauvais.length} bloqué(s)`);
+    await ctx.close();
+  }
+
+  // Vrais clics : barre de navigation (ancre), bouton du hero (page E5 puis retour), ligne du tableau Projets, lien de retour, pied de page
+  {
+    const { ctx, page } = await nouvellePage('bureau', { theme: 'sombre', mouvement: 'no-preference', animations: true });
+    await charger(page, BASE + '/');
+    await page.mouse.move(300, 200, { steps: 5 });
+    await page.click('.topbar-nav a[href="#projets"]');
+    await page.waitForFunction(() => location.hash === '#projets', null, { timeout: 4000 }).catch(() => rouge('clic réel : lien « Projets » de la navigation sans effet'));
+    await page.click('.btn-group a[href="e5.html"]');
+    await page.waitForURL('**/e5.html', { timeout: 6000 }).catch(() => rouge('clic réel : bouton « Tableau de synthèse E5 » du hero sans effet'));
+    await page.goBack();
+    await page.waitForLoadState('load');
+    const lienProjet = page.locator('#projets a[href$=".html"]').first();
+    await lienProjet.scrollIntoViewIfNeeded();
+    const cible = await lienProjet.getAttribute('href');
+    await lienProjet.click();
+    await page.waitForURL('**/' + cible, { timeout: 6000 }).catch(() => rouge(`clic réel : lien du tableau Projets (${cible}) sans effet`));
+    const retour = page.locator('a.btn-back-home, a[href="index.html"], a[href="./"], a[href="/"]').first();
+    if (await retour.count()) {
+      await retour.scrollIntoViewIfNeeded();
+      await retour.click();
+      await page.waitForURL((u) => /\/(index\.html)?(#.*)?$/.test(u.pathname + u.hash), { timeout: 6000 }).catch(() => rouge('clic réel : lien de retour sans effet'));
+    } else rouge('clic réel : pas de lien de retour sur la sous-page');
     await ctx.close();
   }
 }

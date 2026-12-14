@@ -436,6 +436,25 @@ textarea {
   contain: strict;
 }
 
+/* Fond WebGL fluide (fluide.js) : opaque, derrière tout, jamais cliquable */
+#fond-fluide {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  contain: strict;
+}
+
+@media (forced-colors: active), print {
+  #fond-fluide {
+    display: none !important;
+  }
+}
+
 /* Halo radial doux qui suit la souris (couche GPU dédiée, zéro repaint au défilement) */
 .fx-cursor-halo {
   position: fixed;

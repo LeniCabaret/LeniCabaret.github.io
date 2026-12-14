@@ -25,6 +25,7 @@ Le site adopte une interface de **dashboard de supervision technique** (inspirat
 │   │   ├── site.js           # Interactions : calcul de l'âge, animations, visionneuse de captures, formulaire
 │   │   ├── themes.js         # Sélecteur de thèmes et fond animé
 │   │   ├── fond-worker.js    # Fond animé dans un Web Worker
+│   │   ├── fluide.js         # Fonds WebGL fluides (simulation de nimbra.me : fumée, plasma, caustiques, encre), chargé à la demande
 │   │   └── fx*.js            # Effets, console de l'accueil, schéma réseau Albatros
 │   ├── fonts/                # Polices locales (Geist et Geist Mono en WOFF2)
 │   ├── docs/                 # Documents téléchargeables (Tableau E5 .xlsx, rapport Sony Pictures .pdf)

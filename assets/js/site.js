@@ -235,54 +235,74 @@
   }
   initCardTilt();
 
-  // 7 bis. Contour lumineux (spotlight) suivant le curseur sur la carte/tuile survolée uniquement
-  // Coupé au défilement (zéro repaint pendant le scroll), en prefers-reduced-motion et si la case Animations est décochée.
+  // 7 bis. Contour lumineux (spotlight) qui suit le curseur : toutes les cartes/tuiles à moins de PORTEE px de la souris
+  // reçoivent --mx/--my (position du curseur dans la carte) et la classe is-spot ; la bordure s'éclaire autour du curseur.
+  // La position est lissée (rattrapage progressif) pour un mouvement fluide. Coupé au défilement (zéro repaint pendant le scroll),
+  // en prefers-reduced-motion, si la case Animations est décochée et en contraste élevé.
   function initCardBorderSpotlight() {
     try {
       if (prefersReducedMotion) return;
       if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
       const SELECTOR = '.stat-tile, .veille-card, .capture-card, .panel';
-      let activeCard = null;
+      const PORTEE = 220;
+      let cartes = null;
+      let allumees = new Set();
       let rafSpot = null;
-      let lastX = 0;
-      let lastY = 0;
-      let lastTarget = null;
+      const cible = { x: 0, y: 0 };
+      const courant = { x: 0, y: 0, init: false };
 
       function clearSpot() {
-        if (activeCard) {
-          activeCard.classList.remove('is-spot');
-          activeCard = null;
-        }
+        allumees.forEach((c) => c.classList.remove('is-spot'));
+        allumees.clear();
+        courant.init = false;
       }
 
-      function updateSpot() {
+      function tick() {
         rafSpot = null;
         if (animationsCoupees() || document.documentElement.dataset.theme === 'contraste-eleve') {
           clearSpot();
           return;
         }
-        const card = lastTarget && lastTarget.closest ? lastTarget.closest(SELECTOR) : null;
-        if (card !== activeCard) {
-          clearSpot();
-          activeCard = card;
+        if (!cartes) cartes = Array.from(document.querySelectorAll(SELECTOR));
+        if (!courant.init) { courant.x = cible.x; courant.y = cible.y; courant.init = true; }
+        courant.x += (cible.x - courant.x) * 0.35;
+        courant.y += (cible.y - courant.y) * 0.35;
+        const vh = window.innerHeight;
+        const proches = new Set();
+        for (let i = 0; i < cartes.length; i++) {
+          const c = cartes[i];
+          const r = c.getBoundingClientRect();
+          if (r.bottom < -PORTEE || r.top > vh + PORTEE) continue;
+          const dx = Math.max(r.left - courant.x, 0, courant.x - r.right);
+          const dy = Math.max(r.top - courant.y, 0, courant.y - r.bottom);
+          if (Math.hypot(dx, dy) > PORTEE) continue;
+          c.style.setProperty('--mx', `${(courant.x - r.left).toFixed(1)}px`);
+          c.style.setProperty('--my', `${(courant.y - r.top).toFixed(1)}px`);
+          if (!allumees.has(c)) c.classList.add('is-spot');
+          proches.add(c);
         }
-        if (!activeCard) return;
-        const rect = activeCard.getBoundingClientRect();
-        activeCard.style.setProperty('--mx', `${Math.round(lastX - rect.left)}px`);
-        activeCard.style.setProperty('--my', `${Math.round(lastY - rect.top)}px`);
-        activeCard.classList.add('is-spot');
+        allumees.forEach((c) => { if (!proches.has(c)) c.classList.remove('is-spot'); });
+        allumees = proches;
+        if (Math.abs(cible.x - courant.x) > 0.4 || Math.abs(cible.y - courant.y) > 0.4) {
+          rafSpot = requestAnimationFrame(tick);
+        }
       }
 
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse' || animationsCoupees()) return;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        lastTarget = e.target;
-        if (rafSpot === null) rafSpot = requestAnimationFrame(updateSpot);
+        cible.x = e.clientX;
+        cible.y = e.clientY;
+        if (rafSpot === null) rafSpot = requestAnimationFrame(tick);
       }, { passive: true });
 
-      document.addEventListener('mouseleave', clearSpot);
-      window.addEventListener('scroll', clearSpot, { passive: true });
+      document.addEventListener('mouseleave', () => {
+        if (rafSpot !== null) { cancelAnimationFrame(rafSpot); rafSpot = null; }
+        clearSpot();
+      });
+      window.addEventListener('scroll', () => {
+        if (rafSpot !== null) { cancelAnimationFrame(rafSpot); rafSpot = null; }
+        clearSpot();
+      }, { passive: true });
       document.addEventListener('portfolio-animations', (e) => {
         if (!(e.detail && e.detail.autorisees)) clearSpot();
       });

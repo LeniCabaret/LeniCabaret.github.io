@@ -282,7 +282,8 @@ main figcaption a:not(.btn) {
   border-color: var(--accent);
 }
 
-/* Contour réactif au survol de la souris (effet spotlight sur la bordure de la carte survolée uniquement) */
+/* Contour réactif : la bordure s'éclaire autour du curseur sur toutes les cartes proches (site.js pose --mx, --my et .is-spot).
+   Cœur opaque de la couleur d'accent, queue dans la seconde teinte du thème, puis transparent à 200 px. */
 .panel::before,
 .stat-tile::before,
 .veille-card::before,
@@ -291,8 +292,8 @@ main figcaption a:not(.btn) {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  padding: 1.5px;
-  background: radial-gradient(240px circle at var(--mx, -300px) var(--my, -300px), var(--accent), color-mix(in srgb, var(--accent-end, var(--accent)) 45%, transparent) 45%, transparent 72%);
+  padding: 2px;
+  background: radial-gradient(circle 200px at var(--mx, -300px) var(--my, -300px), var(--accent) 0%, color-mix(in srgb, var(--accent-end, var(--accent)) 75%, transparent) 40%, transparent 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -300,7 +301,7 @@ main figcaption a:not(.btn) {
   opacity: 0;
   pointer-events: none;
   z-index: 2;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.25s ease;
 }
 
 .panel.is-spot::before,
@@ -308,6 +309,14 @@ main figcaption a:not(.btn) {
 .veille-card.is-spot::before,
 .capture-card.is-spot::before {
   opacity: 1;
+}
+
+/* Halo doux sous la bordure éclairée (statique : aucune transition de box-shadow, trop coûteuse au défilement) */
+.panel.is-spot,
+.stat-tile.is-spot,
+.veille-card.is-spot,
+.capture-card.is-spot {
+  box-shadow: 0 0 18px -8px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 html[data-theme="contraste-eleve"] .panel::before,
@@ -434,6 +443,42 @@ html[data-theme="contraste-eleve"] .capture-card::before {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Portrait compact à gauche du nom (taille réservée : aucun décalage de mise en page) */
+.hero-id-ligne {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-id-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hero-photo {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  background: var(--surface);
+}
+
+@media (max-width: 560px) {
+  .hero-photo {
+    width: 72px;
+    height: 72px;
+  }
+  .hero-id-ligne {
+    gap: 14px;
+  }
 }
 
 .hero-status-tag {

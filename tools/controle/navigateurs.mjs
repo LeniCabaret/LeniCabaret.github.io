@@ -246,7 +246,7 @@ for (const m of moteursFond) {
       await charger(page, BASE + '/');
       await page.waitForTimeout(1200);
       ligne.canvas = await page.evaluate(() => {
-        const c = document.getElementById('fond-theme');
+        const c = (window.PortfolioFluide && window.PortfolioFluide.etat().actif ? document.getElementById('fond-fluide') : document.getElementById('fond-theme'));
         if (!c) return null;
         const r = c.getBoundingClientRect(), s = getComputedStyle(c);
         return { largeur: Math.round(r.width), hauteur: Math.round(r.height), visible: s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > 0 };
@@ -257,7 +257,7 @@ for (const m of moteursFond) {
         const avec = await page.screenshot({ path: join(DOSSIER_CAPTURES, `fond-${theme}-${m.nom}.png`) });
         await page.waitForTimeout(2000);
         const avec2 = await page.screenshot();
-        await page.evaluate(() => { document.getElementById('fond-theme').style.visibility = 'hidden'; });
+        await page.evaluate(() => { (window.PortfolioFluide && window.PortfolioFluide.etat().actif ? document.getElementById('fond-fluide') : document.getElementById('fond-theme')).style.visibility = 'hidden'; });
         const sans = await page.screenshot();
         ligne.pixelsDuFond = (await comparerImages(pageComparaison, avec, sans)).n;
         ligne.pixelsQuiBougent = (await comparerImages(pageComparaison, avec, avec2)).n;
