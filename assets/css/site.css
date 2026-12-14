@@ -445,11 +445,11 @@ html[data-theme="contraste-eleve"] .capture-card::before {
   gap: 6px;
 }
 
-/* Portrait compact à gauche du nom (taille réservée : aucun décalage de mise en page) */
+/* Portrait compact (avatar discret) à gauche du nom ; taille réservée : aucun décalage de mise en page */
 .hero-id-ligne {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 .hero-id-texte {
@@ -461,24 +461,50 @@ html[data-theme="contraste-eleve"] .capture-card::before {
 
 .hero-photo {
   flex: none;
-  width: 96px;
-  height: 96px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 50% 50%;
   border: 2px solid var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 6px 18px -8px rgba(0, 0, 0, 0.5);
   background: var(--surface);
+  /* Photo à fond clair : adoucie sur les thèmes sombres pour ne pas faire un flash blanc, naturelle sur les thèmes clairs */
+  filter: brightness(0.84) contrast(1.06) saturate(0.95);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="clair"] .hero-photo,
+html[data-theme="papier"] .hero-photo,
+html[data-theme="console-de-poche"] .hero-photo {
+  filter: none;
 }
 
 @media (max-width: 560px) {
   .hero-photo {
-    width: 72px;
-    height: 72px;
+    width: 80px;
+    height: 80px;
   }
   .hero-id-ligne {
-    gap: 14px;
+    gap: 12px;
   }
+}
+
+/* Capture de la régie sous le bloc Bénévolat : grande et lisible, cliquable vers la page du projet */
+.benevolat-capture {
+  margin: 18px 0 0;
+}
+
+.benevolat-capture a {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.benevolat-capture img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .hero-status-tag {

@@ -77,21 +77,14 @@
   var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
   // Fond animé au choix, indépendant du thème (« nimbra » par défaut = fond de nimbra.me : quatre halos flous qui dérivent, ciel étoilé en sombre) : géré par fond-worker.js
   var CLE_STOCKAGE_FOND = 'portfolio-fond';
-  // Quatre premiers = fonds WebGL fluides (fluide.js, chargé à la demande) ; si WebGL manque, repli sur le fond 2D de FOND_REPLI_2D.
+  // Trois premiers = fonds WebGL (fluide.js, chargé à la demande) ; si WebGL manque, repli sur le fond 2D de FOND_REPLI_2D.
   var STYLES_FOND = [
-    { id: 'fumee', nom: 'Fumée fluide (Nimbra, WebGL)' },
-    { id: 'plasma', nom: 'Nébuleuse plasma (WebGL)' },
-    { id: 'caustiques', nom: 'Ondes et caustiques (WebGL)' },
-    { id: 'encre', nom: 'Encre fluide (WebGL)' },
-    { id: 'nimbra', nom: 'Aurore (Nimbra, 2D)' },
-    { id: 'theme', nom: 'Selon le thème' },
-    { id: 'orbes', nom: 'Orbes lumineux' },
-    { id: 'constellation', nom: 'Constellation' },
-    { id: 'ondes', nom: 'Ondes' },
-    { id: 'points', nom: 'Houle de points' },
+    { id: 'fumee', nom: 'Fumée fluide (Nimbra, suit la souris)' },
+    { id: 'rubans', nom: 'Rubans lumineux' },
+    { id: 'caustiques', nom: 'Caustiques (prisme)' },
     { id: 'aucun', nom: 'Aucun (fond uni)' }
   ];
-  var FOND_REPLI_2D = { fumee: 'nimbra', plasma: 'orbes', caustiques: 'ondes', encre: 'constellation' };
+  var FOND_REPLI_2D = { fumee: 'nimbra', rubans: 'ondes', caustiques: 'orbes' };
   var styleFond = 'fumee';
   try {
     var fondStocke = window.localStorage.getItem(CLE_STOCKAGE_FOND);

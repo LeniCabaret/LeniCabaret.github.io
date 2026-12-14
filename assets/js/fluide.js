@@ -3,14 +3,15 @@
    (sans three.js) : vitesse → rotationnel (confinement de vorticité) → divergence → pression (Jacobi) → soustraction du gradient
    → advection, plus un champ de déplacement relaxé qui sert à tordre le dessin final. La souris injecte de la vitesse
    (« splats »), des remous aléatoires l'entretiennent.
-   Quatre rendus : « fumee » (halos de nimbra.me tordus par le fluide), « plasma » (nébuleuse), « caustiques » (ondes de lumière),
-   « encre » (colorant advecté par le fluide). Les couleurs viennent du thème (themes.js), sombre ou clair.
+   Trois rendus : « fumee » (halos de nimbra.me tordus par le fluide, suit la souris), « rubans » (rubans lumineux qui ondulent en
+   diagonale), « caustiques » (prisme / lumière d'eau courbée par le fluide). Les couleurs viennent du thème (themes.js), sombre ou clair.
    Repli propre : sans WebGL, sans texture flottante ou si le contexte est perdu, configurer() renvoie false et themes.js
    retombe sur les fonds dessinés en 2D (fond-worker.js). Rien ne tourne si les animations sont coupées ou onglet masqué. */
 (function () {
   'use strict';
 
-  var EFFETS = ['fumee', 'plasma', 'caustiques', 'encre'];
+  var EFFETS = ['fumee', 'rubans', 'caustiques'];
+  var EFFETS_FLUIDES = { fumee: true, caustiques: true }; // les autres ne simulent pas de fluide (seule la souris les décale un peu)
 
   // ------------------------------------------------------------------------
   // Shaders (GLSL ES 1.00 : valable en WebGL 1 et 2)
@@ -52,7 +53,7 @@
   var FINAL_HEAD = 'precision highp float;' +
     'uniform float uTime;uniform float uMotion;uniform vec2 uSize;uniform float uPixelRatio;uniform float uDark;' +
     'uniform vec3 uBg;uniform vec3 uC[4];uniform float uOp[4];' +
-    'uniform sampler2D uDisp;uniform vec2 uDispTexel;uniform sampler2D uVel;uniform sampler2D uDye;' +
+    'uniform sampler2D uDisp;uniform vec2 uDispTexel;uniform sampler2D uVel;' +
     'vec4 bspline(float v){vec4 n=vec4(1.0,2.0,3.0,4.0)-v;vec4 s=n*n*n;float x=s.x;float y=s.y-4.0*s.x;float z=s.z-4.0*s.y+6.0*s.x;return vec4(x,y,z,6.0-x-y-z)/6.0;}' +
     'vec4 sampleSmooth(sampler2D tex,vec2 uv,vec2 texel){vec2 size=1.0/texel;uv=uv*size-0.5;vec2 f=fract(uv);uv-=f;vec4 xc=bspline(f.x);vec4 yc=bspline(f.y);' +
     'vec4 c=uv.xxyy+vec2(-0.5,1.5).xyxy;vec4 s=vec4(xc.xz+xc.yw,yc.xz+yc.yw);vec4 o=(c+vec4(xc.yw,yc.yw)/s)*texel.xxyy;' +
@@ -86,21 +87,25 @@
       'vec3 rgb=sky*(1.0-min(alpha*boost,1.0))+col*boost+grain()*(1.5/255.0);' +
       'gl_FragColor=vec4(max(rgb,0.0),1.0);}',
 
-    // Nébuleuse : bruit fractal plié sur lui-même, emporté par le fluide
-    plasma: FINAL_HEAD +
-      'void main(){vec2 uv=gl_FragCoord.xy/(uSize*uPixelRatio);float asp=uSize.x/uSize.y;' +
-      'vec4 dd=sampleSmooth(uDisp,uv,uDispTexel);vec2 vel=texture2D(uVel,uv).xy;' +
-      'vec2 p=(uv-0.5)*vec2(asp,1.0)*2.4+dd.xy*vec2(asp,1.0)*7.0;float t=uTime*0.05*uMotion;' +
-      'vec2 q=vec2(fbm(p+vec2(0.0,t)),fbm(p+vec2(5.2,1.3)-t));' +
-      'vec2 r=vec2(fbm(p+3.0*q+vec2(1.7,9.2)+t*1.3),fbm(p+3.0*q+vec2(8.3,2.8)-t));' +
-      'float f=fbm(p+3.0*r);' +
-      'float spd=clamp(length(vel)*0.012,0.0,1.0);' +
-      'vec3 c=mix(uC[0],uC[1],clamp(f*f*3.0,0.0,1.0));c=mix(c,uC[2],clamp(length(q)*0.8,0.0,1.0)*0.55);c=mix(c,uC[3],clamp(length(r)-0.35,0.0,1.0)*0.5);' +
-      'float amt=smoothstep(0.18,0.95,f)*uOp[0]*1.15+spd*0.25;' +
-      'vec3 rgb=mix(uBg,c,clamp(amt,0.0,0.85))+grain()*(1.5/255.0);' +
+    // Rubans : sept rubans lumineux qui ondulent en diagonale, d'épaisseur variable, avec lueur et dégradé aux couleurs du thème
+    rubans: FINAL_HEAD +
+      'uniform vec2 uMouse;' +
+      'void main(){vec2 uv=gl_FragCoord.xy/(uSize*uPixelRatio);float asp=uSize.x/uSize.y;float t=uTime*uMotion*0.35;' +
+      'vec2 q=(uv-0.5)*vec2(asp,1.0);float a=-0.38+(uMouse.x-0.5)*0.10;q=mat2(cos(a),-sin(a),sin(a),cos(a))*q;' +
+      'vec3 acc=vec3(0.0);float w=0.0;' +
+      'for(int i=0;i<7;i++){float fi=float(i);' +
+      'float y0=(fi-3.0)*0.17;' +
+      'float y=y0+0.10*sin(q.x*(1.5+0.22*fi)+t*(0.9+0.11*fi)+fi*0.9)+0.04*sin(q.x*4.1-t*1.2+fi*2.2);' +
+      'float wd=0.006+0.012*(0.5+0.5*sin(q.x*2.0+t*0.7+fi*1.3));' +
+      'float d=abs(q.y-y);' +
+      'float core=smoothstep(wd,wd*0.3,d);float halo=exp(-d*d/(wd*wd*70.0))*0.40;' +
+      'float pulse=0.60+0.40*sin(q.x*2.6-t*1.4+fi*1.9);' +
+      'vec3 c=mix(uC[0],uC[1],fract(fi*0.29+q.x*0.18+t*0.04));c=mix(c,uC[3],0.25*step(5.5,fi));' +
+      'float I=(core*0.95+halo)*pulse;acc+=c*I;w+=I;}' +
+      'vec3 rgb=mix(uBg,acc/max(w,0.001),clamp(w*uOp[0]*1.5,0.0,0.88))+grain()*(1.5/255.0);' +
       'gl_FragColor=vec4(max(rgb,0.0),1.0);}',
 
-    // Caustiques : lumière d'eau peu contrastée, courbée par le fluide
+    // Caustiques / prisme : lumière d'eau peu contrastée, courbée par le fluide
     caustiques: FINAL_HEAD +
       'void main(){vec2 uv=gl_FragCoord.xy/(uSize*uPixelRatio);float asp=uSize.x/uSize.y;' +
       'vec4 dd=sampleSmooth(uDisp,uv,uDispTexel);vec2 q=uv*vec2(asp,1.0)*1.1+dd.xy*vec2(asp,1.0)*1.6;vec2 p=mod(q*6.28318,6.28318)-250.0;' +
@@ -111,14 +116,6 @@
       'float zone=0.5+0.5*sin(uv.x*2.1+uv.y*1.7+uTime*0.07*uMotion);vec3 tint=mix(uC[0],uC[1],zone);tint=mix(tint,uC[2],0.25*fbm(q*1.5+uTime*0.03));' +
       'vec3 base=mix(uBg,tint,0.10*uOp[0]*1.6);' +
       'vec3 rgb=mix(base,tint,clamp(v*uOp[0]*1.5,0.0,0.7))+grain()*(1.5/255.0);' +
-      'gl_FragColor=vec4(max(rgb,0.0),1.0);}',
-
-    // Encre : colorant advecté par le fluide, sur un voile léger de la couleur du thème
-    encre: FINAL_HEAD +
-      'void main(){vec2 uv=gl_FragCoord.xy/(uSize*uPixelRatio);' +
-      'vec4 dye=sampleSmooth(uDye,uv,uDispTexel);float a=clamp(max(dye.r,max(dye.g,dye.b)),0.0,1.0);vec3 ink=dye.rgb/max(a,0.001);' +
-      'float veil=0.5+0.5*sin(uv.x*1.6-uv.y*1.2+uTime*0.08*uMotion);vec3 base=mix(uBg,mix(uC[0],uC[1],veil),0.05*uOp[0]*1.8);' +
-      'vec3 rgb=mix(base,ink,smoothstep(0.02,0.75,a)*min(uOp[0]*1.55,0.9))+grain()*(1.5/255.0);' +
       'gl_FragColor=vec4(max(rgb,0.0),1.0);}'
   };
 
@@ -148,7 +145,8 @@
   var images = 0;
   var lentes = 0;
   var cibleRatio = 1;
-  var teinteEncre = 0;
+  var sourisCible = { x: 0.5, y: 0.5 };
+  var sourisLisse = { x: 0.5, y: 0.5 }; // position de la souris (0..1, y vers le haut) lissée : légère inclinaison des « rubans »
   var ecouteursPoses = false;
 
   function mq(q) { return window.matchMedia ? window.matchMedia(q).matches : false; }
@@ -289,7 +287,7 @@
 
   function libererSimulation() {
     if (!T) return;
-    [T.vel.read, T.vel.write, T.pres.read, T.pres.write, T.dep.read, T.dep.write, T.dye.read, T.dye.write, T.div, T.curl].forEach(libererCible);
+    [T.vel.read, T.vel.write, T.pres.read, T.pres.write, T.dep.read, T.dep.write, T.div, T.curl].forEach(libererCible);
     T = null;
   }
 
@@ -299,7 +297,7 @@
     gridH = 128;
     gridW = Math.max(8, Math.round(gridH * aspect));
     T = {
-      vel: creerDouble(gridW, gridH), pres: creerDouble(gridW, gridH), dep: creerDouble(gridW, gridH), dye: creerDouble(gridW, gridH),
+      vel: creerDouble(gridW, gridH), pres: creerDouble(gridW, gridH), dep: creerDouble(gridW, gridH),
       div: creerCible(gridW, gridH), curl: creerCible(gridW, gridH)
     };
   }
@@ -334,14 +332,6 @@
       tex(c, 'target', T.vel.read);
       gl.uniform2f(c.u.point, s.x, s.y); gl.uniform3f(c.u.value, s.dx * gridW, s.dy * gridH, 0); gl.uniform1f(c.u.radius, s.r); gl.uniform1f(c.u.aspect, aspectGrille);
       dessiner(); T.vel.swap();
-      if (cfg.effet === 'encre') {
-        c = P.splat; utiliser(c, T.dye.write); unite = 0;
-        tex(c, 'target', T.dye.read);
-        var col = s.couleur;
-        var force = Math.min(1.4, 0.5 + Math.hypot(s.dx, s.dy) * 1.2);
-        gl.uniform2f(c.u.point, s.x, s.y); gl.uniform3f(c.u.value, col[0] * force, col[1] * force, col[2] * force); gl.uniform1f(c.u.radius, s.r * 1.6); gl.uniform1f(c.u.aspect, aspectGrille);
-        dessiner(); T.dye.swap();
-      }
     }
     splats.length = 0;
     // 2. Rotationnel, confinement de vorticité
@@ -361,10 +351,6 @@
     gl.uniform1f(c.u.dt, dt); gl.uniform1f(c.u.dissipation, 0.85); dessiner(); T.vel.swap();
     c = P.displace; utiliser(c, T.dep.write); unite = 0; tex(c, 'velocity', T.vel.read); tex(c, 'displacement', T.dep.read);
     gl.uniform1f(c.u.dt, dt); gl.uniform1f(c.u.relax, 0.9); dessiner(); T.dep.swap();
-    if (cfg.effet === 'encre') {
-      c = P.advect; utiliser(c, T.dye.write); unite = 0; tex(c, 'velocity', T.vel.read); tex(c, 'source', T.dye.read);
-      gl.uniform1f(c.u.dt, dt); gl.uniform1f(c.u.dissipation, 0.55); dessiner(); T.dye.swap();
-    }
   }
 
   // ------------------------------------------------------------------------
@@ -402,7 +388,7 @@
     gl.uniform2f(u.uDispTexel, 1 / gridW, 1 / gridH);
     tex(c, 'uDisp', T.dep.read);
     tex(c, 'uVel', T.vel.read);
-    tex(c, 'uDye', T.dye.read);
+    if (u.uMouse) gl.uniform2f(u.uMouse, sourisLisse.x, sourisLisse.y);
     if (cfg.effet === 'fumee') {
       var h = halos();
       gl.uniform4fv(u.uShape, new Float32Array(h.shape));
@@ -420,7 +406,7 @@
     var w = window.innerWidth, h = window.innerHeight;
     if (!w || !h) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var base = cfg.effet === 'caustiques' ? 0.8 : 0.6;
+    var base = { fumee: 0.6, caustiques: 0.8, rubans: 0.8 }[cfg.effet] || 0.7;
     ratio = base * dpr * cibleRatio;
     var cw = Math.max(2, Math.round(w * ratio)), ch = Math.max(2, Math.round(h * ratio));
     tailleCssL = w; tailleCssH = h;
@@ -440,23 +426,20 @@
     if (!pret || !peutAnimer() || !raf) return;
     var now = performance.now();
     var u = e.clientX / Math.max(1, window.innerWidth), v = 1 - e.clientY / Math.max(1, window.innerHeight);
-    if (pointeur && now - pointeur.at < 100 && splats.length < 8) {
+    sourisCible.x = Math.max(0, Math.min(1, u));
+    sourisCible.y = Math.max(0, Math.min(1, v));
+    if (EFFETS_FLUIDES[cfg.effet] && pointeur && now - pointeur.at < 100 && splats.length < 8) {
       var dt = Math.max((now - pointeur.at) / 1000, 0.008);
       var tx = Math.max(-2.2, Math.min(2.2, (u - pointeur.u) / dt));
       var ty = Math.max(-2.2, Math.min(2.2, (v - pointeur.v) / dt));
-      teinteEncre = (teinteEncre + 0.012) % 1;
-      var col = hexRgb(cfg.couleurs[0]), col2 = hexRgb(cfg.couleurs[1]);
-      var m = 0.5 + 0.5 * Math.sin(teinteEncre * 6.2832);
-      var cc = [col[0] + (col2[0] - col[0]) * m, col[1] + (col2[1] - col[1]) * m, col[2] + (col2[2] - col[2]) * m];
-      splats.push({ x: u, y: v, dx: 0.55 * tx, dy: 0.55 * ty, r: 0.0035, couleur: cc });
+      splats.push({ x: u, y: v, dx: 0.55 * tx, dy: 0.55 * ty, r: 0.0035 });
     }
     pointeur = { u: u, v: v, at: now };
   }
 
   function remous() {
     var a = Math.random() * Math.PI * 2, f = 0.18 + 0.14 * Math.random();
-    var col = hexRgb(cfg.couleurs[Math.floor(Math.random() * 2)]);
-    splats.push({ x: 0.15 + 0.7 * Math.random(), y: 0.2 + 0.6 * Math.random(), dx: Math.cos(a) * f, dy: Math.sin(a) * f, r: 0.02, couleur: col });
+    splats.push({ x: 0.15 + 0.7 * Math.random(), y: 0.2 + 0.6 * Math.random(), dx: Math.cos(a) * f, dy: Math.sin(a) * f, r: 0.02 });
   }
 
   function boucle(now) {
@@ -465,8 +448,12 @@
     var dt = Math.min((now - dernier) / 1000, 0.1);
     dernier = now;
     temps += dt;
-    if (temps > prochainRemous) { remous(); prochainRemous = temps + 1.6 + 2.4 * Math.random(); }
-    etape(Math.max(dt, 1 / 240));
+    sourisLisse.x += (sourisCible.x - sourisLisse.x) * Math.min(1, dt * 4);
+    sourisLisse.y += (sourisCible.y - sourisLisse.y) * Math.min(1, dt * 4);
+    if (EFFETS_FLUIDES[cfg.effet]) {
+      if (temps > prochainRemous) { remous(); prochainRemous = temps + 1.6 + 2.4 * Math.random(); }
+      etape(Math.max(dt, 1 / 240));
+    }
     rendre();
     // Garde-fou de fluidité : si l'image dépasse 28 ms sur 45 images de suite, la définition baisse (une fois, jusqu'à 60 %)
     if (dt > 0.028) lentes++; else lentes = Math.max(0, lentes - 1);

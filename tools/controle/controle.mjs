@@ -599,7 +599,7 @@ if (!OPT.rapide) {
   }
 }
 
-const STYLES_FOND_CHOIX = ['fumee', 'plasma', 'caustiques', 'encre', 'nimbra', 'theme', 'orbes', 'constellation', 'ondes', 'points', 'aucun'];
+const STYLES_FOND_CHOIX = ['fumee', 'rubans', 'caustiques', 'aucun'];
 
 // ---------- 6 bis. Fond animé visible (canvas non masqué, animations permises) ----------
 // Les captures comparées masquent le fond (il bouge) : ici on vérifie qu'il est bien dessiné, sans erreur, dans chaque thème.
@@ -687,7 +687,7 @@ for (const style of STYLES_FOND_CHOIX.filter((x) => x !== 'aucun')) {
 console.log('6 bis c. Sans WebGL (repli), couches d\'effet sans clic, liens cliquables');
 {
   const navSans = await chromium.launch({ channel: 'chrome', headless: true, args: [...ARGS_RENDU, '--disable-3d-apis', '--disable-webgl'] });
-  for (const style of ['fumee', 'plasma', 'caustiques', 'encre']) {
+  for (const style of ['fumee', 'rubans', 'caustiques']) {
     const { ctx, page } = await nouvellePageCommune(navSans, 'bureau', { theme: 'sombre', mouvement: 'no-preference', animations: true });
     await ctx.addInitScript((v) => { try { localStorage.setItem('portfolio-fond', v); } catch (e) { /* ignoré */ } }, style);
     const { erreurs, requetes } = ecouterErreurs(page, BASE + '/');
