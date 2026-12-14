@@ -15,7 +15,7 @@ var PALETTES = {
   'clair': { bg: '#F3F2EF', surface: '#FFFFFF', accent: '#0F6E80', accentEnd: '#0F6E80', text: '#14171B' },
   'contraste-eleve': { bg: '#000000', surface: '#0A0A0A', accent: '#FFD400', accentEnd: '#FFD400', text: '#FFFFFF' },
   'acrylique': { bg: '#182238', surface: '#212E4A', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
-  'tons-de-gris': { bg: '#2D2D2D', surface: '#383838', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
+  'cafe': { bg: '#241811', surface: '#2F2018', accent: '#F6B06A', accentEnd: '#F6B06A', text: '#FBF0E2' },
   'neon-arcade': { bg: '#0D0A14', surface: '#140F1F', accent: '#FF3DAA', accentEnd: '#00E5FF', text: '#F5F0FF' },
   'terminal-retro': { bg: '#030803', surface: '#071207', accent: '#39FF14', accentEnd: '#39FF14', text: '#B8FFB8' },
   'aurore': { bg: '#0B1220', surface: '#111A2C', accent: '#5EEAD4', accentEnd: '#A78BFA', text: '#EAF2FF' },
@@ -33,7 +33,7 @@ var PALETTES = {
 var THEMES_ANIMES = {
   'sombre': true,
   'clair': true,
-  'tons-de-gris': true,
+  'cafe': true,
   'acrylique': true,
   'carbone': true,
   'papier': true,
@@ -785,8 +785,8 @@ var DESSINATEURS = {
     dessinerStatiqueUni(ctx, w, h, (paletteActuelle || PALETTES['clair']).bg);
     dessinerReseauSupervise(ctx, w, h, t);
   },
-  'tons-de-gris': function (ctx, w, h, t) {
-    dessinerStatiqueUni(ctx, w, h, (paletteActuelle || PALETTES['tons-de-gris']).bg);
+  'cafe': function (ctx, w, h, t) {
+    dessinerStatiqueUni(ctx, w, h, (paletteActuelle || PALETTES['cafe']).bg);
     dessinerReseauSupervise(ctx, w, h, t);
   },
   'contraste-eleve': function (ctx, w, h) {
@@ -1067,12 +1067,10 @@ function dessinerNimbra(ctx, w, h, t) {
   ctx.fillRect(0, 0, w, h);
 
   // Couleurs de nimbra.me (violet, rose, ambre, bleu) sur les thèmes neutres ; teintées par le thème actif sinon
-  var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique' || themeActif === 'tons-de-gris');
+  var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'aurore' || themeActif === 'acrylique');
   var couleurs = neutre
     ? [HALOS_NIMBRA[0].neutre, HALOS_NIMBRA[1].neutre, HALOS_NIMBRA[2].neutre, HALOS_NIMBRA[3].neutre]
     : [pal.accent, pal.accentEnd, pal.accent, pal.accentEnd];
-  // Tons-de-gris : halos gris, sans teinte
-  if (themeActif === 'tons-de-gris') couleurs = [pal.accent, pal.accent, pal.accent, pal.accent];
   var kOp = clair ? 0.92 : 1;
 
   // Mise à l'échelle : le tracé de nimbra.me est donné pour 1440 px de large

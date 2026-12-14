@@ -16,7 +16,7 @@
     { id: 'clair', nom: 'Clair', type: 'clair', fond: 'statique' },
     { id: 'contraste-eleve', nom: 'Contraste élevé', type: 'sombre', fond: 'statique' },
     { id: 'acrylique', nom: 'Acrylique', type: 'sombre', fond: 'acrylique' },
-    { id: 'tons-de-gris', nom: 'Tons de gris', type: 'sombre', fond: 'statique' },
+    { id: 'cafe', nom: 'Café', type: 'sombre', fond: 'statique' },
     { id: 'terminal-retro', nom: 'Terminal rétro', type: 'sombre', fond: 'crt' },
     { id: 'carbone', nom: 'Carbone', type: 'sombre', fond: 'carbone' },
     { id: 'papier', nom: 'Papier', type: 'clair', fond: 'papier' },
@@ -34,7 +34,7 @@
     'clair': { bg: '#F3F2EF', surface: '#FFFFFF', accent: '#09505D', accentEnd: '#09505D', text: '#14171B' },
     'contraste-eleve': { bg: '#000000', surface: '#0A0A0A', accent: '#FFD400', accentEnd: '#FFD400', text: '#FFFFFF' },
     'acrylique': { bg: '#182238', surface: '#212E4A', accent: '#7AA2F7', accentEnd: '#7AA2F7', text: '#EEF2FA' },
-    'tons-de-gris': { bg: '#2D2D2D', surface: '#383838', accent: '#D6D6D6', accentEnd: '#D6D6D6', text: '#F2F2F2' },
+    'cafe': { bg: '#241811', surface: '#2F2018', accent: '#F6B06A', accentEnd: '#F6B06A', text: '#FBF0E2' },
     'terminal-retro': { bg: '#030803', surface: '#071207', accent: '#39FF14', accentEnd: '#39FF14', text: '#B8FFB8' },
     'carbone': { bg: '#111214', surface: '#18191C', accent: '#FF4D4D', accentEnd: '#FF8F5C', text: '#F2F2F2' },
     'papier': { bg: '#EFE3CC', surface: '#FAF3E3', accent: '#244E91', accentEnd: '#244E91', text: '#1F2A44' },
@@ -49,7 +49,7 @@
   var THEMES_ANIMES = {
     'sombre': true,
     'clair': true,
-    'tons-de-gris': true,
+    'cafe': true,
     'acrylique': true,
     'carbone': true,
     'papier': true,
@@ -1028,8 +1028,8 @@
       dessinerStatiqueUni(ctx, w, h, PALETTES['clair'].bg);
       dessinerReseauSupervise(ctx, w, h, t);
     },
-    'tons-de-gris': function (ctx, w, h, t) {
-      dessinerStatiqueUni(ctx, w, h, PALETTES['tons-de-gris'].bg);
+    'cafe': function (ctx, w, h, t) {
+      dessinerStatiqueUni(ctx, w, h, PALETTES['cafe'].bg);
       dessinerReseauSupervise(ctx, w, h, t);
     },
     'contraste-eleve': function (ctx, w, h) {
@@ -1084,7 +1084,7 @@
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
     // Mêmes halos que le worker (aurora-dark.svg de nimbra.me), en dégradés radiaux étirés en ellipses
-    var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'acrylique' || themeActif === 'tons-de-gris');
+    var neutre = (themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'acrylique');
     var halos = [
       { dx: -600, dy: -80, rx: 500, ry: 380, op: 0.55, c: neutre ? '#6B4DFF' : pal.accent },
       { dx: 630, dy: 680, rx: 410, ry: 320, op: 0.42, c: neutre ? '#FF4FA0' : pal.accentEnd },
@@ -1186,7 +1186,7 @@
   var COULEURS_NIMBRA = ['#6B4DFF', '#FF4FA0', '#FFA94D', '#3FA9FF'];
 
   function themeNeutre() {
-    return themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'acrylique' || themeActif === 'tons-de-gris';
+    return themeActif === 'sombre' || themeActif === 'clair' || themeActif === 'acrylique';
   }
 
   function themeEstClair() {

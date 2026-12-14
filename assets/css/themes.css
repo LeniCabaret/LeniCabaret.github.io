@@ -115,23 +115,23 @@ html[data-theme="acrylique"] {
 }
 
 /* --------------------------------------------------------------------------
-   5. Thème Tons de gris
+   5. Thème Café (brun espresso chaud, accent miel ; texte 15:1, accent 7:1 sur les fonds)
    -------------------------------------------------------------------------- */
-html[data-theme="tons-de-gris"] {
-  --bg: #2D2D2D;
-  --surface: #383838;
-  --surface-2: #424242;
-  --border: #565656;
-  --text: #F2F2F2;
-  --muted: #BBBBBB;
-  --accent: #D6D6D6;
-  --accent-end: #D6D6D6;
-  --on-accent: #1A1A1A;
-  --success: #8FD19A;
-  --warning: #C8A04A;
-  --danger: #D86E6E;
-  --halo-1: rgba(235, 235, 235, 0.11);
-  --halo-2: rgba(180, 180, 180, 0.05);
+html[data-theme="cafe"] {
+  --bg: #241811;
+  --surface: #2F2018;
+  --surface-2: #3A281E;
+  --border: #6A4A36;
+  --text: #FBF0E2;
+  --muted: #D9C4AE;
+  --accent: #F6B06A;
+  --accent-end: #F6B06A;
+  --on-accent: #241811;
+  --success: #9AD79A;
+  --warning: #F0C060;
+  --danger: #F59A8B;
+  --halo-1: rgba(246, 176, 106, 0.14);
+  --halo-2: rgba(200, 110, 70, 0.07);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
