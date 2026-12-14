@@ -161,6 +161,12 @@ def main():
         'https://lenicabaret.github.io/',
         'https://lenicabaret.github.io/e5.html',
         'https://lenicabaret.github.io/mini-si-albatros.html',
+        'https://lenicabaret.github.io/e6-microtech.html',
+        'https://lenicabaret.github.io/analyse-sony-pictures.html',
+        'https://lenicabaret.github.io/domaine-windows-glpi.html',
+        'https://lenicabaret.github.io/pfsense-sous-reseaux.html',
+        'https://lenicabaret.github.io/superviseur-jer.html',
+        'https://lenicabaret.github.io/parsec-multiview.html',
         'https://lenicabaret.github.io/accessibilite.html',
     ]
     sitemap_xml = [

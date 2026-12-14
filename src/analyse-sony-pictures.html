@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyse de la cyberattaque Sony Pictures (2014) · Léni Cabaret</title>
+  <meta name="description" content="Analyse de la cyberattaque Sony Pictures (2014) en BTS SIO (juin 2026) : chaîne d'attaque en 6 étapes, plan d'action RSSI et rapport PDF de 9 pages.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/analyse-sony-pictures.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="Analyse de la cyberattaque Sony Pictures (2014) · Léni Cabaret">
+  <meta property="og:description" content="Analyse de la cyberattaque Sony Pictures (2014) en BTS SIO (juin 2026) : chaîne d'attaque en 6 étapes, plan d'action RSSI et rapport PDF de 9 pages.">
+  <meta property="og:url" content="https://lenicabaret.github.io/analyse-sony-pictures.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · analyse Sony Pictures</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="index.html#alternance" class="nav-btn">Alternance</a>
+        <a href="index.html#projets" class="nav-btn active">Projets</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#competences" class="nav-btn">Compétences</a>
+        <a href="index.html#parcours" class="nav-btn">Parcours</a>
+        <a href="index.html#veille" class="nav-btn">Veille</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container" tabindex="-1">
+    <nav class="subpage-back-bar" aria-label="Retour">
+      <a href="index.html" class="btn-back-home">&larr; Retour à l'accueil</a>
+    </nav>
+
+    <section class="panel project-page-header" aria-labelledby="sony-title">
+      <div class="hero-header">
+        <div class="hero-identity">
+          <div class="project-meta-bar">
+            <span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span>
+            <span class="badge-outline">Formation BTS SIO</span>
+            <span>Date : juin 2026</span>
+          </div>
+          <h1 id="sony-title">Analyse de la cyberattaque de Sony Pictures</h1>
+          <p class="subtitle">Étude technique et perspective RSSI sur l'intrusion de novembre 2014 chez <span lang="en">Sony Pictures Entertainment</span></p>
+        </div>
+        <div class="btn-group">
+          <a href="assets/docs/analyse-attaque-sony-pictures-2014.pdf" target="_blank" rel="noopener" class="btn btn-primary">Consulter le rapport PDF (9 pages, 133 Ko) &rarr;<span class="sr-only"> (nouvel onglet)</span></a>
+          <a href="index.html#projets" class="btn btn-secondary">Tous les projets</a>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px">
+        <h2 style="font-size: 16px; margin: 0 0 8px; color: var(--accent)">Contexte et livrables</h2>
+        <p style="margin: 0 0 10px; color: var(--text)">
+          Travail réalisé en juin 2026 dans le cadre du BTS SIO SISR en posture de consultants en cybersécurité : rapport structuré de 9 pages (PDF balisé) et soutenance orale de 15 minutes. L'étude reconstitue la chronologie, la chaîne d'attaque en 6 étapes, les faiblesses organisationnelles et techniques, puis propose un plan de prévention priorisé.
+        </p>
+        <p style="margin: 0; font-size: 14px; color: var(--muted)">
+          <strong>Angle d'analyse :</strong> montrer comment une intrusion ciblée combinant vol massif de données, divulgation publique, intimidation et destruction par <span lang="en">wiper</span> se traite par la défense en profondeur.
+        </p>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Repères clés du rapport Sony Pictures">
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Chaîne d'attaque</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">6<span class="sr-only">&#160;</span><span class="stat-unit">étapes</span></div>
+        </div>
+        <p class="stat-desc">Du courriel piégé au déploiement du <span lang="en">wiper</span></p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Rapport</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">9<span class="sr-only">&#160;</span><span class="stat-unit">pages</span></div>
+        </div>
+        <p class="stat-desc">PDF balisé (133 Ko) · 7 sources vérifiées</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Soutenance</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">15<span class="sr-only">&#160;</span><span class="stat-unit">min</span></div>
+        </div>
+        <p class="stat-desc">Présentation orale en perspective RSSI</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Coûts directs cités</span>
+          <span class="voyant voyant-amber" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">15<span class="sr-only">&#160;</span><span class="stat-unit">M$</span></div>
+        </div>
+        <p class="stat-desc">Annoncés par Sony pour le trimestre concerné</p>
+      </article>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="chaine-title">
+      <h2 id="chaine-title">Chaîne d'attaque en 6 étapes</h2>
+      <div class="table-responsive">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th scope="col">Étape</th>
+              <th scope="col">Action des attaquants</th>
+              <th scope="col">Effet constaté</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td>Courriel ou fichier malveillant envoyé à des employés</td>
+              <td>Compromission initiale d'un ou plusieurs postes</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td>Installation de <span lang="en">malware</span> et vol d'identifiants</td>
+              <td>Accès persistant au réseau interne</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td>Déplacement latéral dans le réseau</td>
+              <td>Accès aux serveurs, partages et boîtes mail internes</td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td>Exfiltration prolongée des données</td>
+              <td>Copie de films non sortis, courriels, contrats et données RH</td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td>Publication progressive et menaces</td>
+              <td>Pression médiatique et perturbation de la sortie du film</td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td>Déploiement du <span lang="en">wiper</span> destructeur</td>
+              <td>Des milliers de machines inutilisables, réseau mis hors ligne</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size: 15px; margin: 8px 0 4px; color: var(--muted); text-transform: uppercase">Schéma synthétique</h3>
+      <div class="captures-gallery-grid">
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/sony-chaine-attaque.webp" data-gallery-alt="Schéma des 6 étapes de la cyberattaque Sony Pictures Entertainment et des mesures de prévention RSSI" data-gallery-caption="Chaîne d'attaque Sony Pictures Entertainment (2014) en 6 étapes et parades RSSI correspondantes" aria-haspopup="dialog" aria-label="Agrandir : Chaîne d'attaque Sony Pictures en 6 étapes">
+            <img src="assets/img/projets/vignettes/sony-chaine-attaque.webp" srcset="assets/img/projets/vignettes/sony-chaine-attaque-400.webp 400w, assets/img/projets/vignettes/sony-chaine-attaque.webp 720w, assets/img/projets/sony-chaine-attaque.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 420px" alt="Schéma des 6 étapes de la cyberattaque Sony Pictures Entertainment et des mesures de prévention RSSI" width="1400" height="820" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Chaîne d'attaque en 6 étapes et mesures de défense associées</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="rssi-title">
+      <h2 id="rssi-title">Mesures de prévention priorisées (perspective RSSI)</h2>
+      <p style="margin: 0; color: var(--text)">
+        Aucune faille logicielle unique de type CVE n'explique l'incident : l'attaque repose sur un cumul de faiblesses (exposition au <span lang="en">phishing</span>, privilèges internes trop larges, segmentation insuffisante, détection tardive). Le rapport classe les contre-mesures par niveau de priorité :
+      </p>
+      <div class="host-specs-grid" style="margin: 0">
+        <div class="spec-item">
+          <span class="spec-key" style="color: var(--danger)">Priorité haute</span>
+          <span class="spec-val">MFA généralisé, EDR sur postes et serveurs, segmentation réseau, gestion stricte des privilèges (PAM), sauvegardes hors ligne ou immuables et plan de réponse à incident.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key" style="color: var(--warning)">Priorité moyenne</span>
+          <span class="spec-val">SIEM et supervision SOC corrélant les journaux, classification et chiffrement des données sensibles, sensibilisation continue anti-<span lang="en">phishing</span>.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key" style="color: var(--success)">Mise en perspective actuelle</span>
+          <span class="spec-val">Approche <span lang="en">Zero Trust</span>, microsegmentation et sauvegardes immuables testées : elles accélèrent la reprise après un <span lang="en">wiper</span>, mais doivent être complétées contre la fuite de données.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="Visionneuse de captures d'écran">
+    <div class="viewer-inner">
+      <div class="viewer-header">
+        <span id="viewer-counter" class="viewer-counter">1 / 1</span>
+        <button type="button" class="viewer-close-btn" data-viewer-close aria-label="Fermer la visionneuse (Échap)">
+          <span>Fermer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-nav-btn" data-viewer-prev aria-label="Image précédente (Flèche gauche)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="viewer-image-wrap">
+          <img id="viewer-img" src="assets/img/projets/sony-chaine-attaque.webp" alt="Agrandissement du schéma" loading="lazy" decoding="async">
+          <p id="viewer-caption" class="viewer-caption-text"></p>
+        </div>
+        <button type="button" class="viewer-nav-btn" data-viewer-next aria-label="Image suivante (Flèche droite)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <span>Réalisé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés) ; contenu relu et validé par Léni.</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : partiellement conforme</a>
+  </footer>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>

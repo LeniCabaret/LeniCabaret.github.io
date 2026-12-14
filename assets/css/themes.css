@@ -20,6 +20,8 @@
   --success: #84CA9D;
   --warning: #E3B868;
   --danger: #F2A29C;
+  --halo-1: rgba(108, 196, 216, 0.16);
+  --halo-2: rgba(107, 77, 255, 0.08);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -40,6 +42,8 @@ html[data-theme="sombre"] {
   --success: #84CA9D;
   --warning: #E3B868;
   --danger: #F2A29C;
+  --halo-1: rgba(108, 196, 216, 0.16);
+  --halo-2: rgba(107, 77, 255, 0.09);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -60,6 +64,8 @@ html[data-theme="clair"] {
   --success: #1A5232;
   --warning: #654200;
   --danger: #8A1D17;
+  --halo-1: rgba(15, 110, 128, 0.11);
+  --halo-2: rgba(107, 77, 255, 0.06);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: light;
 }
@@ -80,6 +86,8 @@ html[data-theme="contraste-eleve"] {
   --success: #00E676;
   --warning: #FFB000;
   --danger: #FF5C5C;
+  --halo-1: transparent;
+  --halo-2: transparent;
   --font-mono: Consolas, 'Courier New', monospace;
   color-scheme: dark;
 }
@@ -100,6 +108,8 @@ html[data-theme="acrylique"] {
   --success: #9ECE6A;
   --warning: #E0AF68;
   --danger: #F7768E;
+  --halo-1: rgba(122, 162, 247, 0.17);
+  --halo-2: rgba(187, 154, 247, 0.08);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -120,6 +130,8 @@ html[data-theme="tons-de-gris"] {
   --success: #7FB58A;
   --warning: #C8A04A;
   --danger: #D86E6E;
+  --halo-1: rgba(235, 235, 235, 0.11);
+  --halo-2: rgba(180, 180, 180, 0.05);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -140,6 +152,8 @@ html[data-theme="neon-arcade"] {
   --success: #2EF2C0;
   --warning: #FFD23F;
   --danger: #FF6B6B;
+  --halo-1: rgba(255, 61, 170, 0.18);
+  --halo-2: rgba(0, 229, 255, 0.10);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -160,6 +174,8 @@ html[data-theme="terminal-retro"] {
   --success: #39FF14;
   --warning: #FFD000;
   --danger: #FF5555;
+  --halo-1: rgba(57, 255, 20, 0.14);
+  --halo-2: rgba(20, 180, 60, 0.06);
   --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
   color-scheme: dark;
 }
@@ -180,6 +196,8 @@ html[data-theme="aurore"] {
   --success: #7EE787;
   --warning: #F5C451;
   --danger: #F7768E;
+  --halo-1: rgba(94, 234, 212, 0.18);
+  --halo-2: rgba(167, 139, 250, 0.10);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -200,6 +218,8 @@ html[data-theme="carbone"] {
   --success: #4ADE80;
   --warning: #FFB020;
   --danger: #FF8F5C;
+  --halo-1: rgba(255, 77, 77, 0.16);
+  --halo-2: rgba(255, 143, 92, 0.08);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -220,6 +240,8 @@ html[data-theme="papier"] {
   --success: #2A7249;
   --warning: #8A5A00;
   --danger: #B3261E;
+  --halo-1: rgba(47, 93, 168, 0.10);
+  --halo-2: rgba(180, 140, 80, 0.06);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: light;
 }
@@ -240,6 +262,8 @@ html[data-theme="synthwave"] {
   --success: #05FFA1;
   --warning: #FFC857;
   --danger: #FF6B81;
+  --halo-1: rgba(255, 113, 206, 0.18);
+  --halo-2: rgba(185, 103, 255, 0.10);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -260,6 +284,8 @@ html[data-theme="bretagne"] {
   --success: #6FD08C;
   --warning: #FFB86B;
   --danger: #FF6B6B;
+  --halo-1: rgba(242, 193, 78, 0.16);
+  --halo-2: rgba(255, 244, 214, 0.07);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -280,6 +306,8 @@ html[data-theme="console-de-poche"] {
   --success: #17501A;
   --warning: #5E4100;
   --danger: #8E1B1B;
+  --halo-1: rgba(30, 77, 31, 0.10);
+  --halo-2: rgba(139, 154, 94, 0.08);
   --font-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
   color-scheme: light;
 }
@@ -300,6 +328,8 @@ html[data-theme="volcan"] {
   --success: #8BE38B;
   --warning: #FFC14D;
   --danger: #FF6B8B;
+  --halo-1: rgba(255, 106, 43, 0.18);
+  --halo-2: rgba(255, 193, 77, 0.09);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -320,6 +350,8 @@ html[data-theme="abysses"] {
   --success: #7CF29A;
   --warning: #FFD166;
   --danger: #FF7B9C;
+  --halo-1: rgba(34, 229, 208, 0.17);
+  --halo-2: rgba(124, 92, 255, 0.10);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -340,6 +372,8 @@ html[data-theme="halloween"] {
   --success: #39FF14;
   --warning: #FFBA42;
   --danger: #FF5C5C;
+  --halo-1: rgba(255, 119, 0, 0.18);
+  --halo-2: rgba(124, 58, 237, 0.10);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -360,6 +394,8 @@ html[data-theme="noel"] {
   --success: #FFD700;
   --warning: #FFC107;
   --danger: #FF5C5C;
+  --halo-1: rgba(255, 107, 107, 0.16);
+  --halo-2: rgba(255, 215, 0, 0.09);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
   color-scheme: dark;
 }
@@ -393,8 +429,45 @@ textarea {
   inset: 0;
   width: 100%;
   height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  contain: strict;
+}
+
+/* Halo radial doux qui suit la souris (couche GPU dédiée, zéro repaint au défilement) */
+.fx-cursor-halo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  margin-left: -260px;
+  margin-top: -260px;
+  border-radius: 50%;
   z-index: -1;
   pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, var(--halo-1, rgba(108, 196, 216, 0.16)) 0%, var(--halo-2, rgba(107, 77, 255, 0.08)) 38%, transparent 72%);
+  transform: translate3d(-9999px, -9999px, 0);
+  will-change: transform, opacity;
+  contain: strict;
+  transition: opacity 0.35s ease;
+}
+
+.fx-cursor-halo.is-active {
+  opacity: 1;
+}
+
+html[data-theme="contraste-eleve"] .fx-cursor-halo {
+  display: none;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .fx-cursor-halo {
+    display: none !important;
+  }
 }
 
 /* --------------------------------------------------------------------------

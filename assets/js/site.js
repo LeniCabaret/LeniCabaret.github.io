@@ -199,22 +199,32 @@
 
       const elements = document.querySelectorAll('.stat-tile');
       elements.forEach(el => {
+        let rafTilt = null;
+        let lastEvent = null;
         el.addEventListener('mousemove', (e) => {
           if (animationsCoupees()) return;
-          const rect = el.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const cx = rect.width / 2;
-          const cy = rect.height / 2;
-          const dx = (x - cx) / cx;
-          const dy = (y - cy) / cy;
-          const rx = (-dy * 4).toFixed(2);
-          const ry = (dx * 4).toFixed(2);
-          el.style.setProperty('--rx', `${rx}deg`);
-          el.style.setProperty('--ry', `${ry}deg`);
-        });
+          lastEvent = e;
+          if (rafTilt !== null) return;
+          rafTilt = requestAnimationFrame(() => {
+            rafTilt = null;
+            if (!lastEvent || animationsCoupees()) return;
+            const rect = el.getBoundingClientRect();
+            const x = lastEvent.clientX - rect.left;
+            const y = lastEvent.clientY - rect.top;
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            const dx = (x - cx) / cx;
+            const dy = (y - cy) / cy;
+            const rx = (-dy * 4).toFixed(2);
+            const ry = (dx * 4).toFixed(2);
+            el.style.setProperty('--rx', `${rx}deg`);
+            el.style.setProperty('--ry', `${ry}deg`);
+          });
+        }, { passive: true });
 
         el.addEventListener('mouseleave', () => {
+          lastEvent = null;
+          if (rafTilt !== null) { cancelAnimationFrame(rafTilt); rafTilt = null; }
           el.style.setProperty('--rx', '0deg');
           el.style.setProperty('--ry', '0deg');
         });
@@ -224,6 +234,63 @@
     }
   }
   initCardTilt();
+
+  // 7 bis. Contour lumineux (spotlight) suivant le curseur sur la carte/tuile survolée uniquement
+  // Coupé au défilement (zéro repaint pendant le scroll), en prefers-reduced-motion et si la case Animations est décochée.
+  function initCardBorderSpotlight() {
+    try {
+      if (prefersReducedMotion) return;
+      if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+      const SELECTOR = '.stat-tile, .veille-card, .capture-card, .panel';
+      let activeCard = null;
+      let rafSpot = null;
+      let lastX = 0;
+      let lastY = 0;
+      let lastTarget = null;
+
+      function clearSpot() {
+        if (activeCard) {
+          activeCard.classList.remove('is-spot');
+          activeCard = null;
+        }
+      }
+
+      function updateSpot() {
+        rafSpot = null;
+        if (animationsCoupees() || document.documentElement.dataset.theme === 'contraste-eleve') {
+          clearSpot();
+          return;
+        }
+        const card = lastTarget && lastTarget.closest ? lastTarget.closest(SELECTOR) : null;
+        if (card !== activeCard) {
+          clearSpot();
+          activeCard = card;
+        }
+        if (!activeCard) return;
+        const rect = activeCard.getBoundingClientRect();
+        activeCard.style.setProperty('--mx', `${Math.round(lastX - rect.left)}px`);
+        activeCard.style.setProperty('--my', `${Math.round(lastY - rect.top)}px`);
+        activeCard.classList.add('is-spot');
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || animationsCoupees()) return;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        lastTarget = e.target;
+        if (rafSpot === null) rafSpot = requestAnimationFrame(updateSpot);
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', clearSpot);
+      window.addEventListener('scroll', clearSpot, { passive: true });
+      document.addEventListener('portfolio-animations', (e) => {
+        if (!(e.detail && e.detail.autorisees)) clearSpot();
+      });
+    } catch (err) {
+      console.error('Erreur lors de l\'initialisation du contour réactif :', err);
+    }
+  }
+  initCardBorderSpotlight();
 
   // 8. Liens de navigation : section active surlignée au défilement
   function initNavScrollHighlight() {
@@ -328,9 +395,9 @@
     // Tuile inclinée sous la souris : remise à plat tout de suite
     document.querySelectorAll('.stat-tile').forEach(t => { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
     // Cascade de la carte de chaleur en cours : cellules affichées d'un coup
-    minuteriesCascade.forEach(clearTimeout);
+    minuteriesCascade.forEach(cancelAnimationFrame);
     minuteriesCascade.length = 0;
-    document.querySelectorAll('.heatmap-cell.active').forEach(c => { c.style.opacity = '1'; c.style.transform = 'scale(1)'; });
+    document.querySelectorAll('.heatmap-cell.active').forEach(c => { c.style.opacity = '1'; c.style.transform = 'none'; });
   });
 
   // 11. Bouton « Retour en haut » flottant (apparaît après 600 px de défilement)
@@ -339,25 +406,37 @@
       const btn = document.getElementById('back-to-top');
       if (!btn) return;
 
-      function checkScroll() {
+      let visible = false;
+      let hideTimer = null;
+      let rafCheck = null;
+
+      function applyScroll() {
+        rafCheck = null;
         const y = window.scrollY || window.pageYOffset || 0;
-        if (y > 600) {
+        const shouldShow = y > 600;
+        if (shouldShow === visible) return;
+        visible = shouldShow;
+        if (hideTimer !== null) { clearTimeout(hideTimer); hideTimer = null; }
+        if (visible) {
           btn.hidden = false;
           btn.classList.add('is-visible');
         } else {
           btn.classList.remove('is-visible');
-          if (!btn.classList.contains('is-visible')) {
-            setTimeout(() => {
-              if ((window.scrollY || window.pageYOffset || 0) <= 600) {
-                btn.hidden = true;
-              }
-            }, 200);
-          }
+          hideTimer = setTimeout(() => {
+            hideTimer = null;
+            if (!visible) btn.hidden = true;
+          }, 200);
+        }
+      }
+
+      function checkScroll() {
+        if (rafCheck === null) {
+          rafCheck = requestAnimationFrame(applyScroll);
         }
       }
 
       window.addEventListener('scroll', checkScroll, { passive: true });
-      checkScroll();
+      applyScroll();
 
       btn.addEventListener('click', () => {
         window.scrollTo({
@@ -398,17 +477,33 @@
     const ganttBars = target.querySelectorAll('.gantt-bar');
     ganttBars.forEach(gb => gb.classList.add('grown'));
 
-    // Déclenchement en cascade des cellules de la carte de chaleur E5
+    // Déclenchement en cascade des cellules de la carte de chaleur E5 (regroupé sur rAF pour éviter 50+ timers)
     const heatmapCells = target.querySelectorAll('.heatmap-cell.active');
     if (heatmapCells.length > 0 && !animationsCoupees()) {
-      heatmapCells.forEach((cell, idx) => {
+      const cells = Array.from(heatmapCells);
+      cells.forEach((cell) => {
         cell.style.opacity = '0';
-        cell.style.transform = 'scale(0.5)';
-        minuteriesCascade.push(setTimeout(() => {
-          cell.style.opacity = '1';
-          cell.style.transform = 'scale(1)';
-        }, Math.min(idx * 25, 1200)));
+        cell.style.transform = 'scale(0.6)';
       });
+      const startTime = performance.now();
+      let revealed = 0;
+      function stepCascade(now) {
+        if (animationsCoupees()) {
+          cells.forEach((c) => { c.style.opacity = '1'; c.style.transform = 'none'; });
+          return;
+        }
+        const elapsed = now - startTime;
+        const targetCount = Math.min(cells.length, Math.floor(elapsed / 18) + 1);
+        while (revealed < targetCount) {
+          cells[revealed].style.opacity = '1';
+          cells[revealed].style.transform = 'none';
+          revealed++;
+        }
+        if (revealed < cells.length) {
+          minuteriesCascade.push(requestAnimationFrame(stepCascade));
+        }
+      }
+      minuteriesCascade.push(requestAnimationFrame(stepCascade));
     }
   }
 

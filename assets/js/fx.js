@@ -85,10 +85,20 @@
     barre.setAttribute('aria-hidden', 'true');
     document.body.appendChild(barre);
     var attente = false;
+    var hauteurMax = 0;
+    function mesurerHauteur() {
+      hauteurMax = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
     function maj() {
       attente = false;
-      var h = document.documentElement.scrollHeight - window.innerHeight;
-      barre.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')';
+      var ratio = hauteurMax > 0 ? Math.min(1, Math.max(0, window.scrollY / hauteurMax)) : 0;
+      barre.style.transform = 'translate3d(0,0,0) scaleX(' + ratio + ')';
+    }
+    mesurerHauteur();
+    window.addEventListener('resize', function () { mesurerHauteur(); maj(); }, { passive: true });
+    window.addEventListener('load', function () { mesurerHauteur(); maj(); }, { passive: true });
+    if (typeof ResizeObserver === 'function' && document.body) {
+      new ResizeObserver(function () { mesurerHauteur(); }).observe(document.body);
     }
     window.addEventListener('scroll', function () {
       if (!attente) { attente = true; window.requestAnimationFrame(maj); }
@@ -109,15 +119,27 @@
         if (t.children.length) return; // titres simples uniquement : ne pas casser le balisage
         var final = t.textContent;
         t.setAttribute('aria-label', final);
-        var debut = performance.now(), duree = 550;
+        var hauteur = t.offsetHeight;
+        if (hauteur > 0) t.style.minHeight = hauteur + 'px';
+        var debut = performance.now(), duree = 550, dernierPas = -100;
+        function terminer() {
+          t.textContent = final;
+          t.removeAttribute('aria-label');
+          t.style.minHeight = '';
+        }
         (function pas(now) {
-          if (animCoupees()) { t.textContent = final; t.removeAttribute('aria-label'); return; }
-          var p = Math.min(1, (now - debut) / duree), n = Math.floor(final.length * p), s = '';
-          for (var k = 0; k < final.length; k += 1) {
-            s += (k < n || /\s/.test(final[k])) ? final[k] : signes[Math.floor(Math.random() * signes.length)];
+          if (animCoupees()) { terminer(); return; }
+          var p = Math.min(1, (now - debut) / duree);
+          if (p >= 1) { terminer(); return; }
+          if (now - dernierPas >= 42) {
+            dernierPas = now;
+            var n = Math.floor(final.length * p), s = '';
+            for (var k = 0; k < final.length; k += 1) {
+              s += (k < n || /\s/.test(final[k])) ? final[k] : signes[Math.floor(Math.random() * signes.length)];
+            }
+            t.textContent = s;
           }
-          t.textContent = s;
-          if (p < 1) window.requestAnimationFrame(pas); else { t.textContent = final; t.removeAttribute('aria-label'); }
+          window.requestAnimationFrame(pas);
         })(debut);
       });
     }, { threshold: 0.6 });
@@ -168,6 +190,12 @@
     ajouter('Ouvrir', 'Accueil', function () { window.location.href = 'index.html'; });
     ajouter('Ouvrir', 'Tableau de synthèse E5', function () { window.location.href = 'e5.html'; });
     ajouter('Ouvrir', 'Dossier Mini-SI Albatros', function () { window.location.href = 'mini-si-albatros.html'; });
+    ajouter('Ouvrir', 'Projet E6 MicroTech (FortiGate)', function () { window.location.href = 'e6-microtech.html'; });
+    ajouter('Ouvrir', 'Analyse cyberattaque Sony Pictures', function () { window.location.href = 'analyse-sony-pictures.html'; });
+    ajouter('Ouvrir', 'Domaine Windows avec GLPI et LDAP', function () { window.location.href = 'domaine-windows-glpi.html'; });
+    ajouter('Ouvrir', 'Routeur pfSense entre deux sous-réseaux', function () { window.location.href = 'pfsense-sous-reseaux.html'; });
+    ajouter('Ouvrir', 'Superviseur JER', function () { window.location.href = 'superviseur-jer.html'; });
+    ajouter('Ouvrir', 'Parsec Multiview (supplanté)', function () { window.location.href = 'parsec-multiview.html'; });
     ajouter('Action', 'Télécharger le tableau E5 (Excel)', function () { window.location.href = 'assets/docs/tableau-synthese-e5-leni-cabaret.xlsx'; });
     ajouter('Action', 'Copier mon adresse e-mail', copierEmail);
     ajouter('Action', 'Voir mon GitHub', function () { window.open('https://github.com/LeniCabaret', '_blank', 'noopener'); });

@@ -17,6 +17,12 @@ export const PAGES = [
   { nom: 'index', chemin: '/' },
   { nom: 'e5', chemin: '/e5.html' },
   { nom: 'mini-si', chemin: '/mini-si-albatros.html' },
+  { nom: 'e6-microtech', chemin: '/e6-microtech.html' },
+  { nom: 'analyse-sony', chemin: '/analyse-sony-pictures.html' },
+  { nom: 'domaine-windows-glpi', chemin: '/domaine-windows-glpi.html' },
+  { nom: 'pfsense', chemin: '/pfsense-sous-reseaux.html' },
+  { nom: 'superviseur-jer', chemin: '/superviseur-jer.html' },
+  { nom: 'parsec-multiview', chemin: '/parsec-multiview.html' },
   // La 404 est ouverte sur une adresse inconnue (statut 404, comme GitHub Pages) ; Lighthouse refuse un statut 404 et lit /404.html.
   { nom: 'introuvable', chemin: '/page-qui-n-existe-pas', statutAttendu: 404, cheminLighthouse: '/404.html' },
 ];

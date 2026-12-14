@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domaine Windows avec GLPI et LDAP · Léni Cabaret</title>
+  <meta name="description" content="Déploiement en formation BTS SIO d'un domaine Windows Server 2025 (AD DS, DHCP, DNS) relié en LDAPS (port 636) à un serveur Linux GLPI pour la gestion du parc.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/domaine-windows-glpi.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="Domaine Windows avec GLPI et LDAP · Léni Cabaret">
+  <meta property="og:description" content="Déploiement en formation BTS SIO d'un domaine Windows Server 2025 (AD DS, DHCP, DNS) relié en LDAPS (port 636) à un serveur Linux GLPI pour la gestion du parc.">
+  <meta property="og:url" content="https://lenicabaret.github.io/domaine-windows-glpi.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · domaine Windows &amp; GLPI</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="index.html#alternance" class="nav-btn">Alternance</a>
+        <a href="index.html#projets" class="nav-btn active">Projets</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#competences" class="nav-btn">Compétences</a>
+        <a href="index.html#parcours" class="nav-btn">Parcours</a>
+        <a href="index.html#veille" class="nav-btn">Veille</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container" tabindex="-1">
+    <nav class="subpage-back-bar" aria-label="Retour">
+      <a href="index.html" class="btn-back-home">&larr; Retour à l'accueil</a>
+    </nav>
+
+    <section class="panel project-page-header" aria-labelledby="adglpi-title">
+      <div class="hero-header">
+        <div class="hero-identity">
+          <div class="project-meta-bar">
+            <span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span>
+            <span class="badge-outline">Formation BTS SIO</span>
+            <span>Période (E5) : du 01/01/26 au 31/03/26</span>
+          </div>
+          <h1 id="adglpi-title">Domaine Windows avec GLPI et LDAP</h1>
+          <p class="subtitle">Annuaire Active Directory sous Windows Server 2025 interconnecté en LDAPS avec un serveur Linux GLPI</p>
+        </div>
+        <div class="btn-group">
+          <a href="e5.html#r-ad" class="btn btn-secondary">Voir dans la matrice E5</a>
+          <a href="index.html#projets" class="btn btn-secondary">Tous les projets</a>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px">
+        <h2 style="font-size: 16px; margin: 0 0 8px; color: var(--accent)">Contexte et objectifs</h2>
+        <p style="margin: 0 0 10px; color: var(--text)">
+          En cours de formation BTS SIO (bloc 1 SMDSI), mise en place sur VMware Workstation d'une infrastructure complète combinant un contrôleur de domaine Windows Server 2025 (Active Directory, DHCP, DNS, services de fichiers), un poste client Windows 11 intégré au domaine et un serveur Linux Ubuntu hébergeant GLPI relié à l'annuaire par LDAPS (port 636).
+        </p>
+        <p style="margin: 0; font-size: 14px; color: var(--muted)">
+          <strong>Compétences E5 mobilisées :</strong> B1.1 (gérer le patrimoine informatique) et B1.5 (mettre à disposition des utilisateurs un service informatique).
+        </p>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Repères clés du labo AD et GLPI">
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Machines virtuelles</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">3<span class="sr-only">&#160;</span><span class="stat-unit">VM</span></div>
+        </div>
+        <p class="stat-desc">WS2025-LC-101, UBUNTU-LC-101, W11-LC-101</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Domaine AD</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">LC</div>
+        </div>
+        <p class="stat-desc">Annuaire <code>DC=LC,DC=local</code> · OU ENTREPRISE</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Liaison annuaire</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">636</div>
+        </div>
+        <p class="stat-desc">LDAPS chiffré · 5 étapes de test validées dans GLPI</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Période</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">3<span class="sr-only">&#160;</span><span class="stat-unit">mois</span></div>
+        </div>
+        <p class="stat-desc">Du 01/01/26 au 31/03/26 (réalisations 01 et 02)</p>
+      </article>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="arch-ad-title">
+      <h2 id="arch-ad-title">Architecture et services déployés</h2>
+      <div class="table-responsive">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th scope="col">Machine virtuelle</th>
+              <th scope="col">Système</th>
+              <th scope="col">Services / Rôles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>WS2025-LC-101</strong></td>
+              <td>Windows Server 2025</td>
+              <td>AD DS (LC.local), DHCP, DNS, Services de fichiers et de stockage</td>
+            </tr>
+            <tr>
+              <td><strong>UBUNTU-LC-101</strong></td>
+              <td>Ubuntu Server</td>
+              <td>Serveur web GLPI (192.168.1.50), base de données, authentification LDAPS</td>
+            </tr>
+            <tr>
+              <td><strong>W11-LC-101</strong></td>
+              <td>Windows 11</td>
+              <td>Poste client intégré au domaine, tests de session et d'accès GLPI</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="captures-ad-title">
+      <h2 id="captures-ad-title">Captures techniques (Active Directory &amp; GLPI)</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--muted)">
+        Cliquez sur une capture pour l'agrandir dans la visionneuse (clavier : Échap pour fermer, flèches gauche et droite).
+      </p>
+      <div class="captures-gallery-grid">
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/ad-gestionnaire-serveur.webp" data-gallery-alt="Gestionnaire de serveur Windows Server 2025 sur WS2025-LC-101 avec les rôles AD DS, DHCP, DNS et fichiers" data-gallery-caption="Gestionnaire de serveur WS2025-LC-101 : rôles AD DS, DHCP, DNS et Services de fichiers opérationnels" aria-haspopup="dialog" aria-label="Agrandir : Gestionnaire de serveur WS2025-LC-101">
+            <img src="assets/img/projets/vignettes/ad-gestionnaire-serveur.webp" srcset="assets/img/projets/vignettes/ad-gestionnaire-serveur-400.webp 400w, assets/img/projets/vignettes/ad-gestionnaire-serveur.webp 720w, assets/img/projets/ad-gestionnaire-serveur.webp 1600w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Gestionnaire de serveur Windows Server 2025 sur WS2025-LC-101 avec les rôles AD DS, DHCP, DNS et fichiers" width="1600" height="1001" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">WS2025-LC-101 : rôles AD DS, DHCP, DNS et fichiers actifs</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/ad-centre-admin.webp" data-gallery-alt="Centre d'administration Active Directory du domaine LC.local dans l'OU ENTREPRISE Utilisateurs Techniciens" data-gallery-caption="Centre d'administration Active Directory : arborescence LC.local > ENTREPRISE > Utilisateurs > Techniciens" aria-haspopup="dialog" aria-label="Agrandir : Centre d'administration Active Directory LC.local">
+            <img src="assets/img/projets/vignettes/ad-centre-admin.webp" srcset="assets/img/projets/vignettes/ad-centre-admin-400.webp 400w, assets/img/projets/vignettes/ad-centre-admin.webp 720w, assets/img/projets/ad-centre-admin.webp 1600w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Centre d'administration Active Directory du domaine LC.local dans l'OU ENTREPRISE Utilisateurs Techniciens" width="1600" height="1001" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Arborescence Active Directory LC.local (OU ENTREPRISE / Techniciens)</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/glpi-tableau-bord.webp" data-gallery-alt="Tableau de bord de l'interface web GLPI déployé sur Ubuntu Server" data-gallery-caption="Interface web GLPI (192.168.1.50) : gestion centralisée du parc informatique et suivi des tickets" aria-haspopup="dialog" aria-label="Agrandir : Tableau de bord GLPI">
+            <img src="assets/img/projets/vignettes/glpi-tableau-bord.webp" srcset="assets/img/projets/vignettes/glpi-tableau-bord-400.webp 400w, assets/img/projets/vignettes/glpi-tableau-bord.webp 720w, assets/img/projets/glpi-tableau-bord.webp 1486w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Tableau de bord de l'interface web GLPI déployé sur Ubuntu Server" width="1486" height="928" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Interface web GLPI déployée sur le serveur Linux</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/glpi-test-ldaps.webp" data-gallery-alt="Test de connexion LDAPS dans GLPI vers ws2025-lc-101 sur le port 636 avec 5 étapes réussies" data-gallery-caption="Test de liaison LDAPS (port 636) dans GLPI vers ws2025-lc-101 (Base DN DC=LC,DC=local) : authentification et recherche réussies (8 entrées trouvées)" aria-haspopup="dialog" aria-label="Agrandir : Test LDAPS réussi dans GLPI">
+            <img src="assets/img/projets/vignettes/glpi-test-ldaps.webp" srcset="assets/img/projets/vignettes/glpi-test-ldaps-400.webp 400w, assets/img/projets/vignettes/glpi-test-ldaps.webp 720w, assets/img/projets/glpi-test-ldaps.webp 1486w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Test de connexion LDAPS dans GLPI vers ws2025-lc-101 sur le port 636 avec 5 étapes réussies" width="1486" height="928" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Test LDAPS (port 636) dans GLPI : 5 vérifications validées</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="Visionneuse de captures d'écran">
+    <div class="viewer-inner">
+      <div class="viewer-header">
+        <span id="viewer-counter" class="viewer-counter">1 / 4</span>
+        <button type="button" class="viewer-close-btn" data-viewer-close aria-label="Fermer la visionneuse (Échap)">
+          <span>Fermer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-nav-btn" data-viewer-prev aria-label="Image précédente (Flèche gauche)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="viewer-image-wrap">
+          <img id="viewer-img" src="assets/img/projets/ad-gestionnaire-serveur.webp" alt="Agrandissement de capture" loading="lazy" decoding="async">
+          <p id="viewer-caption" class="viewer-caption-text"></p>
+        </div>
+        <button type="button" class="viewer-nav-btn" data-viewer-next aria-label="Image suivante (Flèche droite)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <span>Réalisé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés) ; contenu relu et validé par Léni.</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : partiellement conforme</a>
+  </footer>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>

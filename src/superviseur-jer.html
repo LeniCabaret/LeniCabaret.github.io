@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superviseur JER · Régie espaces publics numériques · Léni Cabaret</title>
+  <meta name="description" content="Superviseur JER (bêta 0.6) : application Windows C#/.NET de pilotage en mosaïque (1 à 12 PC de jeu) pour les EPN de Bretagne Porte de Loire Communauté.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/superviseur-jer.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="Superviseur JER · Régie espaces publics numériques · Léni Cabaret">
+  <meta property="og:description" content="Superviseur JER (bêta 0.6) : application Windows C#/.NET de pilotage en mosaïque (1 à 12 PC de jeu) pour les EPN de Bretagne Porte de Loire Communauté.">
+  <meta property="og:url" content="https://lenicabaret.github.io/superviseur-jer.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · Superviseur JER</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="index.html#alternance" class="nav-btn">Alternance</a>
+        <a href="index.html#projets" class="nav-btn active">Projets</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#competences" class="nav-btn">Compétences</a>
+        <a href="index.html#parcours" class="nav-btn">Parcours</a>
+        <a href="index.html#veille" class="nav-btn">Veille</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container" tabindex="-1">
+    <nav class="subpage-back-bar" aria-label="Retour">
+      <a href="index.html" class="btn-back-home">&larr; Retour à l'accueil</a>
+    </nav>
+
+    <section class="panel project-page-header" aria-labelledby="sjer-title">
+      <div class="hero-header">
+        <div class="hero-identity">
+          <div class="project-meta-bar">
+            <span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">Bêta 0.6</span></span>
+            <span class="badge-outline">Projet personnel &amp; bénévolat</span>
+            <span>EPN Bretagne Porte de Loire Communauté</span>
+          </div>
+          <h1 id="sjer-title">Superviseur JER</h1>
+          <p class="subtitle">Application Windows de pilotage en mosaïque (1 à 12 PC de jeu) pour la régie des espaces publics numériques</p>
+        </div>
+        <div class="btn-group">
+          <a href="e5.html#r-superviseur" class="btn btn-secondary">Voir dans la matrice E5</a>
+          <a href="parsec-multiview.html" class="btn btn-secondary">Ancien outil remplacé (Parsec Multiview)</a>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px">
+        <h2 style="font-size: 16px; margin: 0 0 8px; color: var(--accent)">Origine et besoin terrain</h2>
+        <p style="margin: 0 0 10px; color: var(--text)">
+          Conçu pour les sessions Jeux en Réseau des espaces publics numériques de Bretagne Porte de Loire Communauté, <strong>Superviseur JER</strong> remplace l'ancien script <a href="parsec-multiview.html">Parsec Multiview</a>. Il affiche en mosaïque les écrans de 1 à 12 postes depuis le PC de régie et centralise toutes les opérations d'animation et de maintenance (prise en main, verrouillage, lancement de jeux, mises à jour Steam/Windows et Wake-on-LAN).
+        </p>
+        <p class="mention-ia">Développé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés). Je définis le besoin terrain, je relis, je teste sur le parc réel et je reste responsable de chaque choix technique.</p>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Repères clés de Superviseur JER">
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Capacité mosaïque</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">12<span class="sr-only">&#160;</span><span class="stat-unit">postes</span></div>
+        </div>
+        <p class="stat-desc">Grille, Focus et Théâtre (10 postes réels validés)</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Tests automatisés</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">2595</div>
+        </div>
+        <p class="stat-desc">Tests xUnit sur Core, Stream, Host et Installateur</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Thèmes</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">17</div>
+        </div>
+        <p class="stat-desc">Même gamme de thèmes portée sur ce portfolio</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Distribution</span>
+          <span class="voyant voyant-amber" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">0.6</div>
+        </div>
+        <p class="stat-desc">Installateurs .exe autonomes &amp; version portable</p>
+      </article>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="sjer-fonctions-title">
+      <h2 id="sjer-fonctions-title">Architecture technique et fonctionnalités</h2>
+      <div class="host-specs-grid" style="margin: 0">
+        <div class="spec-item">
+          <span class="spec-key">Socle applicatif</span>
+          <span class="spec-val">C# / .NET 10, interface WPF, bibliothèque de rendu natif Direct3D 11 / Direct2D (<code>sjer_rendu.dll</code>), logique pure isolée dans <code>SuperviseurJer.Core</code>.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Flux vidéo &amp; isolation</span>
+          <span class="spec-val">Protocole <span lang="en">GameStream</span> (serveur Apollo côté poste, client natif <code>moonlight-common-c</code> + FFmpeg D3D11VA côté régie) avec un processus worker isolé par poste.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Agent &amp; pilotage de parc</span>
+          <span class="spec-val">Service Windows <code>SuperviseurJerAgent</code> (TCP 47950) : Survol/Contrôle, mode immersif, verrouillage, Wake-on-LAN, extinction, écran virtuel et mise à jour des agents depuis la régie.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Maintenance automatisée</span>
+          <span class="spec-val">Installations et mises à jour Steam suivies sur les tuiles, mises à jour Windows silencieuses et pilotes graphiques NVIDIA, AMD et Intel.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="sjer-captures-title">
+      <h2 id="sjer-captures-title">Aperçu de l'interface et schéma d'architecture</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--muted)">
+        Cliquez sur un visuel pour l'agrandir dans la visionneuse (clavier : Échap pour fermer, flèches gauche et droite). La capture utilise des adresses de test réservées à la documentation (RFC 5737).
+      </p>
+      <div class="captures-gallery-grid">
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/superviseur-jer-mosaique.webp" data-gallery-alt="Interface de Superviseur JER en mode mosaïque sur 3 postes de test avec barre d'actions de régie" data-gallery-caption="Interface Superviseur JER : mosaïque multi-postes (IP de test RFC 5737), sélecteur Survol/Contrôle, cadence 30/60/144 i/s et actions de régie" aria-haspopup="dialog" aria-label="Agrandir : Interface Superviseur JER en mosaïque">
+            <img src="assets/img/projets/vignettes/superviseur-jer-mosaique.webp" srcset="assets/img/projets/vignettes/superviseur-jer-mosaique-400.webp 400w, assets/img/projets/vignettes/superviseur-jer-mosaique.webp 720w, assets/img/projets/superviseur-jer-mosaique.webp 1600w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Interface de Superviseur JER en mode mosaïque sur 3 postes de test avec barre d'actions de régie" width="1600" height="1000" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Interface Superviseur JER : mosaïque, modes Survol/Contrôle et commandes</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/superviseur-jer-architecture.webp" data-gallery-alt="Schéma d'architecture de Superviseur JER reliant le PC de régie WPF et Direct3D 11 aux postes via GameStream et l'agent Windows" data-gallery-caption="Architecture de Superviseur JER : PC de régie (WPF, D3D11, workers isolés) relié aux 1 à 12 postes (Apollo GameStream et service Windows TCP 47950)" aria-haspopup="dialog" aria-label="Agrandir : Architecture technique de Superviseur JER">
+            <img src="assets/img/projets/vignettes/superviseur-jer-architecture.webp" srcset="assets/img/projets/vignettes/superviseur-jer-architecture-400.webp 400w, assets/img/projets/vignettes/superviseur-jer-architecture.webp 720w, assets/img/projets/superviseur-jer-architecture.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Schéma d'architecture de Superviseur JER reliant le PC de régie WPF et Direct3D 11 aux postes via GameStream et l'agent Windows" width="1400" height="820" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Schéma d'architecture : régie, workers isolés, GameStream et agent</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="Visionneuse de captures d'écran">
+    <div class="viewer-inner">
+      <div class="viewer-header">
+        <span id="viewer-counter" class="viewer-counter">1 / 2</span>
+        <button type="button" class="viewer-close-btn" data-viewer-close aria-label="Fermer la visionneuse (Échap)">
+          <span>Fermer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-nav-btn" data-viewer-prev aria-label="Image précédente (Flèche gauche)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="viewer-image-wrap">
+          <img id="viewer-img" src="assets/img/projets/superviseur-jer-mosaique.webp" alt="Agrandissement de capture" loading="lazy" decoding="async">
+          <p id="viewer-caption" class="viewer-caption-text"></p>
+        </div>
+        <button type="button" class="viewer-nav-btn" data-viewer-next aria-label="Image suivante (Flèche droite)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <span>Réalisé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés) ; contenu relu et validé par Léni.</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : partiellement conforme</a>
+  </footer>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>

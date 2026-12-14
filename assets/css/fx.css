@@ -43,10 +43,11 @@
   right: 0;
   height: 2px;
   z-index: 900;
-  transform: scaleX(0);
+  transform: translate3d(0, 0, 0) scaleX(0);
   transform-origin: 0 50%;
+  will-change: transform;
+  contain: strict;
   background: linear-gradient(90deg, var(--accent, #4FB3C9), var(--accent-end, var(--accent, #4FB3C9)));
-  box-shadow: 0 0 8px var(--accent, #4FB3C9);
   pointer-events: none;
 }
 
@@ -55,18 +56,18 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
   min-width: 44px;
   justify-content: center;
   margin-left: auto;
-  padding: 0 12px;
+  padding: 0 9px;
   border: 1px solid var(--border, #2A2F36);
   border-radius: 6px;
   background: var(--surface, #1C2026);
   color: var(--muted, #A7AEB6);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   white-space: nowrap;
   transition: border-color .2s, color .2s;
 }
@@ -253,7 +254,7 @@
 /* Case « Animations » décochée (fx-topologie.js) : flux figés, paquets retirés */
 .fx-topo-arret .fx-topo-flux { animation: none; }
 .fx-topo-arret .fx-topo-paquet { display: none; }
-.fx-topo-paquet { fill: var(--accent-end, var(--accent, #4FB3C9)); filter: drop-shadow(0 0 4px var(--accent, #4FB3C9)); }
+.fx-topo-paquet { fill: var(--accent-end, var(--accent, #4FB3C9)); }
 .fx-topo-noeud rect { fill: var(--surface, #1C2026); stroke: var(--border, #2A2F36); }
 .fx-topo-serveur rect, .fx-topo-poste rect { stroke: var(--accent, #4FB3C9); }
 .fx-topo-nuage rect { stroke-dasharray: 4 4; }

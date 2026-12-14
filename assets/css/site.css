@@ -134,52 +134,72 @@ main figcaption a:not(.btn) {
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
+  padding: 10px 0;
   position: sticky;
   top: 0;
   z-index: 100;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  contain: layout style;
 }
 
 .topbar-inner {
-  max-width: 1340px;
+  max-width: 1120px;
   margin: 0 auto;
+  padding: 0 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
+  gap: 8px 10px;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 18px;
+  flex: 0 0 auto;
+  gap: 8px 12px;
 }
 
 .host-badge {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 4px 10px;
-  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .topbar-nav {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
-/* Sous 1330 px le menu complet occupe sa propre ligne dès le premier affichage (le bouton de recherche a sa place réservée dans le HTML, la barre ne saute plus) */
-@media (min-width: 761px) and (max-width: 1329px) {
+/* Bureau : liens centrés entre le badge à gauche et le bouton Rechercher aligné sur le bord droit du contenu */
+@media (min-width: 1061px) {
+  .topbar-nav > :first-child {
+    margin-left: auto;
+  }
+  .topbar-nav .fx-palette-bouton {
+    margin-left: auto;
+  }
+}
+
+/* Entre 769 px et 1060 px le menu complet occupe sa propre ligne centrée dès le premier affichage (sans saut) */
+@media (min-width: 769px) and (max-width: 1060px) {
   .topbar-nav:has(> :nth-child(8)) {
     flex-basis: 100%;
+  }
+  .topbar-nav .fx-palette-bouton {
+    margin-left: 0;
   }
 }
 
@@ -190,12 +210,12 @@ main figcaption a:not(.btn) {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 8px;
   border-radius: 4px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
   position: relative;
@@ -238,7 +258,7 @@ main figcaption a:not(.btn) {
    ========================================================================== */
 
 .dashboard-container {
-  max-width: 1340px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 24px 16px 64px;
   display: flex;
@@ -247,19 +267,62 @@ main figcaption a:not(.btn) {
 }
 
 /* Translucide sans flou : backdrop-filter sur de grands panneaux au-dessus d'un fond animé faisait ramer le défilement.
-   Pas d'inclinaison 3D sur les panneaux (seulement sur les tuiles .stat-tile). */
+   contain: layout style limite les recalculs au panneau, sans transition box-shadow lourde au survol pendant le scroll. */
 .panel {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 18px;
   position: relative;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  contain: layout style;
+  transition: border-color 0.2s ease;
 }
 
 .panel:hover {
   border-color: var(--accent);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Contour réactif au survol de la souris (effet spotlight sur la bordure de la carte survolée uniquement) */
+.panel::before,
+.stat-tile::before,
+.veille-card::before,
+.capture-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(240px circle at var(--mx, -300px) var(--my, -300px), var(--accent), color-mix(in srgb, var(--accent-end, var(--accent)) 45%, transparent) 45%, transparent 72%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.2s ease;
+}
+
+.panel.is-spot::before,
+.stat-tile.is-spot::before,
+.veille-card.is-spot::before,
+.capture-card.is-spot::before {
+  opacity: 1;
+}
+
+html[data-theme="contraste-eleve"] .panel::before,
+html[data-theme="contraste-eleve"] .stat-tile::before,
+html[data-theme="contraste-eleve"] .veille-card::before,
+html[data-theme="contraste-eleve"] .capture-card::before {
+  display: none;
+}
+
+.veille-card {
+  position: relative;
+}
+
+.capture-card {
+  position: relative;
 }
 
 
@@ -302,13 +365,26 @@ main figcaption a:not(.btn) {
   flex: none;
 }
 
-/* État écrit sous la pastille (la couleur seule ne suffit pas : daltonisme, contraste forcé) */
+/* État aligné horizontalement avec la pastille (la couleur seule ne suffit pas : daltonisme, contraste forcé) */
+.etat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
 .etat-texte {
-  display: block;
-  margin-top: 4px;
+  display: inline;
+  margin-top: 0;
   font-size: 12px;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--muted);
+  color: var(--text);
+  white-space: nowrap;
 }
 
 .voyant-green {
@@ -329,6 +405,11 @@ main figcaption a:not(.btn) {
 .voyant-red {
   background: var(--danger);
   box-shadow: 0 0 8px var(--danger);
+}
+
+.voyant-muted {
+  background: var(--muted);
+  box-shadow: none;
 }
 
 /* ==========================================================================
@@ -468,7 +549,7 @@ h1 {
 }
 
 .stat-tile {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 16px 18px;
@@ -477,14 +558,13 @@ h1 {
   justify-content: space-between;
   gap: 10px;
   position: relative;
-  transform-style: preserve-3d;
-  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: border-color 0.2s ease, transform 0.15s ease-out, box-shadow 0.2s ease;
+  contain: layout style;
+  transition: border-color 0.2s ease, transform 0.15s ease-out;
 }
 
 .stat-tile:hover {
   border-color: var(--accent);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
 .stat-top {
@@ -746,6 +826,49 @@ h1 {
 
 .projects-table tbody tr:hover td {
   background: var(--surface-2);
+}
+
+.projects-table td:first-child {
+  white-space: nowrap;
+}
+
+.projects-table td:last-child {
+  white-space: nowrap;
+}
+
+.projects-table td:last-child .btn {
+  white-space: nowrap;
+}
+
+/* Barre de retour cohérente en tête des sous-pages */
+.subpage-back-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.btn-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-back-home:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateX(-2px);
 }
 
 .project-name-cell {
@@ -1210,8 +1333,8 @@ h1 {
 .capture-btn img {
   width: 100%;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: left top;
+  object-fit: contain;
+  object-position: center;
   background: var(--surface);
   display: block;
 }
@@ -1431,6 +1554,7 @@ dialog.image-viewer::backdrop {
   letter-spacing: -0.02em;
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
+  contain: layout style;
 }
 
 .incident-card {
@@ -1467,11 +1591,10 @@ html:not(.js) .stat-histogram .hist-bar {
 /* L'état initial n'est masqué QUE si JS est actif */
 .js .animate-on-scroll {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate3d(0, 8px, 0);
   transition: opacity 0.25s ease,
               transform 0.25s ease,
-              border-color 0.2s ease,
-              box-shadow 0.2s ease;
+              border-color 0.2s ease;
 }
 
 .js .animate-on-scroll.is-visible {
@@ -1494,17 +1617,17 @@ html:not(.js) .stat-histogram .hist-bar {
   height: 2px;
   background: linear-gradient(90deg, transparent 5%, var(--accent) 50%, transparent 95%);
   opacity: 0;
-  box-shadow: 0 0 8px var(--accent);
   pointer-events: none;
   z-index: 10;
+  will-change: transform, opacity;
   animation: radar-sweep 6s infinite linear;
 }
 
 @keyframes radar-sweep {
-  0% { transform: translateY(0); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
   10% { opacity: 0.32; }
   85% { opacity: 0.32; }
-  100% { transform: translateY(var(--radar-h, 400px)); opacity: 0; }
+  100% { transform: translate3d(0, var(--radar-h, 400px), 0); opacity: 0; }
 }
 
 /* Bouton flottant Retour en haut */
@@ -1568,10 +1691,15 @@ html:not(.js) .stat-histogram .hist-bar {
     transform: none !important;
   }
   .radar-scan-line,
-  .btn-ripple {
+  .btn-ripple,
+  .panel::before,
+  .stat-tile::before,
+  .veille-card::before,
+  .capture-card::before {
     display: none !important;
   }
   .back-to-top:hover,
+  .btn-back-home:hover,
   .theme-fab:hover {
     transform: none !important;
   }
@@ -1622,7 +1750,7 @@ html:not(.js) .stat-histogram .hist-bar {
    ========================================================================== */
 
 .site-footer {
-  max-width: 1340px;
+  max-width: 1120px;
   margin: 0 auto;
   /* En bas : la place des deux boutons ronds fixes (48 px à 20 px du bord), qui sinon couvrent le pied de page */
   padding: 20px 16px 84px;
@@ -1750,16 +1878,23 @@ html:not(.js) .stat-histogram .hist-bar {
 }
 
 /* Barre du haut sur téléphone : une ligne qui défile au lieu de colonnes écrasées */
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .topbar {
     position: static;
+    transform: none;
+    will-change: auto;
   }
   .topbar .topbar-nav {
     display: flex;
     flex-wrap: nowrap;
+    justify-content: flex-start;
     overflow-x: auto;
     max-width: 100%;
     scrollbar-width: none;
+  }
+  .topbar .topbar-nav > :first-child,
+  .topbar .topbar-nav .fx-palette-bouton {
+    margin-left: 0;
   }
   .topbar .topbar-nav .nav-btn {
     flex: none;
@@ -2172,6 +2307,7 @@ section[id] {
   .btn-ripple,
   .radar-scan-line,
   .topbar,
+  .subpage-back-bar,
   .btn-group,
   .projects-table th:last-child,
   .projects-table td:last-child {

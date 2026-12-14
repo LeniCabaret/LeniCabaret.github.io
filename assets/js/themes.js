@@ -75,9 +75,10 @@
   var CLE_STOCKAGE_ANIM = 'portfolio-animations';
   // Lecture facilitée (police plus lisible, espacements plus larges) : classe html.lecture-facilitee
   var CLE_STOCKAGE_LECTURE = 'portfolio-lecture';
-  // Fond animé au choix, indépendant du thème (« theme » = celui du thème) : géré par fond-worker.js
+  // Fond animé au choix, indépendant du thème (« nimbra » par défaut = aurore boréale douce, halos, grille fine, étoiles) : géré par fond-worker.js
   var CLE_STOCKAGE_FOND = 'portfolio-fond';
   var STYLES_FOND = [
+    { id: 'nimbra', nom: 'Aurore (Nimbra)' },
     { id: 'theme', nom: 'Selon le thème' },
     { id: 'orbes', nom: 'Orbes lumineux' },
     { id: 'constellation', nom: 'Constellation' },
@@ -85,11 +86,11 @@
     { id: 'points', nom: 'Houle de points' },
     { id: 'aucun', nom: 'Aucun (fond uni)' }
   ];
-  var styleFond = 'theme';
+  var styleFond = 'nimbra';
   try {
     var fondStocke = window.localStorage.getItem(CLE_STOCKAGE_FOND);
     if (STYLES_FOND.some(function (f) { return f.id === fondStocke; })) styleFond = fondStocke;
-  } catch (errFond) { /* stockage inaccessible : fond du thème */ }
+  } catch (errFond) { /* stockage inaccessible : fond Aurore / Nimbra */ }
   var themeActif = 'sombre';
   var animationsAutorisees = true;
 
@@ -214,22 +215,23 @@
   var estAnime = false;
   var erreursSignalees = {};
 
-  // Suivi de la position de la souris et du défilement pour la parallaxe
+  // Suivi souris léger (uniquement utile pour le style « constellation » ; aucun écouteur scroll vers le worker)
   var sourisX = 0;
   var sourisY = 0;
-  var defilementY = 0;
+  var dernierEnvoiSouris = 0;
 
   function planifierParallaxeWorker() {
-    if (!modeWorker || !workerFond) return;
+    if (!modeWorker || !workerFond || styleFond !== 'constellation') return;
     if (rAFParallaxe === null && typeof window !== 'undefined' && window.requestAnimationFrame) {
-      rAFParallaxe = window.requestAnimationFrame(function () {
+      rAFParallaxe = window.requestAnimationFrame(function (now) {
         rAFParallaxe = null;
-        if (workerFond) {
+        if (workerFond && styleFond === 'constellation' && (now - dernierEnvoiSouris >= 60)) {
+          dernierEnvoiSouris = now;
           workerFond.postMessage({
             type: 'parallaxe',
             sourisX: sourisX,
             sourisY: sourisY,
-            defilementY: defilementY
+            defilementY: 0
           });
         }
       });
@@ -238,13 +240,9 @@
 
   if (typeof window !== 'undefined') {
     window.addEventListener('mousemove', function (e) {
+      if (styleFond !== 'constellation') return;
       sourisX = e.clientX;
       sourisY = e.clientY;
-      planifierParallaxeWorker();
-    }, { passive: true });
-
-    window.addEventListener('scroll', function () {
-      defilementY = window.scrollY || window.pageYOffset || 0;
       planifierParallaxeWorker();
     }, { passive: true });
   }
@@ -1084,24 +1082,44 @@
   // ------------------------------------------------------------------------
   // 6. Boucle d'animation — REPLI SUR LE FIL PRINCIPAL (20 i/s au plus)
   // ------------------------------------------------------------------------
-  function dessinerImageRepli(t, forcerImageUnique) {
+  function dessinerNimbraRepli(ctx, w, h, t) {
+    var pal = PALETTES[themeActif] || PALETTES['sombre'];
+    if (themeActif === 'contraste-eleve') {
+      dessinerStatiqueUni(ctx, w, h, '#000000');
+      return;
+    }
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+    var rgbBg = hexVersRgb(pal.bg);
+    var clair = (0.2126 * rgbBg.r + 0.7152 * rgbBg.g + 0.0722 * rgbBg.b) > 150;
+    var kAlpha = clair ? 0.55 : 1.0;
+    var halos = [
+      { x: 0.22, y: 0.18, r: 0.45, c: '#6B4DFF', a: 0.28 * kAlpha, p: 0 },
+      { x: 0.78, y: 0.18, r: 0.40, c: '#3FA9FF', a: 0.22 * kAlpha, p: 1.6 },
+      { x: 0.72, y: 0.68, r: 0.42, c: '#FF4FA0', a: 0.20 * kAlpha, p: 3.1 }
+    ];
+    var base = Math.max(w, h);
+    for (var i = 0; i < halos.length; i++) {
+      var hl = halos[i];
+      var cx = (hl.x + 0.08 * Math.sin(t * 0.12 + hl.p)) * w;
+      var cy = (hl.y + 0.07 * Math.cos(t * 0.1 + hl.p)) * h;
+      var rgb = hexVersRgb(hl.c);
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, hl.r * base);
+      g.addColorStop(0, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',' + hl.a + ')');
+      g.addColorStop(1, 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  function dessinerImageRepli(t) {
     if (!ctxFond || largeurVue <= 0 || hauteurVue <= 0) return;
 
-    var paralX = 0;
-    var paralY = 0;
-    if (!aReducedMotion() && animationsAutorisees && !forcerImageUnique) {
-      paralX = (sourisX / Math.max(1, largeurVue) - 0.5) * 14;
-      paralY = (sourisY / Math.max(1, hauteurVue) - 0.5) * 14 + (defilementY * 0.04) % 30;
-    }
-
-    var dessinateur = DESSINATEURS[themeActif] || DESSINATEURS['sombre'];
+    var dessinateur = (themeActif === 'contraste-eleve')
+      ? DESSINATEURS['contraste-eleve']
+      : (styleFond === 'nimbra' ? dessinerNimbraRepli : (DESSINATEURS[themeActif] || DESSINATEURS['sombre']));
     try {
-      ctxFond.save();
-      if (paralX !== 0 || paralY !== 0) {
-        ctxFond.translate(paralX, paralY);
-      }
       dessinateur(ctxFond, largeurVue, hauteurVue, t);
-      ctxFond.restore();
     } catch (err) {
       if (!erreursSignalees[themeActif]) {
         erreursSignalees[themeActif] = true;
@@ -1158,11 +1176,68 @@
   }
 
   // ------------------------------------------------------------------------
+  // 4.2 Halo radial doux suivant la souris (couche GPU translate3d, zéro repaint au scroll)
+  // ------------------------------------------------------------------------
+  var haloEl = null;
+  var haloRaf = null;
+  var haloX = -9999;
+  var haloY = -9999;
+  var haloActif = false;
+
+  function haloAutorise() {
+    return animationsAutorisees && !aReducedMotion() && themeActif !== 'contraste-eleve';
+  }
+
+  function actualiserHaloVisibilite() {
+    if (!haloEl) return;
+    if (!haloAutorise()) {
+      haloActif = false;
+      haloEl.classList.remove('is-active');
+    }
+  }
+
+  function initialiserHaloSouris() {
+    if (typeof document === 'undefined' || !document.body || haloEl) return;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+    haloEl = document.createElement('div');
+    haloEl.id = 'fx-cursor-halo';
+    haloEl.className = 'fx-cursor-halo';
+    haloEl.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(haloEl, document.body.firstChild);
+
+    function appliquerPosition() {
+      haloRaf = null;
+      if (!haloEl || !haloAutorise()) return;
+      haloEl.style.transform = 'translate3d(' + haloX + 'px,' + haloY + 'px,0)';
+      if (!haloActif) {
+        haloActif = true;
+        haloEl.classList.add('is-active');
+      }
+    }
+
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || !haloAutorise()) return;
+      haloX = e.clientX;
+      haloY = e.clientY;
+      if (haloRaf === null) {
+        haloRaf = window.requestAnimationFrame(appliquerPosition);
+      }
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', function () {
+      if (!haloEl) return;
+      haloActif = false;
+      haloEl.classList.remove('is-active');
+    });
+  }
+
+  // ------------------------------------------------------------------------
   // 7. Contrôle du panneau de configuration d'affichage et sélecteurs DOM
   // ------------------------------------------------------------------------
   function changerEtatAnimations(val) {
     animationsAutorisees = !!val;
     enregistrerAnimations(animationsAutorisees);
+    actualiserHaloVisibilite();
 
     var animToggle = (typeof document !== 'undefined') ? document.getElementById('theme-anim-toggle') : null;
     if (animToggle && animToggle.checked !== animationsAutorisees) {
@@ -1390,6 +1465,7 @@
 
     actualiserCurseursCSS(id);
     actualiserSelecteurs();
+    actualiserHaloVisibilite();
 
     if (modeWorker && workerFond) {
       workerFond.postMessage({
@@ -1429,6 +1505,7 @@
 
   function surChargementDOM() {
     initialiserMoteurFond();
+    initialiserHaloSouris();
     actualiserSelecteurs();
     initialiserPanneauThemes();
     if (!modeWorker) {
@@ -1464,7 +1541,14 @@
   }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', redimensionnerCanvas);
+    var minuterieRedim = null;
+    window.addEventListener('resize', function () {
+      if (minuterieRedim !== null) window.clearTimeout(minuterieRedim);
+      minuterieRedim = window.setTimeout(function () {
+        minuterieRedim = null;
+        redimensionnerCanvas();
+      }, 120);
+    }, { passive: true });
 
     // Écoute des changements de réglage système prefers-reduced-motion
     if (mediaReducedMotion) {

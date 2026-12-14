@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E6 MicroTech · Pare-feu FortiGate · Léni Cabaret</title>
+  <meta name="description" content="Projet d'équipe E6 MicroTech (PME de 50 salariés) : pare-feu FortiGate 100D MT-FW01, 11 VLAN, politique tout bloquer par défaut, puis AD/GPO et PowerShell.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/e6-microtech.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="E6 MicroTech · Pare-feu FortiGate · Léni Cabaret">
+  <meta property="og:description" content="Projet d'équipe E6 MicroTech (PME de 50 salariés) : pare-feu FortiGate 100D MT-FW01, 11 VLAN, politique tout bloquer par défaut, puis AD/GPO et PowerShell.">
+  <meta property="og:url" content="https://lenicabaret.github.io/e6-microtech.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · projet MicroTech</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="index.html#alternance" class="nav-btn">Alternance</a>
+        <a href="index.html#projets" class="nav-btn active">Projets</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#competences" class="nav-btn">Compétences</a>
+        <a href="index.html#parcours" class="nav-btn">Parcours</a>
+        <a href="index.html#veille" class="nav-btn">Veille</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container" tabindex="-1">
+    <nav class="subpage-back-bar" aria-label="Retour">
+      <a href="index.html" class="btn-back-home">&larr; Retour à l'accueil</a>
+    </nav>
+
+    <!-- En-tête du projet -->
+    <section class="panel project-page-header" aria-labelledby="microtech-title">
+      <div class="hero-header">
+        <div class="hero-identity">
+          <div class="project-meta-bar">
+            <span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">En cours</span></span>
+            <span class="badge-outline">Équipe de 4 étudiants</span>
+            <span>Épreuve E6 · BTS SIO SISR</span>
+          </div>
+          <h1 id="microtech-title">E6 MicroTech · Pare-feu MT-FW01</h1>
+          <p class="subtitle">Segmentation par VLAN et filtrage « tout bloquer par défaut » sur FortiGate 100D pour une PME fictive de 50 salariés</p>
+        </div>
+        <div class="btn-group">
+          <a href="index.html#projets" class="btn btn-secondary">Tous les projets</a>
+          <a href="e5.html" class="btn btn-secondary">Tableau de synthèse E5</a>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px">
+        <h2 style="font-size: 16px; margin: 0 0 8px; color: var(--accent)">Contexte et rôle dans l'équipe</h2>
+        <p style="margin: 0 0 10px; color: var(--text)">
+          MicroTech est le projet d'infrastructure E6 mené en équipe de 4 étudiants pour une PME fictive de 50 salariés. Mon rôle porte d'abord sur le déploiement et le cloisonnement du pare-feu principal <strong>FortiGate 100D (MT-FW01)</strong> relié en trunk au commutateur Cisco 2960-XR, puis sur la partie Active Directory, GPO et automatisation PowerShell.
+        </p>
+        <p style="margin: 0; font-size: 14px; color: var(--muted)">
+          <strong>Outils &amp; technologies :</strong> FortiGate 100D, 11 VLAN sur 802.1Q, DHCP, commutateur Cisco 2960-XR, suivi de configuration sous Git.
+        </p>
+      </div>
+    </section>
+
+    <!-- Métriques clés -->
+    <section class="stats-grid" aria-label="Repères clés du projet E6 MicroTech">
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Segmentation</span>
+          <span class="voyant voyant-amber" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">11<span class="sr-only">&#160;</span><span class="stat-unit">VLAN</span></div>
+        </div>
+        <p class="stat-desc">Portés par le trunk TRUNK-MT-SW01 (port1)</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Pare-feu</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">100D</div>
+        </div>
+        <p class="stat-desc">FortiGate MT-FW01 · politique <span lang="en">Implicit Deny</span></p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Équipe</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">4</div>
+        </div>
+        <p class="stat-desc">Étudiants SISR · PME fictive de 50 salariés</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Plan d'adressage</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">10.60</div>
+        </div>
+        <p class="stat-desc">Sous-réseaux dédiés par métier, DMZ et administration</p>
+      </article>
+    </section>
+
+    <!-- Plan des VLAN configurés -->
+    <section class="panel project-section" aria-labelledby="vlan-title">
+      <h2 id="vlan-title">Plan des 11 VLAN sur MT-FW01 (trunk port1)</h2>
+      <p style="margin: 0; color: var(--text)">
+        Les 11 sous-interfaces VLAN sont rattachées à l'interface physique <code>TRUNK-MT-SW01 (port1)</code> vers le commutateur Cisco 2960-XR. Les VLAN utilisateurs sont regroupés dans la zone logique <code>ZN-USERS</code> afin de structurer le filtrage inter-VLAN. L'administration HTTPS et SSH du pare-feu n'est ouverte que sur le VLAN <code>IT-ADMIN</code>.
+      </p>
+      <div class="table-responsive">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th scope="col">VLAN / Interface</th>
+              <th scope="col">Zone / Rôle</th>
+              <th scope="col">Passerelle / Masque</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ADMINISTRATION (vl10-adm)</strong></td>
+              <td>Zone ZN-USERS · service administratif</td>
+              <td>10.60.10.1 / 255.255.255.192</td>
+            </tr>
+            <tr>
+              <td><strong>COMMERCIAL (vl20-com)</strong></td>
+              <td>Zone ZN-USERS · service commercial</td>
+              <td>10.60.20.1 / 255.255.255.224</td>
+            </tr>
+            <tr>
+              <td><strong>PRODUCTION (vl30-prod)</strong></td>
+              <td>Zone ZN-USERS · atelier / production</td>
+              <td>10.60.30.1 / 255.255.255.192</td>
+            </tr>
+            <tr>
+              <td><strong>LOGISTIQUE (vl40-log)</strong></td>
+              <td>Zone ZN-USERS · logistique</td>
+              <td>10.60.40.1 / 255.255.255.224</td>
+            </tr>
+            <tr>
+              <td><strong>SERVEURS (vl50-srv)</strong></td>
+              <td>Services internes de la PME</td>
+              <td>10.60.50.1 / 255.255.255.224</td>
+            </tr>
+            <tr>
+              <td><strong>BACKUP (vl60-bkp)</strong></td>
+              <td>Flux dédiés aux sauvegardes</td>
+              <td>10.60.60.1 / 255.255.255.240</td>
+            </tr>
+            <tr>
+              <td><strong>INVITES (vl70-inv)</strong></td>
+              <td>Accès isolé visiteurs</td>
+              <td>10.60.70.1 / 255.255.255.192</td>
+            </tr>
+            <tr>
+              <td><strong>PERIPHERIQUES (vl80-peri)</strong></td>
+              <td>Imprimantes et équipements réseau</td>
+              <td>10.60.80.1 / 255.255.255.224</td>
+            </tr>
+            <tr>
+              <td><strong>DMZ (vl90-dmz)</strong></td>
+              <td>Zone démilitarisée exposée</td>
+              <td>10.60.90.1 / 255.255.255.240</td>
+            </tr>
+            <tr>
+              <td><strong>MGMT-RESEAU (vl99-mgmt)</strong></td>
+              <td>Administration des équipements réseau</td>
+              <td>10.60.99.1 / 255.255.255.248</td>
+            </tr>
+            <tr>
+              <td><strong>IT-ADMIN (vl100-itadm)</strong></td>
+              <td>Zone ZN-USERS · administration (PING, HTTPS, SSH)</td>
+              <td>10.60.100.1 / 255.255.255.240</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Validation du filtrage et captures -->
+    <section class="panel project-section" aria-labelledby="captures-mt-title">
+      <h2 id="captures-mt-title">Politique « tout bloquer par défaut » et preuves de test</h2>
+      <p style="margin: 0; color: var(--text)">
+        La validation du cloisonnement du 16/10 a suivi une démarche progressive : vérification de la règle implicite de blocage total (<code>Implicit Deny</code>) par capture de paquets en CLI (<code>diagnose sniffer packet</code>) sans règle d'autorisation, puis ouverture temporaire de deux règles de test ICMP (<code>TEST-LAB-PING-100-10</code> et <code>TEST-LAB-PING-10-100</code>) entre <code>net-itadm</code> et <code>net-adm</code> avant suppression de ces règles de test.
+      </p>
+      <p style="margin: 0; font-size: 14px; color: var(--muted)">
+        Cliquez sur une capture pour l'agrandir dans la visionneuse (clavier : Échap pour fermer, flèches gauche et droite). Aucun identifiant de connexion n'apparaît sur les extraits.
+      </p>
+
+      <div class="captures-gallery-grid">
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/microtech-regles-extrait.webp" data-gallery-alt="Extrait des politiques du FortiGate pendant le test du 16/10 : deux règles ICMP temporaires et règle Implicit Deny" data-gallery-caption="Extrait des politiques FortiGate MT-FW01 (test du 16/10) : deux règles de test PING et règle Implicit Deny (règles de test supprimées ensuite)" aria-haspopup="dialog" aria-label="Agrandir : Extrait des politiques FortiGate MT-FW01">
+            <img src="assets/img/projets/microtech-regles-extrait-388.webp" srcset="assets/img/projets/microtech-regles-extrait-388.webp 388w, assets/img/projets/microtech-regles-extrait.webp 776w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Extrait des politiques du FortiGate pendant le test du 16/10 : deux règles ICMP temporaires et règle Implicit Deny" width="776" height="192" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Politiques FortiGate MT-FW01 : règles de test ICMP et Implicit Deny</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/microtech-interfaces-vlan.webp" data-gallery-alt="Interfaces des 11 VLAN sur le trunk TRUNK-MT-SW01 et zone ZN-USERS dans FortiGate" data-gallery-caption="Interfaces des 11 VLAN sur le trunk TRUNK-MT-SW01 (port1) et zone ZN-USERS sur MT-FW01" aria-haspopup="dialog" aria-label="Agrandir : Interfaces des 11 VLAN sur MT-FW01">
+            <img src="assets/img/projets/vignettes/microtech-interfaces-vlan.webp" srcset="assets/img/projets/vignettes/microtech-interfaces-vlan-400.webp 400w, assets/img/projets/vignettes/microtech-interfaces-vlan.webp 720w, assets/img/projets/microtech-interfaces-vlan.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Interfaces des 11 VLAN sur le trunk TRUNK-MT-SW01 et zone ZN-USERS dans FortiGate" width="1400" height="685" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">11 VLAN configurés sur TRUNK-MT-SW01 et zone ZN-USERS</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/microtech-sniffer-blocage.webp" data-gallery-alt="Capture CLI diagnose sniffer packet sur MT-FW01 montrant les requêtes ICMP entrantes bloquées sans réponse" data-gallery-caption="Vérification CLI (diagnose sniffer packet) sur MT-FW01 : 14 requêtes ICMP reçues sur vl100-itadm vers 10.60.10.10, aucune transmise" aria-haspopup="dialog" aria-label="Agrandir : Vérification CLI du blocage par défaut sur MT-FW01">
+            <img src="assets/img/projets/vignettes/microtech-sniffer-blocage.webp" srcset="assets/img/projets/vignettes/microtech-sniffer-blocage-400.webp 400w, assets/img/projets/vignettes/microtech-sniffer-blocage.webp 720w, assets/img/projets/microtech-sniffer-blocage.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Capture CLI diagnose sniffer packet sur MT-FW01 montrant les requêtes ICMP entrantes bloquées sans réponse" width="1400" height="760" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">CLI MT-FW01 : preuve du blocage inter-VLAN par défaut (diagnose sniffer)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Suite prévue -->
+    <section class="panel project-section" aria-labelledby="suite-mt-title">
+      <h2 id="suite-mt-title">Étapes suivantes du projet</h2>
+      <div class="host-specs-grid" style="margin: 0">
+        <div class="spec-item">
+          <span class="spec-key">Fait</span>
+          <span class="spec-val">Plan des 11 VLAN sur MT-FW01, trunk 802.1Q vers le Cisco 2960-XR, DHCP, validation du blocage par défaut et tests de connectivité ciblés.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">À venir</span>
+          <span class="spec-val">Règles de filtrage métier définitives par flux autorisés, puis déploiement Active Directory, stratégies de groupe (GPO) et scripts PowerShell d'administration.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="Visionneuse de captures d'écran">
+    <div class="viewer-inner">
+      <div class="viewer-header">
+        <span id="viewer-counter" class="viewer-counter">1 / 3</span>
+        <button type="button" class="viewer-close-btn" data-viewer-close aria-label="Fermer la visionneuse (Échap)">
+          <span>Fermer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-nav-btn" data-viewer-prev aria-label="Image précédente (Flèche gauche)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="viewer-image-wrap">
+          <img id="viewer-img" src="assets/img/projets/microtech-regles-extrait.webp" alt="Agrandissement de capture" loading="lazy" decoding="async">
+          <p id="viewer-caption" class="viewer-caption-text"></p>
+        </div>
+        <button type="button" class="viewer-nav-btn" data-viewer-next aria-label="Image suivante (Flèche droite)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <span>Réalisé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés) ; contenu relu et validé par Léni.</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : partiellement conforme</a>
+  </footer>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>

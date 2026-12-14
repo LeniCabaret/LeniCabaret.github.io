@@ -300,7 +300,7 @@
         <table class="projects-table">
           <thead>
             <tr>
-              <th scope="col" style="width: 64px">État</th>
+              <th scope="col" style="width: 132px">État</th>
               <th scope="col">Projet</th>
               <th scope="col">Contexte</th>
               <th scope="col">Outils &amp; Technologies</th>
@@ -310,7 +310,7 @@
           <tbody>
             <!-- Mini-SI Albatros -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="etat-texte">Terminé</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Mini-SI Albatros</span>
@@ -320,113 +320,112 @@
               <td>Projet seul (01/09/26 au 09/10/26) · PME fictive de 50 postes</td>
               <td>Active Directory, GPO, Docker, GLPI, Squid, Zabbix 7, Loki, Grafana, restic, MinIO</td>
               <td>
-                <a href="mini-si-albatros.html" class="btn btn-secondary">Consulter le dossier projet &rarr;</a>
+                <a href="mini-si-albatros.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Mini-SI Albatros)</span></a>
               </td>
             </tr>
 
             <!-- E6 MicroTech -->
             <tr>
-              <td><span class="voyant voyant-amber" aria-hidden="true" title="En cours"></span><span class="etat-texte">En cours</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">En cours</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">E6 MicroTech : pare-feu d'une PME fictive de 50 salariés</span>
                   <span class="tag-tools">FortiGate MT-FW01 · 11 VLAN · Politique « tout bloquer par défaut »</span>
-                  <img src="assets/img/projets/microtech-regles-extrait.webp" srcset="assets/img/projets/microtech-regles-extrait-388.webp 388w, assets/img/projets/microtech-regles-extrait.webp 776w" sizes="(max-width: 940px) calc(100vw - 116px), 320px" alt="Politiques du FortiGate pendant le test du 16/10 : deux règles de test acceptent le ping, tout le reste est refusé (règles de test supprimées ensuite)" class="project-preview-thumb" width="776" height="192" loading="lazy" decoding="async">
                 </div>
               </td>
               <td>Projet d'équipe de 4 étudiants, en cours · Mon rôle : pare-feu MT-FW01, puis PowerShell, AD et GPO</td>
               <td>FortiGate 100D, VLAN, DHCP, Cisco 2960-XR, Git</td>
               <td>
-                <a href="assets/img/projets/microtech-regles-extrait.webp" target="_blank" rel="noopener" class="btn btn-secondary">Agrandir l'extrait des règles &rarr;<span class="sr-only"> (nouvel onglet)</span></a>
+                <a href="e6-microtech.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (E6 MicroTech)</span></a>
               </td>
             </tr>
 
             <!-- Cyberattaque Sony Pictures -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="etat-texte">Terminé</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Analyse de la cyberattaque de Sony Pictures</span>
-                  <span class="tag-tools">Chaîne d'attaque en 6 étapes · Perspective RSSI</span>
+                  <span class="tag-tools">Chaîne d'attaque en 6 étapes · Perspective RSSI · PDF 9 pages</span>
                 </div>
               </td>
               <td>Formation BTS SIO (juin 2026) · Rapport technique et soutenance</td>
               <td>Rapport d'analyse de 9 pages, présentation de 15 minutes</td>
               <td>
-                <a href="assets/docs/analyse-attaque-sony-pictures-2014.pdf" target="_blank" rel="noopener" class="btn btn-secondary">Consulter le PDF (9 pages, 133 Ko) &rarr;<span class="sr-only"> (nouvel onglet)</span></a>
+                <a href="analyse-sony-pictures.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Analyse de la cyberattaque de Sony Pictures)</span></a>
               </td>
             </tr>
 
             <!-- Domaine Windows avec GLPI et LDAP -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="etat-texte">Terminé</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Domaine Windows avec GLPI et LDAP</span>
-                  <span class="tag-tools">Interconnexion annuaire et gestionnaire de tickets</span>
+                  <span class="tag-tools">Interconnexion annuaire LDAPS (port 636) et gestionnaire de tickets</span>
                 </div>
               </td>
               <td>Formation BTS SIO (01/01/26 au 31/03/26)</td>
               <td>Windows Server 2025, Active Directory, DHCP, DNS, Ubuntu Server, GLPI, LDAP</td>
               <td>
-                <a href="e5.html#r-ad" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (Domaine Windows avec GLPI et LDAP)</span></a>
+                <a href="domaine-windows-glpi.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Domaine Windows avec GLPI et LDAP)</span></a>
               </td>
             </tr>
 
             <!-- pfSense entre deux sous-réseaux -->
             <tr>
-              <td><span class="voyant voyant-blue" aria-hidden="true" title="Terminé"></span><span class="etat-texte">Terminé</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">pfSense entre deux sous-réseaux</span>
-                  <span class="tag-tools">Segmentation réseau et filtrage des flux</span>
+                  <span class="tag-tools">Segmentation réseau LAN1 / LAN2 et filtrage des flux</span>
                 </div>
               </td>
               <td>Formation BTS SIO (01/01/26 au 28/02/26)</td>
               <td>pfSense, Debian, Windows Server, DNS, DHCP, routage statique</td>
               <td>
-                <a href="e5.html#r-pfsense" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (pfSense entre deux sous-réseaux)</span></a>
+                <a href="pfsense-sous-reseaux.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (pfSense entre deux sous-réseaux)</span></a>
               </td>
             </tr>
 
             <!-- Superviseur JER -->
             <tr>
-              <td><span class="voyant voyant-amber" aria-hidden="true" title="Bêta 0.6"></span><span class="etat-texte">Bêta 0.6</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">Bêta 0.6</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Superviseur JER</span>
-                  <span class="tag-tools">Pilotage régie pour espaces publics numériques</span>
+                  <span class="tag-tools">Pilotage régie pour espaces publics numériques (1 à 12 postes)</span>
                 </div>
               </td>
               <td>Projet personnel &amp; bénévolat (bêta 0.6) · EPN Bretagne Porte de Loire Communauté</td>
-              <td>C#, .NET, WinForms, tests automatisés, installateur &amp; version portable</td>
+              <td>C#, .NET, WPF, Direct3D 11, tests automatisés, installateur &amp; version portable</td>
               <td>
-                <a href="e5.html#r-superviseur" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (Superviseur JER)</span></a>
+                <a href="superviseur-jer.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Superviseur JER)</span></a>
               </td>
             </tr>
 
             <!-- Parsec Multiview -->
             <tr>
-              <td><span class="voyant voyant-green" aria-hidden="true" title="Actif"></span><span class="etat-texte">Actif</span></td>
+              <td><span class="etat-badge"><span class="voyant voyant-muted" aria-hidden="true"></span><span class="etat-texte">Supplanté</span></span></td>
               <td>
                 <div class="project-name-cell">
                   <span class="project-title">Parsec Multiview</span>
-                  <span class="tag-tools">Supervision multi-postes simultanée</span>
+                  <span class="tag-tools">Supplanté par Superviseur JER · Ancienne supervision multi-postes</span>
                 </div>
               </td>
-              <td>Projet personnel &amp; outillage helpdesk</td>
+              <td>Projet personnel &amp; outillage helpdesk (remplacé par Superviseur JER)</td>
               <td>PowerShell, WinForms, API Win32</td>
               <td>
-                <a href="e5.html#r-parsec" class="btn btn-secondary">Voir dans la matrice E5 &rarr;<span class="sr-only"> (Parsec Multiview)</span></a>
+                <a href="parsec-multiview.html" class="btn btn-secondary">Consulter le projet &rarr;<span class="sr-only"> (Parsec Multiview)</span></a>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="etat-legende" aria-hidden="true">
-        <span><span class="voyant voyant-green"></span> Actif</span>
-        <span><span class="voyant voyant-amber"></span> En cours ou en bêta</span>
         <span><span class="voyant voyant-blue"></span> Terminé</span>
+        <span><span class="voyant voyant-amber"></span> En cours ou en bêta</span>
+        <span><span class="voyant voyant-muted"></span> Supplanté (remplacé par Superviseur JER)</span>
       </p>
       <p class="mention-ia">Projets personnels et portfolio : développés avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés). Je définis le besoin, je relis, je teste et je reste responsable de chaque choix.</p>
     </section>
@@ -849,8 +848,8 @@
             J'anime les sessions de jeu en réseau des espaces publics numériques de Bretagne Porte de Loire Communauté. J'y apprends à rendre la technique compréhensible pour tous les publics. Quand un besoin revenait à chaque session, j'ai construit l'outil qui manquait.
           </p>
           <div class="btn-group">
-            <a href="e5.html#r-superviseur" class="btn btn-secondary">Superviseur JER dans le tableau E5</a>
-            <a href="e5.html#r-parsec" class="btn btn-secondary">Parsec Multiview dans le tableau E5</a>
+            <a href="superviseur-jer.html" class="btn btn-secondary">Découvrir Superviseur JER</a>
+            <a href="parsec-multiview.html" class="btn btn-secondary">Ancien outil Parsec Multiview</a>
           </div>
         </div>
         <div class="host-specs-grid" style="margin: 0">

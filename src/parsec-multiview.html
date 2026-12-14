@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parsec Multiview · Outil PowerShell (supplanté) · Léni Cabaret</title>
+  <meta name="description" content="Parsec Multiview : outil PowerShell / WinForms / Win32 de supervision de 4 postes simultanés (1re année BTS SIO), désormais supplanté par Superviseur JER.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/parsec-multiview.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="Parsec Multiview · Outil PowerShell (supplanté) · Léni Cabaret">
+  <meta property="og:description" content="Parsec Multiview : outil PowerShell / WinForms / Win32 de supervision de 4 postes simultanés (1re année BTS SIO), désormais supplanté par Superviseur JER.">
+  <meta property="og:url" content="https://lenicabaret.github.io/parsec-multiview.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · Parsec Multiview</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="index.html#alternance" class="nav-btn">Alternance</a>
+        <a href="index.html#projets" class="nav-btn active">Projets</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#competences" class="nav-btn">Compétences</a>
+        <a href="index.html#parcours" class="nav-btn">Parcours</a>
+        <a href="index.html#veille" class="nav-btn">Veille</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container" tabindex="-1">
+    <nav class="subpage-back-bar" aria-label="Retour">
+      <a href="index.html" class="btn-back-home">&larr; Retour à l'accueil</a>
+    </nav>
+
+    <section class="panel project-page-header" aria-labelledby="pmv-title">
+      <div class="hero-header">
+        <div class="hero-identity">
+          <div class="project-meta-bar">
+            <span class="etat-badge"><span class="voyant voyant-muted" aria-hidden="true"></span><span class="etat-texte">Supplanté par Superviseur JER</span></span>
+            <span class="badge-outline">Outillage PowerShell · 1<sup>re</sup> année</span>
+          </div>
+          <h1 id="pmv-title">Parsec Multiview</h1>
+          <p class="subtitle">Script PowerShell / WinForms de supervision simultanée de quatre postes distants — désormais remplacé par Superviseur JER</p>
+        </div>
+        <div class="btn-group">
+          <a href="superviseur-jer.html" class="btn btn-primary">Découvrir Superviseur JER &rarr;</a>
+          <a href="e5.html#r-parsec" class="btn btn-secondary">Voir dans la matrice E5</a>
+        </div>
+      </div>
+
+      <div class="incident-card" style="margin: 4px 0 0">
+        <h2 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 600; color: var(--text)">Statut : supplanté par Superviseur JER</h2>
+        <p>Cet outil PowerShell a répondu au premier besoin de supervision multi-écrans en 1<sup>re</sup> année, mais ses limites (4 postes maximum, dépendance aux fenêtres Parsec pilotées via Win32) ont conduit au développement complet de <a href="superviseur-jer.html">Superviseur JER</a> en C#/.NET natif.</p>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Repères clés de Parsec Multiview">
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Postes simultanés</span>
+          <span class="voyant voyant-muted" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">4</div>
+        </div>
+        <p class="stat-desc">Quatre instances Parsec disposées en 2×2</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Technologies</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">PS</div>
+        </div>
+        <p class="stat-desc">PowerShell, WinForms et appels API Win32</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Compétences E5</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">B1.2</div>
+        </div>
+        <p class="stat-desc">Assistance et mise à disposition de service (B1.5)</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Remplaçant</span>
+          <span class="voyant voyant-amber" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">JER</div>
+        </div>
+        <p class="stat-desc">Superviseur JER (1 à 12 postes en C#/.NET)</p>
+      </article>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="pmv-details-title">
+      <h2 id="pmv-details-title">Fonctionnement et modules réalisés</h2>
+      <p style="margin: 0; color: var(--text)">
+        Parsec Multiview lançait et supervisait jusqu'à quatre sessions Parsec depuis une seule interface WinForms découpée en modules PowerShell (<code>app-core</code>, <code>config-ui.ps1</code>, <code>audio-mute.ps1</code>, <code>focus-overlay.ps1</code>, <code>layout.ps1</code>, <code>launch-cleanup.ps1</code> et <code>shutdown.ps1</code>).
+      </p>
+      <div class="host-specs-grid" style="margin: 0">
+        <div class="spec-item">
+          <span class="spec-key">Lancement &amp; disposition</span>
+          <span class="spec-val">Connexion automatique des 4 instances Parsec, placement en grille 2×2 ou plein écran piloté par l'API Win32.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Confort de régie</span>
+          <span class="spec-val">Coupure du son automatisée, gestion de la souris et du focus (rehook), barre latérale dédiée et arrêt propre de toutes les instances.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">Pourquoi remplacé</span>
+          <span class="spec-val">Passage à une architecture autonome sans Parsec ni dépendance aux fenêtres externes, capable de gérer 12 postes et d'exécuter des commandes d'administration via un agent Windows.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="pmv-schema-title">
+      <h2 id="pmv-schema-title">Schéma de principe</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--muted)">
+        Cliquez sur le schéma pour l'agrandir dans la visionneuse (clavier : Échap pour fermer).
+      </p>
+      <div class="captures-gallery-grid">
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/parsec-multiview-schema.webp" data-gallery-alt="Schéma de principe de Parsec Multiview : barre de pilotage WinForms et grille 2 par 2 de quatre instances Parsec" data-gallery-caption="Parsec Multiview : barre de pilotage WinForms et supervision de 4 instances Parsec (outil désormais remplacé par Superviseur JER)" aria-haspopup="dialog" aria-label="Agrandir : Schéma de principe de Parsec Multiview">
+            <img src="assets/img/projets/vignettes/parsec-multiview-schema.webp" srcset="assets/img/projets/vignettes/parsec-multiview-schema-400.webp 400w, assets/img/projets/vignettes/parsec-multiview-schema.webp 720w, assets/img/projets/parsec-multiview-schema.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 420px" alt="Schéma de principe de Parsec Multiview : barre de pilotage WinForms et grille 2 par 2 de quatre instances Parsec" width="1400" height="820" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Schéma de principe : barre de pilotage WinForms et 4 quadrants Parsec</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="Visionneuse de captures d'écran">
+    <div class="viewer-inner">
+      <div class="viewer-header">
+        <span id="viewer-counter" class="viewer-counter">1 / 1</span>
+        <button type="button" class="viewer-close-btn" data-viewer-close aria-label="Fermer la visionneuse (Échap)">
+          <span>Fermer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-nav-btn" data-viewer-prev aria-label="Image précédente (Flèche gauche)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="viewer-image-wrap">
+          <img id="viewer-img" src="assets/img/projets/parsec-multiview-schema.webp" alt="Agrandissement du schéma" loading="lazy" decoding="async">
+          <p id="viewer-caption" class="viewer-caption-text"></p>
+        </div>
+        <button type="button" class="viewer-nav-btn" data-viewer-next aria-label="Image suivante (Flèche droite)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <span>Réalisé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés) ; contenu relu et validé par Léni.</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : partiellement conforme</a>
+  </footer>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>

@@ -55,7 +55,11 @@ const IMAGE_TROP_LARGE = 2;
 // Poids transféré au chargement (gzip, comme GitHub Pages), images différées non comprises : au-delà, « à regarder »
 const POIDS_A_REGARDER = 400 * 1024;
 // Impression en PDF A4 : au-delà de ce nombre de pages, rouge (garde-fou contre une feuille d'impression cassée)
-const PAGES_PDF_MAX = { index: 8, e5: 8, 'mini-si': 9 };
+const PAGES_PDF_MAX = {
+  index: 8, e5: 8, 'mini-si': 9,
+  'e6-microtech': 5, 'analyse-sony': 5, 'domaine-windows-glpi': 5,
+  pfsense: 5, 'superviseur-jer': 5, 'parsec-multiview': 5,
+};
 
 // ---------- Rapport ----------
 const maintenant = new Date();
@@ -235,7 +239,7 @@ for (const p of PAGES) {
 
     // États ouverts (fenêtres et menus) : pour voir le CSS qui ne s'affiche qu'à l'ouverture
     try {
-    if (p.nom === 'e5' || p.nom === 'mini-si') {
+    if (p.nom !== 'index' && p.nom !== 'introuvable') {
       const bouton = page.locator('[data-gallery-src]').first();
       if (await bouton.count()) {
         await bouton.click();
@@ -595,7 +599,7 @@ if (!OPT.rapide) {
   }
 }
 
-const STYLES_FOND_CHOIX = ['orbes', 'constellation', 'ondes', 'points', 'aucun'];
+const STYLES_FOND_CHOIX = ['nimbra', 'theme', 'orbes', 'constellation', 'ondes', 'points', 'aucun'];
 
 // ---------- 6 bis. Fond animé visible (canvas non masqué, animations permises) ----------
 // Les captures comparées masquent le fond (il bouge) : ici on vérifie qu'il est bien dessiné, sans erreur, dans chaque thème.

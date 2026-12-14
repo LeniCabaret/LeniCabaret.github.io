@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pfSense entre deux sous-réseaux · Léni Cabaret</title>
+  <meta name="description" content="Configuration en BTS SIO d'un routeur/pare-feu pfSense 2.8.1 entre deux sous-réseaux (LAN1 et LAN2) : routage statique, VLAN, règles de filtrage et tests.">
+  <meta name="theme-color" content="#14171B">
+  <link rel="canonical" href="https://lenicabaret.github.io/pfsense-sous-reseaux.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
+  <meta property="og:title" content="pfSense entre deux sous-réseaux · Léni Cabaret">
+  <meta property="og:description" content="Configuration en BTS SIO d'un routeur/pare-feu pfSense 2.8.1 entre deux sous-réseaux (LAN1 et LAN2) : routage statique, VLAN, règles de filtrage et tests.">
+  <meta property="og:url" content="https://lenicabaret.github.io/pfsense-sous-reseaux.html">
+  <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Léni Cabaret, technicien support helpdesk en alternance, BTS SIO option SISR, session 2027">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('portfolio-theme');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem('portfolio-lecture')==='true')document.documentElement.classList.add('lecture-facilitee')}catch(e){}</script>
+  <link rel="preload" href="assets/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/fx.css">
+</head>
+<body>
+  <a href="#contenu" class="skip-link">Aller au contenu</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <span class="host-badge">LC-01 · routeur pfSense</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigation principale">
+        <a href="index.html" class="nav-btn">Accueil</a>
+        <a href="index.html#alternance" class="nav-btn">Alternance</a>
+        <a href="index.html#projets" class="nav-btn active">Projets</a>
+        <a href="e5.html" class="nav-btn">Tableau E5</a>
+        <a href="mini-si-albatros.html" class="nav-btn">Mini-SI Albatros</a>
+        <a href="index.html#competences" class="nav-btn">Compétences</a>
+        <a href="index.html#parcours" class="nav-btn">Parcours</a>
+        <a href="index.html#veille" class="nav-btn">Veille</a>
+        <a href="index.html#contact" class="nav-btn">Contact</a>
+        <button type="button" class="fx-palette-bouton" title="Ouvrir la palette de commandes (Ctrl+K)" data-attente><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Rechercher</span> <kbd>Ctrl K</kbd></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="dashboard-container" tabindex="-1">
+    <nav class="subpage-back-bar" aria-label="Retour">
+      <a href="index.html" class="btn-back-home">&larr; Retour à l'accueil</a>
+    </nav>
+
+    <section class="panel project-page-header" aria-labelledby="pfsense-title">
+      <div class="hero-header">
+        <div class="hero-identity">
+          <div class="project-meta-bar">
+            <span class="etat-badge"><span class="voyant voyant-blue" aria-hidden="true"></span><span class="etat-texte">Terminé</span></span>
+            <span class="badge-outline">Formation BTS SIO</span>
+            <span>Période (E5) : du 01/01/26 au 28/02/26</span>
+          </div>
+          <h1 id="pfsense-title">pfSense entre deux sous-réseaux</h1>
+          <p class="subtitle">Segmentation réseau, routage statique et filtrage des flux entre LAN1 et LAN2 sous pfSense 2.8.1</p>
+        </div>
+        <div class="btn-group">
+          <a href="e5.html#r-pfsense" class="btn btn-secondary">Voir dans la matrice E5</a>
+          <a href="index.html#projets" class="btn btn-secondary">Tous les projets</a>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px">
+        <h2 style="font-size: 16px; margin: 0 0 8px; color: var(--accent)">Contexte et objectifs</h2>
+        <p style="margin: 0 0 10px; color: var(--text)">
+          En formation BTS SIO (bloc 2 ASR), déploiement d'un routeur/pare-feu <strong>pfSense 2.8.1-RELEASE</strong> (<code>PFSENSE-LC-201</code>) sur VMware Workstation pour relier et cloisonner deux sous-réseaux distincts (<code>LAN1</code> et <code>LAN2</code>) hébergeant des serveurs Windows Server 2025, Debian et des postes clients. Mise en place du routage, des VLAN, des règles de filtrage et des tests de connectivité et de sécurité.
+        </p>
+        <p style="margin: 0; font-size: 14px; color: var(--muted)">
+          <strong>Compétence E5 mobilisée :</strong> B1.5 (mettre à disposition des utilisateurs un service informatique).
+        </p>
+      </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Repères clés du routeur pfSense">
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Interfaces</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">3</div>
+        </div>
+        <p class="stat-desc">WAN (em2), LAN1 (em0) et LAN2 (em1)</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Sous-réseau LAN1</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">.10</div>
+        </div>
+        <p class="stat-desc">192.168.10.254/24 (passerelle &amp; WebGUI)</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Sous-réseau LAN2</span>
+          <span class="voyant voyant-blue" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">172.16</div>
+        </div>
+        <p class="stat-desc">172.16.10.254/24 (second segment isolé)</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Version</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">2.8.1</div>
+        </div>
+        <p class="stat-desc">pfSense-RELEASE (FreeBSD amd64)</p>
+      </article>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="interfaces-pf-title">
+      <h2 id="interfaces-pf-title">Interfaces réseau et plan d'adressage</h2>
+      <div class="table-responsive">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th scope="col">Interface pfSense</th>
+              <th scope="col">Carte virtuelle</th>
+              <th scope="col">Rôle</th>
+              <th scope="col">Adresse IP / Masque</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>WAN</strong></td>
+              <td>em2</td>
+              <td>Sortie externe (NAT / DHCP4)</td>
+              <td>192.168.180.131 / 24</td>
+            </tr>
+            <tr>
+              <td><strong>LAN1 (lan)</strong></td>
+              <td>em0</td>
+              <td>Premier sous-réseau interne et interface d'administration</td>
+              <td>192.168.10.254 / 24</td>
+            </tr>
+            <tr>
+              <td><strong>LAN2 (opt1)</strong></td>
+              <td>em1</td>
+              <td>Second sous-réseau interne filtré</td>
+              <td>172.16.10.254 / 24</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin: 0; color: var(--text)">
+        L'infrastructure de labo associe ce pare-feu à des serveurs Windows Server 2025, un serveur Debian, DNS, DHCP, routage statique et postes clients Windows 11 / Debian, permettant de valider chaque règle de pare-feu par tests de flux autorisés et bloqués.
+      </p>
+    </section>
+
+    <section class="panel project-section" aria-labelledby="captures-pf-title">
+      <h2 id="captures-pf-title">Captures techniques (console et WebGUI)</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--muted)">
+        Cliquez sur une capture pour l'agrandir dans la visionneuse (clavier : Échap pour fermer, flèches gauche et droite).
+      </p>
+      <div class="captures-gallery-grid">
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/pfsense-console-interfaces.webp" data-gallery-alt="Console pfSense 2.8.1 sur PFSENSE-LC-201 affichant les interfaces WAN, LAN1 et LAN2" data-gallery-caption="Console pfSense 2.8.1-RELEASE (PFSENSE-LC-201) : assignation des 3 interfaces WAN, LAN1 (192.168.10.254/24) et LAN2 (172.16.10.254/24)" aria-haspopup="dialog" aria-label="Agrandir : Console pfSense 2.8.1 et interfaces">
+            <img src="assets/img/projets/vignettes/pfsense-console-interfaces.webp" srcset="assets/img/projets/vignettes/pfsense-console-interfaces-400.webp 400w, assets/img/projets/vignettes/pfsense-console-interfaces.webp 720w, assets/img/projets/pfsense-console-interfaces.webp 1600w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Console pfSense 2.8.1 sur PFSENSE-LC-201 affichant les interfaces WAN, LAN1 et LAN2" width="1600" height="1001" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Console pfSense 2.8.1 : interfaces WAN, LAN1 et LAN2 configurées</figcaption>
+        </figure>
+
+        <figure class="capture-card">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/pfsense-dashboard-webgui.webp" data-gallery-alt="Tableau de bord WebGUI pfSense montrant les informations système et les 3 interfaces actives" data-gallery-caption="Tableau de bord WebGUI pfSense (192.168.10.254) : état système et 3 interfaces WAN, LAN1 et LAN2 actives (1000baseT)" aria-haspopup="dialog" aria-label="Agrandir : Tableau de bord WebGUI pfSense">
+            <img src="assets/img/projets/vignettes/pfsense-dashboard-webgui.webp" srcset="assets/img/projets/vignettes/pfsense-dashboard-webgui-400.webp 400w, assets/img/projets/vignettes/pfsense-dashboard-webgui.webp 720w, assets/img/projets/pfsense-dashboard-webgui.webp 1600w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Tableau de bord WebGUI pfSense montrant les informations système et les 3 interfaces actives" width="1600" height="1001" loading="lazy" decoding="async">
+            <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
+          </button>
+          <figcaption class="capture-caption">Dashboard WebGUI pfSense : état système et interfaces WAN/LAN1/LAN2</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="image-viewer" class="image-viewer" aria-label="Visionneuse de captures d'écran">
+    <div class="viewer-inner">
+      <div class="viewer-header">
+        <span id="viewer-counter" class="viewer-counter">1 / 2</span>
+        <button type="button" class="viewer-close-btn" data-viewer-close aria-label="Fermer la visionneuse (Échap)">
+          <span>Fermer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage">
+        <button type="button" class="viewer-nav-btn" data-viewer-prev aria-label="Image précédente (Flèche gauche)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="viewer-image-wrap">
+          <img id="viewer-img" src="assets/img/projets/pfsense-console-interfaces.webp" alt="Agrandissement de capture" loading="lazy" decoding="async">
+          <p id="viewer-caption" class="viewer-caption-text"></p>
+        </div>
+        <button type="button" class="viewer-nav-btn" data-viewer-next aria-label="Image suivante (Flèche droite)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <span>Portfolio de Léni Cabaret · BTS SIO SISR (AFTEC Rennes)</span>
+    <span>Hébergé sur GitHub Pages · Sans traceur</span>
+    <span>Réalisé avec l’appui d’une IA (cadrage, génération assistée, relectures croisées, tests automatisés) ; contenu relu et validé par Léni.</span>
+    <a href="accessibilite.html" class="footer-lien">Accessibilité : partiellement conforme</a>
+  </footer>
+
+  <button type="button" id="back-to-top" class="back-to-top" aria-label="Retour en haut" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <button type="button" id="theme-toggle-btn" class="theme-fab" aria-label="Paramètres d'affichage" aria-expanded="false" aria-controls="theme-popover">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+
+  <div id="theme-popover" class="theme-popover" role="dialog" aria-label="Paramètres d'affichage" aria-modal="false" hidden>
+    <div class="theme-popover-header">
+      <span class="theme-popover-title">Thème</span>
+      <span class="theme-popover-active-name" data-theme-name>Sombre</span>
+    </div>
+    <div class="theme-picker" data-theme-picker role="group" aria-label="Choix du thème"></div>
+    <div class="theme-popover-footer">
+      <label class="theme-toggle-label" for="theme-anim-toggle">
+        <span>Animations</span>
+        <span class="theme-switch-wrap">
+          <input type="checkbox" id="theme-anim-toggle" class="theme-switch-input" checked>
+          <span class="theme-switch-slider" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <script src="assets/js/themes.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/fx.js" defer></script>
+</body>
+</html>
