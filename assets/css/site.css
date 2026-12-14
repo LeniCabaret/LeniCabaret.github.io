@@ -519,6 +519,7 @@ html[data-theme="console-de-poche"] .hero-photo-cadre::after {
 /* Capture de la régie sous le bloc Bénévolat : grande et lisible, cliquable vers la page du projet */
 .benevolat-capture {
   margin: 18px 0 0;
+  max-width: 460px;
 }
 
 .benevolat-capture a {
@@ -545,7 +546,7 @@ html[data-theme="console-de-poche"] .hero-photo-cadre::after {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: min(78vh, 720px);
+  max-height: min(92vh, 980px);
   object-fit: contain;
   margin: 0 auto;
   border-radius: 12px;
@@ -2499,6 +2500,7 @@ section[id] {
    ========================================================================== */
 
 @media print {
+  .benevolat-photo img { max-height: 8cm; }
   /* Marges de page fixes (Chrome imprime sinon bord à bord quand on choisit « Aucune » ou en PDF automatique) */
   @page {
     size: A4;
