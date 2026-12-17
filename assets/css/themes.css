@@ -355,6 +355,11 @@ textarea {
   cursor: var(--cur-texte, text);
 }
 
+/* Champs cliquables : main, pas le curseur de saisie */
+input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"]) {
+  cursor: var(--cur-main, pointer);
+}
+
 /* --------------------------------------------------------------------------
    Canvas de fond plein écran
    -------------------------------------------------------------------------- */

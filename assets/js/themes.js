@@ -142,6 +142,14 @@
   // ------------------------------------------------------------------------
   // 3. Génération dynamique des curseurs SVG vectoriels (32×32)
   // ------------------------------------------------------------------------
+  // Formes partagées entre le curseur SVG fixe et le contour animé (curseur.js)
+  var CHEMINS = {
+    fleche: 'M 3.4,3.6 C 3.2,2.4 4.4,1.7 5.4,2.4 L 21.2,14.1 C 22.2,14.9 21.7,16.4 20.5,16.5 L 13.9,17.1 C 13.3,17.2 12.9,17.5 12.6,18 L 9.3,23.9 C 8.7,25 7.1,24.7 6.9,23.5 Z',
+    reflet: 'M 5.6,5.4 C 5.5,4.9 6,4.6 6.5,4.9 L 12.5,9.4 C 11,9.8 9.5,10.9 8.4,12.4 Z',
+    main: 'M 11.6,4.6 A 2.1,2.1 0 0 1 15.8,4.6 L 15.8,11.4 C 18.5,10.6 25.6,11.4 25.6,16.2 L 25.6,21.4 C 25.6,25.8 22.8,28.6 18.8,28.6 L 16,28.6 C 13.2,28.6 11.4,27 10.2,24.8 L 7.4,19.8 C 6.6,18.4 7.6,16.9 9.1,17.2 C 10.2,17.4 11,18.3 11.6,19.2 Z',
+    doigts: 'M 15.8,11.4 V 15.6 M 20.4,11.6 V 15.8'
+  };
+
   function creerCurseurSVG(type, pal, isContrasteEleve) {
     var accent = pal.accent;
     var accentEnd = pal.accentEnd || pal.accent;
@@ -159,13 +167,13 @@
 
     var corps = '';
     if (type === 'fleche') {
-      corps = '<path d="M 3.4,3.6 C 3.2,2.4 4.4,1.7 5.4,2.4 L 21.2,14.1 C 22.2,14.9 21.7,16.4 20.5,16.5 L 13.9,17.1 C 13.3,17.2 12.9,17.5 12.6,18 L 9.3,23.9 C 8.7,25 7.1,24.7 6.9,23.5 Z" fill="url(#g)" stroke="' + strokeColor + '" stroke-width="' + strokeWidth + '" stroke-linejoin="round"/>';
+      corps = '<path d="' + CHEMINS.fleche + '" fill="url(#g)" stroke="' + strokeColor + '" stroke-width="' + strokeWidth + '" stroke-linejoin="round"/>';
       if (!isContrasteEleve) {
-        corps += '<path d="M 5.6,5.4 C 5.5,4.9 6,4.6 6.5,4.9 L 12.5,9.4 C 11,9.8 9.5,10.9 8.4,12.4 Z" fill="#FFFFFF" opacity="0.35"/>';
+        corps += '<path d="' + CHEMINS.reflet + '" fill="#FFFFFF" opacity="0.35"/>';
       }
     } else if (type === 'main') {
-      corps = '<path d="M 11.6,4.6 A 2.1,2.1 0 0 1 15.8,4.6 L 15.8,11.4 C 18.5,10.6 25.6,11.4 25.6,16.2 L 25.6,21.4 C 25.6,25.8 22.8,28.6 18.8,28.6 L 16,28.6 C 13.2,28.6 11.4,27 10.2,24.8 L 7.4,19.8 C 6.6,18.4 7.6,16.9 9.1,17.2 C 10.2,17.4 11,18.3 11.6,19.2 Z" fill="url(#g)" stroke="' + strokeColor + '" stroke-width="' + strokeWidth + '" stroke-linejoin="round"/>';
-      corps += '<path d="M 15.8,11.4 V 15.6 M 20.4,11.6 V 15.8" stroke="' + strokeColor + '" stroke-width="1" stroke-linecap="round" opacity="0.55"/>';
+      corps = '<path d="' + CHEMINS.main + '" fill="url(#g)" stroke="' + strokeColor + '" stroke-width="' + strokeWidth + '" stroke-linejoin="round"/>';
+      corps += '<path d="' + CHEMINS.doigts + '" stroke="' + strokeColor + '" stroke-width="1" stroke-linecap="round" opacity="0.55"/>';
       if (!isContrasteEleve) {
         corps += '<rect x="12.6" y="4.4" width="1.4" height="7" rx="0.7" fill="#FFFFFF" opacity="0.3"/>';
       }
@@ -190,6 +198,64 @@
     rootStyle.setProperty('--cur-fleche', 'url("' + uriFleche + '") 4 3, auto');
     rootStyle.setProperty('--cur-main', 'url("' + uriMain + '") 13 3, pointer');
     rootStyle.setProperty('--cur-texte', 'url("' + uriTexte + '") 16 16, text');
+  }
+
+  // ------------------------------------------------------------------------
+  // 3.1 Contour néon animé de la flèche et de la main (curseur.js, chargé à la demande)
+  // ------------------------------------------------------------------------
+  var CLE_STOCKAGE_CURSEUR = 'portfolio-curseur';
+  var ANIMATIONS_CURSEUR = [
+    { id: 'respiration', nom: 'Respiration' },
+    { id: 'tour', nom: 'Tour' },
+    { id: 'comete', nom: 'Comète' },
+    { id: 'double', nom: 'Double trait' },
+    { id: 'arc-en-ciel', nom: 'Arc-en-ciel' },
+    { id: 'battement', nom: 'Battement' },
+    { id: 'gresillement', nom: 'Grésillement' },
+    { id: 'etincelles', nom: 'Étincelles' },
+    { id: 'aucune', nom: 'Aucune' }
+  ];
+  var animationCurseur = 'respiration';
+  try {
+    var curseurStocke = window.localStorage.getItem(CLE_STOCKAGE_CURSEUR);
+    if (ANIMATIONS_CURSEUR.some(function (a) { return a.id === curseurStocke; })) animationCurseur = curseurStocke;
+  } catch (errCurseur) {
+    console.warn('Accès à localStorage impossible pour le contour de la souris :', errCurseur);
+  }
+  var curseurEtat = 'inconnu'; // inconnu | chargement | pret | absent
+
+  // Écran avec une souris (pas un téléphone ni une tablette)
+  function aUneSouris() {
+    return !!(window.matchMedia && window.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches);
+  }
+
+  // null : curseur fixe (choix « Aucune », case « Animations », mouvement réduit, contraste élevé)
+  function optionsCurseur() {
+    if (animationCurseur === 'aucune' || !animationsAutorisees || aReducedMotion() || themeActif === 'contraste-eleve' ||
+        window.matchMedia('(forced-colors: active), (prefers-contrast: more)').matches) return null;
+    var pal = PALETTES[themeActif] || PALETTES['sombre'];
+    var style = window.getComputedStyle(document.documentElement);
+    var arc = [pal.accent, pal.accentEnd];
+    ['--success', '--warning', '--danger'].forEach(function (nom) {
+      var c = style.getPropertyValue(nom).trim();
+      if (/^#[0-9a-f]{6}$/i.test(c)) arc.push(c);
+    });
+    return { accent: pal.accent, accentFin: pal.accentEnd, bord: pal.bg, arcEnCiel: arc,
+      animation: animationCurseur, chemins: CHEMINS };
+  }
+
+  function actualiserCurseurAnime() {
+    if (!document.body || !aUneSouris()) return;
+    var options = optionsCurseur();
+    if (window.PortfolioCurseur) { window.PortfolioCurseur.definir(options); return; }
+    if (!options || curseurEtat !== 'inconnu') return;
+    curseurEtat = 'chargement';
+    var sc = document.createElement('script');
+    sc.src = 'assets/js/curseur.js';
+    sc.async = true;
+    sc.onload = function () { curseurEtat = 'pret'; actualiserCurseurAnime(); };
+    sc.onerror = function () { curseurEtat = 'absent'; console.warn('assets/js/curseur.js introuvable : curseur fixe.'); };
+    document.head.appendChild(sc);
   }
 
   // ------------------------------------------------------------------------
@@ -1350,6 +1416,7 @@
     animationsAutorisees = !!val;
     enregistrerAnimations(animationsAutorisees);
     actualiserHaloVisibilite();
+    actualiserCurseurAnime();
 
     var animToggle = (typeof document !== 'undefined') ? document.getElementById('theme-anim-toggle') : null;
     if (animToggle && animToggle.checked !== animationsAutorisees) {
@@ -1438,6 +1505,37 @@
     });
   }
 
+  // Liste « Contour de la souris » (écrans avec souris seulement)
+  function ajouterChoixCurseur(popover) {
+    var pied = popover.querySelector('.theme-popover-footer');
+    if (!pied || !aUneSouris() || document.getElementById('theme-curseur-select')) return;
+    var label = document.createElement('label');
+    label.className = 'theme-toggle-label';
+    label.setAttribute('for', 'theme-curseur-select');
+    label.innerHTML = '<span>Contour de la souris <span class="theme-toggle-aide">suit la case « Animations »</span></span>';
+    var select = document.createElement('select');
+    select.id = 'theme-curseur-select';
+    select.className = 'theme-fond-select';
+    ANIMATIONS_CURSEUR.forEach(function (a) {
+      var o = document.createElement('option');
+      o.value = a.id;
+      o.textContent = a.nom;
+      select.appendChild(o);
+    });
+    select.value = animationCurseur;
+    label.appendChild(select);
+    pied.appendChild(label);
+    select.addEventListener('change', function () {
+      animationCurseur = select.value;
+      try {
+        window.localStorage.setItem(CLE_STOCKAGE_CURSEUR, animationCurseur);
+      } catch (err) {
+        console.warn('Impossible d\'enregistrer le contour de la souris dans localStorage :', err);
+      }
+      actualiserCurseurAnime();
+    });
+  }
+
   function initialiserPanneauThemes() {
     if (typeof document === 'undefined') return;
 
@@ -1454,6 +1552,7 @@
 
     if (!toggleBtn || !popover) return;
     ajouterCaseLecture(popover);
+    ajouterChoixCurseur(popover);
     ajouterChoixFond(popover);
 
     function ouvrirPopover() {
@@ -1579,6 +1678,7 @@
     actualiserCurseursCSS(id);
     actualiserSelecteurs();
     actualiserHaloVisibilite();
+    actualiserCurseurAnime();
 
     majFondWebGL();
     if (modeWorker && workerFond) {
@@ -1631,6 +1731,7 @@
     actualiserSelecteurs();
     initialiserPanneauThemes();
     appliquerFondWebGL();
+    actualiserCurseurAnime();
     if (!modeWorker) {
       demarrerBoucleRepli();
     }
@@ -1664,6 +1765,11 @@
     });
   }
 
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    var mediaContraste = window.matchMedia('(forced-colors: active), (prefers-contrast: more)');
+    if (mediaContraste.addEventListener) mediaContraste.addEventListener('change', actualiserCurseurAnime);
+  }
+
   if (typeof window !== 'undefined') {
     var minuterieRedim = null;
     window.addEventListener('resize', function () {
@@ -1671,12 +1777,14 @@
       minuterieRedim = window.setTimeout(function () {
         minuterieRedim = null;
         redimensionnerCanvas();
+        actualiserCurseurAnime(); // changement d'écran ou de zoom : images redessinées à la nouvelle densité
       }, 120);
     }, { passive: true });
 
     // Écoute des changements de réglage système prefers-reduced-motion
     if (mediaReducedMotion) {
       var gererChangementMotion = function () {
+        actualiserCurseurAnime();
         majFondWebGL();
         if (modeWorker && workerFond) {
           workerFond.postMessage({

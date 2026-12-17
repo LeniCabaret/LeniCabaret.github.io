@@ -78,6 +78,10 @@ Une fois le build exécuté, ouvrez `dist/index.html` dans votre navigateur.
 
 ---
 
+## Contour animé de la souris
+
+La flèche et la main du curseur ont un contour néon animé (`assets/js/curseur.js`, chargé par `themes.js` sur les écrans avec souris). Animations reprises de Superviseur JER : Respiration (par défaut), Tour, Comète, Double trait, Arc-en-ciel, Battement, Grésillement, Étincelles, ou « Aucune » ; choix dans les paramètres d'affichage, mémorisé (`portfolio-curseur`). Curseur fixe si la case « Animations » est décochée, avec prefers-reduced-motion, en contraste élevé ou en couleurs forcées. Animation figée onglet caché, souris immobile depuis 10 s et pendant un défilement. Seul l'élément survolé reçoit l'image du moment ; la cadence baisse si recalculer son style est coûteux (grands conteneurs).
+
 ## Contrôle en une commande
 
 Avant toute publication, depuis la racine du dépôt (Node.js 18 ou plus et Google Chrome installés) :
