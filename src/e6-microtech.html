@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>E6 MicroTech · Pare-feu FortiGate · Léni Cabaret</title>
-  <meta name="description" content="Projet d'équipe E6 MicroTech (PME de 50 salariés) : pare-feu FortiGate 100D MT-FW01, 11 VLAN, politique tout bloquer par défaut, puis AD/GPO et PowerShell.">
+  <meta name="description" content="Projet d'équipe E6 MicroTech (PME fictive) : pare-feu FortiGate 100D, 8 VLAN, refus par défaut, VPN SSL d'administration, puis AD/GPO et PowerShell.">
   <meta name="theme-color" content="#14171B">
   <link rel="canonical" href="https://lenicabaret.github.io/e6-microtech.html">
 
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Léni Cabaret · Portfolio BTS SIO">
   <meta property="og:title" content="E6 MicroTech · Pare-feu FortiGate · Léni Cabaret">
-  <meta property="og:description" content="Projet d'équipe E6 MicroTech (PME de 50 salariés) : pare-feu FortiGate 100D MT-FW01, 11 VLAN, politique tout bloquer par défaut, puis AD/GPO et PowerShell.">
+  <meta property="og:description" content="Projet d'équipe E6 MicroTech (PME fictive) : pare-feu FortiGate 100D, 8 VLAN, refus par défaut, VPN SSL d'administration, puis AD/GPO et PowerShell.">
   <meta property="og:url" content="https://lenicabaret.github.io/e6-microtech.html">
   <meta property="og:image" content="https://lenicabaret.github.io/assets/img/og-portfolio.png">
   <meta property="og:image:width" content="1200">
@@ -64,9 +64,10 @@
             <span class="etat-badge"><span class="voyant voyant-amber" aria-hidden="true"></span><span class="etat-texte">En cours</span></span>
             <span class="badge-outline">Équipe de 4 étudiants</span>
             <span>Épreuve E6 · BTS SIO SISR</span>
+            <span>État au 15/12/2026</span>
           </div>
           <h1 id="microtech-title">E6 MicroTech · Pare-feu MT-FW01</h1>
-          <p class="subtitle">Segmentation par VLAN et filtrage « tout bloquer par défaut » sur FortiGate 100D pour une PME fictive de 50 salariés</p>
+          <p class="subtitle">Segmentation en 8 VLAN, filtrage « tout bloquer par défaut » et VPN SSL d'administration sur FortiGate 100D pour une PME fictive de 50 salariés</p>
         </div>
         <div class="btn-group">
           <a href="index.html#projets" class="btn btn-secondary">Tous les projets</a>
@@ -80,7 +81,7 @@
           MicroTech est le projet d'infrastructure E6 mené en équipe de 4 étudiants pour une PME fictive de 50 salariés. Mon rôle porte d'abord sur le déploiement et le cloisonnement du pare-feu principal <strong>FortiGate 100D (MT-FW01)</strong> relié en trunk au commutateur Cisco 2960-XR, puis sur la partie Active Directory, GPO et automatisation PowerShell.
         </p>
         <p style="margin: 0; font-size: 14px; color: var(--muted)">
-          <strong>Outils &amp; technologies :</strong> FortiGate 100D, 11 VLAN sur 802.1Q, DHCP, commutateur Cisco 2960-XR, suivi de configuration sous Git.
+          <strong>Outils &amp; technologies :</strong> FortiGate 100D, 8 VLAN sur 802.1Q, DHCP, VPN SSL (FortiClient), commutateur Cisco 2960-XR, borne Wi-Fi Cisco Aironet 2802i, suivi de configuration sous Git.
         </p>
       </div>
     </section>
@@ -90,34 +91,34 @@
       <article class="stat-tile">
         <div class="stat-top">
           <span class="stat-label">Segmentation</span>
-          <span class="voyant voyant-amber" aria-hidden="true"></span>
-        </div>
-        <div class="stat-main">
-          <div class="stat-number">11<span class="sr-only">&#160;</span><span class="stat-unit">VLAN</span></div>
-        </div>
-        <p class="stat-desc">Portés par le trunk TRUNK-MT-SW01 (port1)</p>
-      </article>
-
-      <article class="stat-tile">
-        <div class="stat-top">
-          <span class="stat-label">Pare-feu</span>
           <span class="voyant voyant-green" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
-          <div class="stat-number">100D</div>
+          <div class="stat-number">8<span class="sr-only">&#160;</span><span class="stat-unit">VLAN</span></div>
         </div>
-        <p class="stat-desc">FortiGate MT-FW01 · politique <span lang="en">Implicit Deny</span></p>
+        <p class="stat-desc">Portés par le trunk TRUNK-MT-SW01 (port1) · réseau simplifié le 10/12 (11 VLAN avant)</p>
       </article>
 
       <article class="stat-tile">
         <div class="stat-top">
-          <span class="stat-label">Équipe</span>
-          <span class="voyant voyant-blue" aria-hidden="true"></span>
+          <span class="stat-label">Filtrage</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
         </div>
         <div class="stat-main">
-          <div class="stat-number">4</div>
+          <div class="stat-number">5<span class="sr-only">&#160;</span><span class="stat-unit">politiques</span></div>
         </div>
-        <p class="stat-desc">Étudiants SISR · PME fictive de 50 salariés</p>
+        <p class="stat-desc">FortiGate 100D MT-FW01 · refus implicite (<span lang="en">Implicit Deny</span>) journalisé</p>
+      </article>
+
+      <article class="stat-tile">
+        <div class="stat-top">
+          <span class="stat-label">Accès à distance</span>
+          <span class="voyant voyant-green" aria-hidden="true"></span>
+        </div>
+        <div class="stat-main">
+          <div class="stat-number">VPN<span class="sr-only">&#160;</span><span class="stat-unit">SSL</span></div>
+        </div>
+        <p class="stat-desc">Administration par FortiClient, en service depuis le 10/12</p>
       </article>
 
       <article class="stat-tile">
@@ -128,15 +129,15 @@
         <div class="stat-main">
           <div class="stat-number">10.60</div>
         </div>
-        <p class="stat-desc">Sous-réseaux dédiés par métier, DMZ et administration</p>
+        <p class="stat-desc">Un /24 par VLAN, sauf la gestion des équipements (VLAN 99) en /29</p>
       </article>
     </section>
 
     <!-- Plan des VLAN configurés -->
     <section class="panel project-section" aria-labelledby="vlan-title">
-      <h2 id="vlan-title">Plan des 11 VLAN sur MT-FW01 (trunk port1)</h2>
+      <h2 id="vlan-title">Plan des 8 VLAN sur MT-FW01 (trunk port1)</h2>
       <p style="margin: 0; color: var(--text)">
-        Les 11 sous-interfaces VLAN sont rattachées à l'interface physique <code>TRUNK-MT-SW01 (port1)</code> vers le commutateur Cisco 2960-XR. Les VLAN utilisateurs sont regroupés dans la zone logique <code>ZN-USERS</code> afin de structurer le filtrage inter-VLAN. L'administration HTTPS et SSH du pare-feu n'est ouverte que sur le VLAN <code>IT-ADMIN</code>.
+        Les 8 sous-interfaces VLAN sont rattachées à l'interface physique <code>TRUNK-MT-SW01 (port1)</code> vers le commutateur Cisco 2960-XR. Les VLAN des salariés et du service informatique sont regroupés dans la zone logique <code>ZN-USERS</code> afin de structurer le filtrage inter-VLAN. Depuis le 10/12, l'administration du pare-feu, du switch et de la borne se fait dans le VLAN <code>MGMT-RESEAU</code>, et seuls le VLAN <code>IT-ADMIN</code> et le VPN SSL peuvent y accéder.
       </p>
       <div class="table-responsive">
         <table class="arch-table">
@@ -150,69 +151,119 @@
           <tbody>
             <tr>
               <td><strong>ADMINISTRATION (vl10-adm)</strong></td>
-              <td>Zone ZN-USERS · service administratif</td>
-              <td>10.60.10.1 / 255.255.255.192</td>
+              <td>Zone ZN-USERS · direction, comptabilité, RH, achats</td>
+              <td>10.60.10.1 / 255.255.255.0</td>
             </tr>
             <tr>
               <td><strong>COMMERCIAL (vl20-com)</strong></td>
-              <td>Zone ZN-USERS · service commercial</td>
-              <td>10.60.20.1 / 255.255.255.224</td>
+              <td>Zone ZN-USERS · clients, devis, SAV</td>
+              <td>10.60.20.1 / 255.255.255.0</td>
             </tr>
             <tr>
               <td><strong>PRODUCTION (vl30-prod)</strong></td>
-              <td>Zone ZN-USERS · atelier / production</td>
-              <td>10.60.30.1 / 255.255.255.192</td>
+              <td>Zone ZN-USERS · atelier ; Wi-Fi de l'atelier</td>
+              <td>10.60.30.1 / 255.255.255.0</td>
             </tr>
             <tr>
               <td><strong>LOGISTIQUE (vl40-log)</strong></td>
-              <td>Zone ZN-USERS · logistique</td>
-              <td>10.60.40.1 / 255.255.255.224</td>
+              <td>Zone ZN-USERS · réception, stock, expéditions</td>
+              <td>10.60.40.1 / 255.255.255.0</td>
             </tr>
             <tr>
               <td><strong>SERVEURS (vl50-srv)</strong></td>
-              <td>Services internes de la PME</td>
-              <td>10.60.50.1 / 255.255.255.224</td>
-            </tr>
-            <tr>
-              <td><strong>BACKUP (vl60-bkp)</strong></td>
-              <td>Flux dédiés aux sauvegardes</td>
-              <td>10.60.60.1 / 255.255.255.240</td>
+              <td>Serveurs internes et sauvegarde (adresses fixes)</td>
+              <td>10.60.50.1 / 255.255.255.0</td>
             </tr>
             <tr>
               <td><strong>INVITES (vl70-inv)</strong></td>
-              <td>Accès isolé visiteurs</td>
-              <td>10.60.70.1 / 255.255.255.192</td>
-            </tr>
-            <tr>
-              <td><strong>PERIPHERIQUES (vl80-peri)</strong></td>
-              <td>Imprimantes et équipements réseau</td>
-              <td>10.60.80.1 / 255.255.255.224</td>
-            </tr>
-            <tr>
-              <td><strong>DMZ (vl90-dmz)</strong></td>
-              <td>Zone démilitarisée exposée</td>
-              <td>10.60.90.1 / 255.255.255.240</td>
+              <td>Wi-Fi des visiteurs, isolé du réseau interne</td>
+              <td>10.60.70.1 / 255.255.255.0</td>
             </tr>
             <tr>
               <td><strong>MGMT-RESEAU (vl99-mgmt)</strong></td>
-              <td>Administration des équipements réseau</td>
+              <td>Administration du pare-feu, du switch et de la borne</td>
               <td>10.60.99.1 / 255.255.255.248</td>
             </tr>
             <tr>
               <td><strong>IT-ADMIN (vl100-itadm)</strong></td>
-              <td>Zone ZN-USERS · administration (PING, HTTPS, SSH)</td>
-              <td>10.60.100.1 / 255.255.255.240</td>
+              <td>Zone ZN-USERS · service informatique (administration des équipements)</td>
+              <td>10.60.100.1 / 255.255.255.0</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <!-- Simplification et politiques -->
+    <section class="panel project-section" aria-labelledby="simplif-title">
+      <h2 id="simplif-title">Simplification du 10/12 et 5 politiques de filtrage</h2>
+      <p style="margin: 0; color: var(--text)">
+        Le 10/12/2026, l'équipe a retiré ce qu'elle ne savait pas expliquer simplement : quatre VLAN (sauvegarde, imprimantes, zone démilitarisée, parking), huit politiques de filtrage, des masques ajustés au plus juste (tout est passé en /24, sauf la gestion en /29) et les comptes d'usine, remplacés par des comptes nominatifs. Le principe retenu : chaque réglage doit pouvoir s'expliquer en une phrase. La sauvegarde est désormais dans le VLAN des serveurs, et un Wi-Fi de l'atelier (VLAN 30) a été ajouté à côté de celui des invités.
+      </p>
+      <div class="table-responsive">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th scope="col">Politique</th>
+              <th scope="col">Du VLAN ou du réseau → vers</th>
+              <th scope="col">Décision</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>R15</strong></td>
+              <td>Postes des salariés (VLAN 10, 20, 30, 40, 100) → Internet</td>
+              <td>Web (HTTP, HTTPS) accepté : navigation</td>
+            </tr>
+            <tr>
+              <td><strong>R06</strong></td>
+              <td>Service informatique (VLAN 100) → pare-feu, switch et borne, un par un</td>
+              <td>SSH, HTTPS, ping acceptés : administration</td>
+            </tr>
+            <tr>
+              <td><strong>R13</strong></td>
+              <td>Invités (VLAN 70) → toutes les plages privées</td>
+              <td>Refusé, placé avant R14 : isolement total des visiteurs</td>
+            </tr>
+            <tr>
+              <td><strong>R14</strong></td>
+              <td>Invités (VLAN 70) → Internet</td>
+              <td>Web (HTTP, HTTPS) accepté</td>
+            </tr>
+            <tr>
+              <td><strong>R18</strong></td>
+              <td>VPN SSL → pare-feu, switch et borne, un par un</td>
+              <td>SSH, HTTPS, ping acceptés : administration à distance</td>
+            </tr>
+            <tr>
+              <td><strong>Refus implicite</strong></td>
+              <td>Tout le reste</td>
+              <td>Refusé et journalisé</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VPN SSL -->
+    <section class="panel project-section" aria-labelledby="vpn-title">
+      <h2 id="vpn-title">Administration à distance : VPN SSL</h2>
+      <p style="margin: 0; color: var(--text)">
+        L'administration à distance passe par un <strong>VPN SSL</strong> (client FortiClient), en service depuis le 10/12/2026 ; la connexion de l'équipe par ce VPN a été vérifiée le 14/12. Le portail fonctionne en tunnel partagé : seul le trafic destiné à MicroTech passe par le pare-feu. Une fois connecté, on n'obtient pas « tout le réseau » : la politique <code>R18</code> n'ouvre que le pare-feu, le switch et la borne, en SSH, HTTPS et ping, sans traduction d'adresses, avec journalisation de chaque session. Les comptes sont nominatifs et le port d'écoute n'est pas le port standard.
+      </p>
+      <p style="margin: 0; color: var(--text)">
+        Pourquoi un VPN plutôt que d'ouvrir l'administration sur l'accès Internet du pare-feu : l'interface d'administration n'est jamais exposée, et un compte VPN valide est nécessaire avant même de la voir. Pourquoi du SSL plutôt que de l'IPsec : il traverse presque tous les réseaux et se configure simplement avec FortiClient, alors qu'IPsec convient mieux pour relier deux sites.
+      </p>
+      <p style="margin: 0; font-size: 14px; color: var(--muted)">
+        Limite connue : le micrologiciel de ce modèle n'est plus mis à jour. Le risque est réduit par le port non standard, les comptes nominatifs et une politique qui n'ouvre que les trois équipements.
+      </p>
+    </section>
+
     <!-- Validation du filtrage et captures -->
     <section class="panel project-section" aria-labelledby="captures-mt-title">
       <h2 id="captures-mt-title">Politique « tout bloquer par défaut » et preuves de test</h2>
       <p style="margin: 0; color: var(--text)">
-        La validation du cloisonnement du 16/10 a suivi une démarche progressive : vérification de la règle implicite de blocage total (<code>Implicit Deny</code>) par capture de paquets en CLI (<code>diagnose sniffer packet</code>) sans règle d'autorisation, puis ouverture temporaire de deux règles de test ICMP (<code>TEST-LAB-PING-100-10</code> et <code>TEST-LAB-PING-10-100</code>) entre <code>net-itadm</code> et <code>net-adm</code> avant suppression de ces règles de test.
+        La première validation du cloisonnement, le 16/10, a suivi une démarche progressive : vérification de la règle implicite de blocage total (<code>Implicit Deny</code>) par capture de paquets en CLI (<code>diagnose sniffer packet</code>) sans règle d'autorisation, puis ouverture temporaire de deux règles de test ICMP (<code>TEST-LAB-PING-100-10</code> et <code>TEST-LAB-PING-10-100</code>) entre <code>net-itadm</code> et <code>net-adm</code> avant suppression de ces règles de test. Ces captures datent de cette séance du 16/10, avant la simplification du réseau du 10/12 : la capture des interfaces montre encore les 11 VLAN d'origine.
       </p>
       <p style="margin: 0; font-size: 14px; color: var(--muted)">
         Cliquez sur une capture pour l'agrandir dans la visionneuse (clavier : Échap pour fermer, flèches gauche et droite). Aucun identifiant de connexion n'apparaît sur les extraits.
@@ -228,11 +279,11 @@
         </figure>
 
         <figure class="capture-card">
-          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/microtech-interfaces-vlan.webp" data-gallery-alt="Interfaces des 11 VLAN sur le trunk TRUNK-MT-SW01 et zone ZN-USERS dans FortiGate" data-gallery-caption="Interfaces des 11 VLAN sur le trunk TRUNK-MT-SW01 (port1) et zone ZN-USERS sur MT-FW01" aria-haspopup="dialog" aria-label="Agrandir : Interfaces des 11 VLAN sur MT-FW01">
-            <img src="assets/img/projets/vignettes/microtech-interfaces-vlan.webp" srcset="assets/img/projets/vignettes/microtech-interfaces-vlan-400.webp 400w, assets/img/projets/vignettes/microtech-interfaces-vlan.webp 720w, assets/img/projets/microtech-interfaces-vlan.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Interfaces des 11 VLAN sur le trunk TRUNK-MT-SW01 et zone ZN-USERS dans FortiGate" width="1400" height="685" loading="lazy" decoding="async">
+          <button type="button" class="capture-btn" data-gallery-src="assets/img/projets/microtech-interfaces-vlan.webp" data-gallery-alt="Interfaces des 11 VLAN d'origine (état du 16/10, avant la simplification du 10/12) sur le trunk TRUNK-MT-SW01 et zone ZN-USERS dans FortiGate" data-gallery-caption="Interfaces des 11 VLAN d'origine sur le trunk TRUNK-MT-SW01 (port1) et zone ZN-USERS sur MT-FW01, état du 16/10 avant la simplification du 10/12" aria-haspopup="dialog" aria-label="Agrandir : Interfaces des 11 VLAN d'origine sur MT-FW01 (état du 16/10)">
+            <img src="assets/img/projets/vignettes/microtech-interfaces-vlan.webp" srcset="assets/img/projets/vignettes/microtech-interfaces-vlan-400.webp 400w, assets/img/projets/vignettes/microtech-interfaces-vlan.webp 720w, assets/img/projets/microtech-interfaces-vlan.webp 1400w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Interfaces des 11 VLAN d'origine (état du 16/10, avant la simplification du 10/12) sur le trunk TRUNK-MT-SW01 et zone ZN-USERS dans FortiGate" width="1400" height="685" loading="lazy" decoding="async">
             <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
           </button>
-          <figcaption class="capture-caption">11 VLAN configurés sur TRUNK-MT-SW01 et zone ZN-USERS</figcaption>
+          <figcaption class="capture-caption">État du 16/10 : 11 VLAN d'origine sur TRUNK-MT-SW01 (8 depuis le 10/12)</figcaption>
         </figure>
 
         <figure class="capture-card">
@@ -245,17 +296,44 @@
       </div>
     </section>
 
-    <!-- Suite prévue -->
+    <!-- Avancement et jalons -->
+    <section class="panel project-section" aria-labelledby="jalons-title">
+      <h2 id="jalons-title">Jalons du projet</h2>
+      <div class="table-responsive">
+        <table class="arch-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Jalon</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>16/10</strong></td><td>Refus par défaut validé : capture de paquets, puis règles de test ICMP ouvertes et supprimées</td></tr>
+            <tr><td><strong>30/10</strong></td><td>Borne Wi-Fi joignable</td></tr>
+            <tr><td><strong>26/11</strong></td><td>Wi-Fi des invités validé</td></tr>
+            <tr><td><strong>10/12</strong></td><td>Réseau simplifié (8 VLAN, 5 politiques), VPN SSL d'administration en service, Wi-Fi de l'atelier en service</td></tr>
+            <tr><td><strong>14/12</strong></td><td>Restauration du switch testée (307 lignes rejouées sans erreur) ; connexion de l'équipe par le VPN SSL ; documentation de l'oral en PDF</td></tr>
+            <tr><td><strong>15/12</strong></td><td>Vérification complète en lecture seule du pare-feu, du switch et de la borne : 5 politiques, 8 VLAN, trunks actifs, heure synchronisée</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Avancement -->
     <section class="panel project-section" aria-labelledby="suite-mt-title">
-      <h2 id="suite-mt-title">Étapes suivantes du projet</h2>
+      <h2 id="suite-mt-title">Avancement au 15/12/2026</h2>
       <div class="host-specs-grid" style="margin: 0">
         <div class="spec-item">
           <span class="spec-key">Fait</span>
-          <span class="spec-val">Plan des 11 VLAN sur MT-FW01, trunk 802.1Q vers le Cisco 2960-XR, DHCP, validation du blocage par défaut et tests de connectivité ciblés.</span>
+          <span class="spec-val">Réseau simplifié à 8 VLAN, trunk 802.1Q vers le Cisco 2960-XR, DHCP, 5 politiques avec refus par défaut, VPN SSL d'administration, Wi-Fi des invités et de l'atelier, restauration du switch testée.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-key">En cours</span>
+          <span class="spec-val">Recette du réseau (le Wi-Fi avec un vrai client et les postes des VLAN 10 à 40 ne sont pas encore testés) et documentation pour l'oral.</span>
         </div>
         <div class="spec-item">
           <span class="spec-key">À venir</span>
-          <span class="spec-val">Règles de filtrage métier définitives par flux autorisés, puis déploiement Active Directory, stratégies de groupe (GPO) et scripts PowerShell d'administration.</span>
+          <span class="spec-val">Tests sur place, test de restauration du pare-feu (les fichiers n'ont été que comparés), puis serveurs Active Directory, DNS, DHCP et GLPI, stratégies de groupe (GPO) et scripts PowerShell d'administration.</span>
         </div>
       </div>
     </section>
