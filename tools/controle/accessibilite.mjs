@@ -39,9 +39,13 @@ const PAGES_A11Y = [
   { nom: 'hl-sync', chemin: '/hl-sync/' },
   { nom: 'hl-sync-confidentialite', chemin: '/hl-sync/confidentialite/' },
 ];
+// --pages=index,e5 : seulement ces pages (vérifier un correctif, ou découper l'audit) ; --sans-build : contrôle dist/ tel quel
+const CHOIX = (process.argv.find((a) => a.startsWith('--pages=')) || '').slice(8).split(',').filter(Boolean);
+for (const n of CHOIX) if (!PAGES_A11Y.some((p) => p.nom === n)) { console.error(`ERREUR : page inconnue « ${n} » (${PAGES_A11Y.map((p) => p.nom).join(', ')})`); process.exit(2); }
+const PAGES_VUES = CHOIX.length ? PAGES_A11Y.filter((p) => CHOIX.includes(p.nom)) : PAGES_A11Y;
 const THEMES_A11Y = ['clair', 'sombre'];
 
-const DOSSIER = join(ICI, 'rapports', 'accessibilite_' + horodatage());
+const DOSSIER = join(ICI, 'rapports', 'accessibilite_' + horodatage() + (CHOIX.length ? '_' + CHOIX.join('-') : ''));
 const CAPTURES = join(DOSSIER, 'captures');
 mkdirSync(CAPTURES, { recursive: true });
 const problemes = [], attentions = [];
@@ -50,8 +54,9 @@ const rouge = (m) => { problemes.push(m); console.log('  ✗ ' + m); };
 const attention = (m) => { attentions.push(m); console.log('  ! ' + m); };
 const note = (nom, cle, v) => { ((res.pages[nom] ||= {})[cle] ||= []).push(v); };
 
-console.log('1. Build (py tools/build.py)');
-const erreurBuild = construire();
+const SANS_BUILD = process.argv.includes('--sans-build');
+console.log(SANS_BUILD ? '1. Sans build : dist/ tel quel' : '1. Build (py tools/build.py)');
+const erreurBuild = SANS_BUILD ? null : construire();
 if (erreurBuild) { rouge('Le build a échoué : ' + erreurBuild); fin(); }
 const { serveur, BASE } = await demarrerServeur();
 console.log(`2. Serveur local : ${BASE}`);
@@ -99,6 +104,16 @@ function cibles44() {
       const bloc = e.closest('p, li, td, dd, figcaption, blockquote, address');
       const autour = bloc ? bloc.textContent.replace(e.textContent, '').replace(/\s+/g, '') : '';
       if (bloc && autour.length > 3 && getComputedStyle(e).display === 'inline') continue;
+    }
+    // Lien étendu par un pseudo-élément (ligne entière cliquable) : la cible est la zone qui répond vraiment au pointeur.
+    // Il faut un carré de 44 px, contenant le lien en hauteur, dont les 25 points testés donnent tous ce lien.
+    if (e.tagName === 'A') {
+      e.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const b = e.getBoundingClientRect();
+      const repond = (x, y) => [0, 11, 22, 33, 43.5].every((dx) => [0, 11, 22, 33, 43.5].every((dy) => document.elementFromPoint(x + dx, y + dy) === e));
+      let ok = false;
+      for (let y = b.bottom - 43.5; y <= b.top + 0.5 && !ok; y += 2) ok = repond(b.left + 1, y);
+      if (ok) continue;
     }
     const nom = (e.getAttribute('aria-label') || e.textContent || e.value || e.title || '').trim().replace(/\s+/g, ' ').slice(0, 50);
     petites.push(`${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : ''} « ${nom} » ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -198,7 +213,7 @@ function animationsActives() {
 }
 
 try {
-  for (const p of PAGES_A11Y) {
+  for (const p of PAGES_VUES) {
     console.log(`\n=== ${p.nom} (${p.chemin}) ===`);
     for (const vue of Object.keys(VUES)) {
       for (const theme of THEMES_A11Y) {
@@ -348,7 +363,7 @@ if (OPT.lighthouse) {
   const chromeLauncher = await import('chrome-launcher');
   const chrome = await chromeLauncher.launch({ chromeFlags: ['--headless=new', '--no-first-run', '--disable-gpu', '--mute-audio', '--js-flags=--max-old-space-size=512'] });
   try {
-    for (const p of PAGES_A11Y) for (const vue of Object.keys(VUES)) {
+    for (const p of PAGES_VUES) for (const vue of Object.keys(VUES)) {
       const r = await lighthouse(BASE + (p.cheminLighthouse || p.chemin), { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['accessibility'] }, vue === 'bureau' ? configBureau : undefined);
       const s = Math.round(r.lhr.categories.accessibility.score * 100);
       (res.lighthouse[p.nom] ||= {})[vue] = s;
@@ -365,6 +380,6 @@ function fin() {
   writeFileSync(join(DOSSIER, 'resultats.json'), JSON.stringify(res, null, 2));
   writeFileSync(join(DOSSIER, 'rapport.md'), `# Audit d'accessibilité du ${res.date}\n\n## Problèmes (${problemes.length})\n\n${problemes.map((p) => '- ' + p).join('\n') || 'Aucun.'}\n\n## À regarder (${attentions.length})\n\n${attentions.map((p) => '- ' + p).join('\n') || 'Rien.'}\n`);
   console.log(`\nRapport : ${DOSSIER}`);
-  console.log(problemes.length ? `BILAN : ROUGE (${problemes.length} problème(s))` : 'BILAN : TOUT EST VERT');
+  console.log(problemes.length ? `BILAN : ROUGE (${problemes.length} problème(s))` : CHOIX.length ? `BILAN PARTIEL VERT (${CHOIX.join(', ')} seulement)` : 'BILAN : TOUT EST VERT');
   process.exit(problemes.length ? 1 : 0);
 }

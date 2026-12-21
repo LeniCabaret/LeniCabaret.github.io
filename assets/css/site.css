@@ -1077,13 +1077,9 @@ h1 {
   color: var(--accent);
 }
 
-.projects-table tbody tr:has(.lien-ligne:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.project-title.lien-ligne:focus-visible {
-  outline: none;
+/* Focus clavier : la ligne prend le fond du survol, le titre garde le contour commun (visible aussi sans :has et en contraste forcé) */
+.projects-table tbody tr:has(.lien-ligne:focus-visible) td {
+  background: var(--surface-2);
 }
 
 /* Barre de retour cohérente en tête des sous-pages */
