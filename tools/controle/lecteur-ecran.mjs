@@ -192,15 +192,17 @@ async function parcoursClavier(page, ici) {
       };
     });
     if (a) {
-      // Même relevé sans le focus, puis le focus rendu par le clavier (Maj+Tab, Tab) pour garder :focus-visible
+      // Même relevé sans le focus, puis focus remis sur le même élément pour que le Tab suivant avance proprement
+      // (Shift+Tab depuis body après blur() ramenait parfois sur le dernier élément #theme-toggle-btn en faux piège)
       const sans = await page.evaluate(() => {
-        const e = document.activeElement; e.blur();
-        return [e, e.parentElement].map((x) => { const c = getComputedStyle(x); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor].join('|'); });
+        const e = document.activeElement;
+        e.blur();
+        const r = [e, e.parentElement].map((x) => { const c = getComputedStyle(x); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor].join('|'); });
+        e.focus({ preventScroll: true });
+        return r;
       });
       a.indicateur = a.avecFocus.some((v, k) => v !== sans[k]);
       delete a.avecFocus;
-      await page.keyboard.press('Shift+Tab');
-      await page.keyboard.press('Tab');
     }
     if (!a) {
       // Focus retombé sur body : normal seulement en fin de tour (après le dernier élément, avant de revenir au premier)
