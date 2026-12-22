@@ -225,6 +225,7 @@
       <!-- Réalisations menées en entreprise -->
       <div class="switch-table-wrapper">
         <table class="switch-table">
+          <caption class="sr-only">Réalisations menées en entreprise chez Loste Tradi-France</caption>
           <thead>
             <tr>
               <th scope="col">N°</th>
@@ -313,6 +314,7 @@
       </h2>
       <div class="table-responsive">
         <table class="projects-table">
+          <caption class="sr-only">Liste des projets techniques et personnels</caption>
           <thead>
             <tr>
               <th scope="col" style="width: 132px">État</th>
@@ -955,13 +957,16 @@
           <input type="checkbox" name="botcheck" tabindex="-1" hidden>
 
           <div class="form-group">
-            <label for="c-email">Votre adresse e-mail</label>
+            <label for="c-email">Votre adresse e-mail <span class="form-requis">(obligatoire)</span></label>
             <input id="c-email" type="email" name="email" required autocomplete="email" placeholder="nom@domaine.fr">
+            <p id="c-email-erreur" class="form-error" role="alert" hidden></p>
           </div>
 
           <div class="form-group">
-            <label for="c-message">Votre message</label>
-            <textarea id="c-message" name="message" required minlength="10" placeholder="Décrivez votre demande ou le contexte de votre message…"></textarea>
+            <label for="c-message">Votre message <span class="form-requis">(obligatoire)</span></label>
+            <textarea id="c-message" name="message" required minlength="10" aria-describedby="c-message-aide" placeholder="Décrivez votre demande ou le contexte de votre message…"></textarea>
+            <p id="c-message-aide" class="form-hint">10 caractères minimum.</p>
+            <p id="c-message-erreur" class="form-error" role="alert" hidden></p>
           </div>
 
           <button type="submit" class="btn btn-primary">Envoyer</button>

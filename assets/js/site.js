@@ -696,12 +696,73 @@
   // RÈGLE : Aucun vocabulaire de ticket.
   const contactForm = document.querySelector('form[data-form]');
   if (contactForm) {
+    // Validation JS en français avec erreurs liées aux champs (repli HTML5 natif si JS est coupé)
+    contactForm.noValidate = true;
+    const emailEl = contactForm.querySelector('#c-email');
+    const messageEl = contactForm.querySelector('#c-message');
+    const emailErrEl = contactForm.querySelector('#c-email-erreur');
+    const messageErrEl = contactForm.querySelector('#c-message-erreur');
+
+    function majErreurChamp(champ, errEl, baseDesc, message) {
+      if (!champ || !errEl) return;
+      if (message) {
+        champ.setAttribute('aria-invalid', 'true');
+        errEl.textContent = message;
+        errEl.hidden = false;
+        champ.setAttribute('aria-describedby', baseDesc ? `${baseDesc} ${errEl.id}` : errEl.id);
+      } else {
+        champ.removeAttribute('aria-invalid');
+        errEl.textContent = '';
+        errEl.hidden = true;
+        if (baseDesc) champ.setAttribute('aria-describedby', baseDesc);
+        else champ.removeAttribute('aria-describedby');
+      }
+    }
+
+    if (emailEl) {
+      emailEl.addEventListener('input', () => majErreurChamp(emailEl, emailErrEl, '', ''));
+    }
+    if (messageEl) {
+      messageEl.addEventListener('input', () => majErreurChamp(messageEl, messageErrEl, 'c-message-aide', ''));
+    }
+
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const statusEl = contactForm.querySelector('[data-form-status]');
       const submitBtn = contactForm.querySelector('button[type="submit"]');
 
       if (!statusEl || !submitBtn) return;
+
+      // Contrôle accessible des champs avant envoi (WCAG 3.3.1 / 3.3.3)
+      let premierInvalide = null;
+      if (emailEl) {
+        const valEmail = emailEl.value.trim();
+        let errEmail = '';
+        if (!valEmail) {
+          errEmail = 'Veuillez renseigner votre adresse e-mail (exemple : nom@domaine.fr).';
+        } else if (emailEl.validity && emailEl.validity.typeMismatch) {
+          errEmail = 'Le format de l\'adresse e-mail n\'est pas valide (exemple : nom@domaine.fr).';
+        }
+        majErreurChamp(emailEl, emailErrEl, '', errEmail);
+        if (errEmail && !premierInvalide) premierInvalide = emailEl;
+      }
+      if (messageEl) {
+        const valMsg = messageEl.value.trim();
+        let errMsg = '';
+        if (!valMsg) {
+          errMsg = 'Veuillez écrire votre message (10 caractères minimum).';
+        } else if (valMsg.length < 10) {
+          errMsg = 'Votre message est trop court : saisissez au moins 10 caractères.';
+        }
+        majErreurChamp(messageEl, messageErrEl, 'c-message-aide', errMsg);
+        if (errMsg && !premierInvalide) premierInvalide = messageEl;
+      }
+      if (premierInvalide) {
+        statusEl.textContent = 'Vérifiez les champs indiqués ci-dessus avant d\'envoyer.';
+        statusEl.className = 'form-status error';
+        premierInvalide.focus();
+        return;
+      }
 
       submitBtn.disabled = true;
       statusEl.textContent = 'Envoi…';
@@ -722,6 +783,8 @@
           statusEl.textContent = 'Merci, votre message est bien parti.';
           statusEl.className = 'form-status success';
           contactForm.reset();
+          majErreurChamp(emailEl, emailErrEl, '', '');
+          majErreurChamp(messageEl, messageErrEl, 'c-message-aide', '');
         } else {
           // Le message de l'API est en anglais : il reste dans la console, le visiteur lit un texte en français.
           statusEl.textContent = 'Le message n\'a pas pu être envoyé. Réessayez ou écrivez-moi directement par e-mail.';

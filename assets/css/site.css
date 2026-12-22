@@ -1482,6 +1482,28 @@ h1 {
   color: var(--muted);
 }
 
+.form-requis {
+  font-weight: 400;
+}
+
+.form-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.form-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.form-group input[aria-invalid="true"],
+.form-group textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
 .form-group input,
 .form-group textarea {
   min-height: 44px;

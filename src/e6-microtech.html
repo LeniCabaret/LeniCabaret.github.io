@@ -141,6 +141,7 @@
       </p>
       <div class="table-responsive">
         <table class="arch-table">
+          <caption class="sr-only">Plan des 8 VLAN sur MT-FW01</caption>
           <thead>
             <tr>
               <th scope="col">VLAN / Interface</th>
@@ -202,6 +203,7 @@
       </p>
       <div class="table-responsive">
         <table class="arch-table">
+          <caption class="sr-only">Politiques de filtrage du pare-feu MT-FW01</caption>
           <thead>
             <tr>
               <th scope="col">Politique</th>
@@ -263,7 +265,7 @@
     <section class="panel project-section" aria-labelledby="captures-mt-title">
       <h2 id="captures-mt-title">Politique « tout bloquer par défaut » et preuves de test</h2>
       <p style="margin: 0; color: var(--text)">
-        La première validation du cloisonnement, le 16/10, a suivi une démarche progressive : vérification de la règle implicite de blocage total (<code>Implicit Deny</code>) par capture de paquets en CLI (<code>diagnose sniffer packet</code>) sans règle d'autorisation, puis ouverture temporaire de deux règles de test ICMP (<code>TEST-LAB-PING-100-10</code> et <code>TEST-LAB-PING-10-100</code>) entre <code>net-itadm</code> et <code>net-adm</code> avant suppression de ces règles de test. Ces captures datent de cette séance du 16/10, avant la simplification du réseau du 10/12 : la capture des interfaces montre encore les 11 VLAN d'origine.
+        La première validation du cloisonnement, le 16/10, a suivi une démarche progressive : vérification de la règle implicite de blocage total (<code lang="en">Implicit Deny</code>) par capture de paquets en CLI (<code>diagnose sniffer packet</code>) sans règle d'autorisation, puis ouverture temporaire de deux règles de test ICMP (<code>TEST-LAB-PING-100-10</code> et <code>TEST-LAB-PING-10-100</code>) entre <code>net-itadm</code> et <code>net-adm</code> avant suppression de ces règles de test. Ces captures datent de cette séance du 16/10, avant la simplification du réseau du 10/12 : la capture des interfaces montre encore les 11 VLAN d'origine.
       </p>
       <p style="margin: 0; font-size: 14px; color: var(--muted)">
         Cliquez sur une capture pour l'agrandir dans la visionneuse (clavier : Échap pour fermer, flèches gauche et droite). Aucun identifiant de connexion n'apparaît sur les extraits.
@@ -275,7 +277,7 @@
             <img src="assets/img/projets/microtech-regles-extrait-388.webp" srcset="assets/img/projets/microtech-regles-extrait-388.webp 388w, assets/img/projets/microtech-regles-extrait.webp 776w" sizes="(max-width: 557px) calc(100vw - 68px), 300px" alt="Extrait des politiques du FortiGate pendant le test du 16/10 : deux règles ICMP temporaires et règle Implicit Deny" width="776" height="192" loading="lazy" decoding="async">
             <span class="capture-zoom-overlay" aria-hidden="true">Agrandir</span>
           </button>
-          <figcaption class="capture-caption">Politiques FortiGate MT-FW01 : règles de test ICMP et Implicit Deny</figcaption>
+          <figcaption class="capture-caption">Politiques FortiGate MT-FW01 : règles de test ICMP et <span lang="en">Implicit Deny</span></figcaption>
         </figure>
 
         <figure class="capture-card">
@@ -301,6 +303,7 @@
       <h2 id="jalons-title">Jalons du projet</h2>
       <div class="table-responsive">
         <table class="arch-table">
+          <caption class="sr-only">Jalons du projet E6 MicroTech</caption>
           <thead>
             <tr>
               <th scope="col">Date</th>

@@ -139,6 +139,7 @@
       <h2 id="arch-title">Architecture (réseau NAT VMnet8, 192.168.205.0/24)</h2>
       <div class="table-responsive">
         <table class="arch-table">
+          <caption class="sr-only">Machines virtuelles du mini-SI Albatros</caption>
           <thead>
             <tr>
               <th scope="col">Machine virtuelle</th>
@@ -171,6 +172,7 @@
         <h3 style="font-size: 16px; margin: 0 0 8px; color: var(--text)">Conteneurs (un docker-compose par brique dans ~/stacks, mémoire limitée par conteneur) :</h3>
         <div class="table-responsive">
           <table class="arch-table">
+            <caption class="sr-only">Conteneurs Docker et ports d'écoute du mini-SI Albatros</caption>
             <thead>
               <tr>
                 <th scope="col">Service / Conteneur</th>
@@ -362,7 +364,7 @@
         Grafana : deux tableaux de bord, « Santé SI Albatros » (volume de journaux, trafic proxy, erreurs 5xx, accès refusés) et « Logs Conteneurs et Proxy ».
       </p>
       <p style="margin: 0; color: var(--text)">
-        Incident Loki « 429 too many outstanding requests » résolu (file de requêtes, découpage, mémoire de Grafana augmentée).
+        Incident Loki « 429 <span lang="en">too many outstanding requests</span> » résolu (file de requêtes, découpage, mémoire de Grafana augmentée).
       </p>
 
       <!-- Capture Supervision Zabbix -->
