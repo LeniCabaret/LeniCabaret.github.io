@@ -11,6 +11,7 @@
    1. axe-core, règles WCAG 2.0 / 2.1 / 2.2 A et AA et bonnes pratiques, plus « label-content-name-mismatch »
       (libellé visible contenu dans le nom accessible, 2.5.3, utile à la commande vocale) ;
    2. AAA 1.4.6 : contraste renforcé 7:1 (axe « color-contrast-enhanced ») ;
+      dans les 12 autres thèmes, en bureau : contraste AA 4,5:1, et 7:1 pour « Contraste élevé » ;
    3. AAA 2.5.5 : cibles d'au moins 44 × 44 px (sauf lien dans une phrase et contrôle natif du navigateur) ;
    4. 1.4.10 refusion : 320 px de large (zoom 400 %) et 640 px (zoom 200 %) sans défilement horizontal ni texte coupé ;
    5. 1.4.12 espacement du texte (interligne 1,5, lettres 0,12 em, mots 0,16 em, paragraphes 2 em) sans texte rogné ;
@@ -18,6 +19,7 @@
       et avec un indicateur de focus, y compris en mode contraste élevé de Windows (forced-colors), où les ombres disparaissent ;
    7. mouvement (2.2.2, 2.3.3) : avec prefers-reduced-motion, plus aucune animation qui tourne au bout de 2 s ;
       sans, toute animation de plus de 5 s doit pouvoir s'arrêter (case « Animations ») ;
+      dans les deux cas, deux captures comparées prouvent que les fonds dessinés (fumée, canvas) sont arrêtés aussi ;
    8. sans JavaScript, tout le texte du contenu principal reste visible ;
       3.1.1 / 3.1.2 : langue de la page, passages en anglais marqués ; 1.3.5 : autocomplete des champs personnels ;
    9. documents liés (PDF) : balisés (StructTreeRoot), langue et titre déclarés ; sinon alternative HTML exigée.
@@ -26,7 +28,7 @@
 
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ICI, PAGES, VUES, DIST, ARGS_RENDU, dependances, construire, demarrerServeur, horodatage, nouvellePage, charger, ecouterErreurs } from './commun.mjs';
+import { ICI, PAGES, VUES, THEMES, DIST, ARGS_RENDU, comparerImages, dependances, construire, demarrerServeur, horodatage, nouvellePage, charger, ecouterErreurs } from './commun.mjs';
 
 const OPT = { lighthouse: process.argv.includes('--lighthouse'), captures: process.argv.includes('--captures') };
 if (!dependances()) { console.error('ERREUR : npm ci a échoué'); process.exit(2); }
@@ -44,6 +46,8 @@ const CHOIX = (process.argv.find((a) => a.startsWith('--pages=')) || '').slice(8
 for (const n of CHOIX) if (!PAGES_A11Y.some((p) => p.nom === n)) { console.error(`ERREUR : page inconnue « ${n} » (${PAGES_A11Y.map((p) => p.nom).join(', ')})`); process.exit(2); }
 const PAGES_VUES = CHOIX.length ? PAGES_A11Y.filter((p) => CHOIX.includes(p.nom)) : PAGES_A11Y;
 const THEMES_A11Y = ['clair', 'sombre'];
+// Les autres thèmes : contraste AA du texte ; « Contraste élevé » doit tenir 7:1 (la déclaration d'accessibilité le conseille pour cela)
+const AUTRES_THEMES = THEMES.filter((t) => !THEMES_A11Y.includes(t));
 
 const DOSSIER = join(ICI, 'rapports', 'accessibilite_' + horodatage() + (CHOIX.length ? '_' + CHOIX.join('-') : ''));
 const CAPTURES = join(DOSSIER, 'captures');
@@ -62,6 +66,7 @@ const { serveur, BASE } = await demarrerServeur();
 console.log(`2. Serveur local : ${BASE}`);
 const navigateur = await chromium.launch({ channel: 'chrome', headless: true, args: [...ARGS_RENDU, '--js-flags=--max-old-space-size=512'] });
 
+const outil = await (await navigateur.newContext()).newPage(); // page vide : compare les captures
 const urlDe = (p) => BASE + p.chemin;
 
 async function ouvrir(p, vue, opts = {}, contexte = {}) {
@@ -83,6 +88,7 @@ async function axe(page, regles) {
 
 // ---------- 1 à 3 : axe AA, contraste AAA, cibles 44 px ----------
 const REGLES_AA = { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }, rules: { 'label-content-name-mismatch': { enabled: true } } };
+const REGLES_CONTRASTE = { runOnly: { type: 'rule', values: ['color-contrast'] } };
 const REGLES_AAA = { runOnly: { type: 'rule', values: ['color-contrast-enhanced'] } };
 
 // Cibles cliquables trop petites (AAA 2.5.5, 44 × 44 px). Exceptions du critère : lien dans une phrase (texte autour
@@ -202,6 +208,23 @@ function debordement() {
 }
 
 // ---------- 7 : mouvement ----------
+// Fonds dessinés en canvas (fumée WebGL, fonds 2D) : getAnimations ne les voit pas. Deux captures de l'écran, souris bougée
+// entre les deux puis remise en place ; renvoie le nombre de pixels qui ont changé (l'horloge du bandeau est figée).
+async function pixelsMobiles(page) {
+  await page.mouse.move(600, 500);
+  // Bouton rond masqué : son bord, lissé sur le fond, est redessiné une seule fois après le chargement (5 pixels, puis plus rien).
+  // Ses propres animations restent vues par animationsActives.
+  await page.addStyleTag({ content: '#theme-toggle-btn { visibility: hidden !important; }' });
+  await page.waitForTimeout(600);
+  const a = await page.screenshot();
+  await page.mouse.move(640, 520);
+  await page.waitForTimeout(700);
+  await page.mouse.move(600, 500);
+  await page.waitForTimeout(600);
+  const b = await page.screenshot();
+  if (a.equals(b)) return 0;
+  return (await comparerImages(outil, a, b)).n;
+}
 function animationsActives() {
   return document.getAnimations()
     .filter((a) => a.playState === 'running')
@@ -262,6 +285,8 @@ try {
         const { ctx, page } = await ouvrir(p, vue, { theme: 'sombre', mouvement: 'reduce', animations: true, demarrage: true });
         await page.waitForTimeout(2000);
         const act = await page.evaluate(animationsActives);
+        const mobiles = await pixelsMobiles(page);
+        if (mobiles) rouge(`${p.nom} ${vue} : prefers-reduced-motion, ${mobiles} pixel(s) bougent encore (fond dessiné)`);
         if (act.length) rouge(`${p.nom} ${vue} : prefers-reduced-motion, ${act.length} animation(s) encore actives : ${[...new Set(act.map((a) => a.nom + '@' + a.cible))].slice(0, 6).join(', ')}`);
         await ctx.close();
       }
@@ -270,7 +295,18 @@ try {
         const { ctx, page } = await ouvrir(p, vue, { theme: 'sombre', mouvement: 'no-preference', animations: false, demarrage: true });
         await page.waitForTimeout(2000);
         const act = (await page.evaluate(animationsActives)).filter((a) => a.infinie || a.duree > 5000);
+        const mobiles = await pixelsMobiles(page);
+        if (mobiles) rouge(`${p.nom} ${vue} : case « Animations » décochée, ${mobiles} pixel(s) bougent encore (fond dessiné)`);
         if (act.length) rouge(`${p.nom} ${vue} : case « Animations » décochée, ${act.length} animation(s) longues encore actives : ${[...new Set(act.map((a) => a.nom + '@' + a.cible))].slice(0, 6).join(', ')}`);
+        await ctx.close();
+      }
+      // Témoin : animations permises, le fond de l'accueil doit bouger, sinon les deux mesures ci-dessus ne prouvent rien
+      if (p.nom === 'index' && vue === 'bureau') {
+        const { ctx, page } = await ouvrir(p, vue, { theme: 'sombre', mouvement: 'no-preference', animations: true });
+        await page.waitForTimeout(1500);
+        const mobiles = await pixelsMobiles(page);
+        if (!mobiles) rouge(`${p.nom} ${vue} : témoin, le fond animé ne bouge pas : la mesure du mouvement ne prouve rien`);
+        note(p.nom, 'temoinMouvement', { vue, mobiles });
         await ctx.close();
       }
       // Contraste forcé (Windows) : indicateur de focus en contour (les ombres sont retirées par le navigateur)
@@ -282,6 +318,23 @@ try {
         if (OPT.captures) await page.screenshot({ path: join(CAPTURES, `${p.nom}-${vue}-contraste-force.png`), fullPage: vue === 'telephone' ? false : true, animations: 'disabled' });
         await ctx.close();
       }
+    }
+
+    // Contraste du texte dans les autres thèmes (bureau), changés dans la même page comme le fait le visiteur
+    {
+      const { ctx, page } = await ouvrir(p, 'bureau', { theme: 'sombre' });
+      if (await page.evaluate(() => !!window.PortfolioThemes)) {
+        await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+        for (const theme of AUTRES_THEMES) {
+          await page.evaluate((t) => window.PortfolioThemes.appliquer(t), theme);
+          await page.waitForTimeout(100);
+          if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== theme) { rouge(`${p.nom} : thème ${theme} non appliqué`); continue; }
+          const v = await axe(page, theme === 'contraste-eleve' ? REGLES_AAA : REGLES_CONTRASTE);
+          for (const x of v) rouge(`${p.nom} thème ${theme} : contraste ${theme === 'contraste-eleve' ? '7:1' : '4,5:1'} → ${x.noeuds.length} élément(s) : ${x.noeuds.slice(0, 6).map((n) => n.cible + ' [' + (n.resume.match(/contrast of ([\d.]+)/) || [])[1] + ']').join(' ; ')}`);
+          note(p.nom, 'contrasteThemes', { theme, ecarts: v.reduce((s, x) => s + x.noeuds.length, 0) });
+        }
+      } else if (!p.nom.startsWith('hl-sync')) rouge(`${p.nom} : choix du thème absent`);
+      await ctx.close();
     }
 
     // Sans JavaScript : tout le texte du contenu principal reste visible (la déclaration le promet).

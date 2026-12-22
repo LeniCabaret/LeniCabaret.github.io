@@ -139,6 +139,8 @@ const textesColles = () => {
   const classe = (e) => (e.getAttribute('class') ? '.' + e.getAttribute('class').split(' ')[0] : '');
   for (const parent of document.querySelectorAll('body *')) {
     if (!visibleAuLecteur(parent) || ['SCRIPT', 'STYLE'].includes(parent.tagName)) continue;
+    // Options d'une liste déroulante : annoncées une par une, même quand la liste est dans une étiquette (seul le choix actif entre dans le nom)
+    if (parent.closest('select, datalist')) continue;
     const sp = getComputedStyle(parent);
     const conteneurSepare = /flex|grid/.test(sp.display);
     const enfants = [...parent.childNodes].filter((n) => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.length));
