@@ -202,7 +202,11 @@ export async function parcourirClavier(page, max = 400) {
     suivi.inventaire = () => {
       for (const e of document.querySelectorAll(COMMANDES)) {
         if (e.disabled || e.closest('[inert], dialog:not([open]), [role="listbox"]') || !e.getClientRects().length || !e.checkVisibility({ visibilityProperty: true })) continue;
-        if (e.type === 'radio' && e.name && !e.checked && document.querySelector(`input[type="radio"][name="${CSS.escape(e.name)}"]:checked`)) continue;
+        // Boutons radio : Tab n'atteint que le choix coché, ou un seul du groupe si rien n'est coché
+        if (e.type === 'radio' && e.name) {
+          const groupe = [...document.querySelectorAll(`input[type="radio"][name="${CSS.escape(e.name)}"]`)].filter((x) => x.form === e.form && !x.disabled);
+          if (e !== (groupe.find((x) => x.checked) || groupe[0])) continue;
+        }
         suivi.attendus.add(e);
       }
     };

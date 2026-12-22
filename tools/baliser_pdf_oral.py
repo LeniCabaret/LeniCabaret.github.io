@@ -281,20 +281,20 @@ SLIDES = [
 
 # Empreinte de l'aspect de chaque diapositive relue avec son texte dans SLIDES (images et mise en place).
 EMPREINTES = [
-    '61159dbdbfa9fa46c688d978',
-    '4d0d095d95f053e816e80aec',
-    '5e2c8e65c17c2f84713408ec',
-    '5e10907745e7b712e2275f72',
-    '5651f3ce9d889dd63722e991',
-    '19bf656014a717ec77a1835c',
-    '47eab6a08d43b281ef402646',
-    '4193a222d7ca8ac3a2170925',
-    'b49cac686051c6b2728d388b',
-    '510437fcd40e89124a3b7ea6',
-    '88f126445b95ed918c1b86ef',
-    '08b51b829d33c6c8efebf30a',
-    'f9b16ab73db848a6c9e71b1a',
-    'e31004197ada8af697e01323',
+    '66e6ad6ddfa80cce8a22d0d0',
+    '7be593eca32056b63c4ad973',
+    '1bddb6926c19b44d26abf2a0',
+    '8dca58ceaf461ebf0d305abe',
+    'fb402572e7c6592caad834f8',
+    'c8090e496a4872d9030cf437',
+    '78e466a63de54add8cc55344',
+    'b06bd82394833ce997342c17',
+    '8068142992bf0b56c954f97e',
+    'd5a938cdabc0502908cde22c',
+    'f64fba92be49ffd0e0335064',
+    'fc375b10eba73b7d722d4a61',
+    'a43de38f6908c60bb04f9d8c',
+    '5b6f08b341a677aebb8c3fd2',
 ]
 
 
@@ -309,8 +309,13 @@ def exiger(condition, message):
 
 
 def empreinte(doc, page) -> str:
-    """Images de la page et flux qui les placent ; le texte invisible ajouté par ce script n'y entre pas."""
+    """Images, flux qui les placent, contenu et rotation de la page ; le balisage et le texte ajoutés par ce script n'y entrent pas."""
     h = hashlib.sha256()
+    contenu = re.sub(rb'/\w+ <</MCID \d+>> BDC.*?EMC', b'', page.read_contents(), flags=re.S)
+    contenu = re.sub(rb'/Artifact <</Type /Layout>> BDC|\bEMC\b', b'', contenu)
+    # q/Q (état graphique sauvé, rendu) : PyMuPDF en ajoute autour du flux d'origine, sans effet sur l'aspect
+    h.update(b' '.join(m for m in contenu.split() if m not in (b'q', b'Q')))
+    h.update(f'{page.rotation} {tuple(round(v, 2) for v in page.mediabox)} {tuple(round(v, 2) for v in page.cropbox)}'.encode())
     for x in sorted(page.get_xobjects()):
         h.update(doc.xref_stream(x[0]))
     for x in sorted(page.get_images(full=True)):
@@ -595,6 +600,16 @@ def verifier_pdf(chemin: Path, oral: bool = False) -> list:
         d.append(f'{vides} balise(s) sans contenu')
     if li_nus and oral:
         d.append(f'{li_nus} élément(s) de liste sans LBody')
+    # Index qui ramène du contenu marqué vers sa balise : une entrée par page, chacune pointant sur le bon élément
+    if oral:
+        index = doc.xref_get_key(cat, 'StructTreeRoot/ParentTree')
+        nums = doc.xref_object(int(index[1].split()[0])) if index[0] == 'xref' else index[1]
+        entrees = {int(n): [int(r) for r in re.findall(r'(\d+) 0 R', refs)] for n, refs in re.findall(r'(\d+)\s*\[([^\]]*)\]', nums)}
+        for i, p in enumerate(doc):
+            cle_page = doc.xref_get_key(p.xref, 'StructParents')
+            refs = entrees.get(int(cle_page[1])) if cle_page[0] == 'int' else None
+            if refs is None or len(refs) != len(marques[p.xref]) or any(cle(r, 'K') != str(n) for n, r in enumerate(refs)):
+                d.append(f'page {i + 1} : index des balises (ParentTree) absent ou faux')
     if not types.get('H1'):
         d.append('aucun titre H1')
     if oral:

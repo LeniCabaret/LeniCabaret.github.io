@@ -330,6 +330,11 @@ try {
         if ((await etat()).focusListe) rouge(`${p.nom} palette : Tab s'arrête sur la liste, où les flèches et Entrée ne font rien`);
         const champ = page.locator('.fx-palette-champ');
         await champ.focus();
+        // Clic dans la marge de la liste, puis flèche bas : le choix doit encore avancer
+        const avantClic = (await etat()).actif;
+        await page.locator('#fx-palette-liste').click({ position: { x: 2, y: 2 } });
+        await page.keyboard.press('ArrowDown');
+        if ((await etat()).actif === avantClic) rouge(`${p.nom} palette : après un clic dans la marge de la liste, les flèches ne font plus rien`);
         await champ.fill('zzzxxx');
         const sansResultat = await etat();
         if (sansResultat.ouverte !== 'false' || sansResultat.actif || sansResultat.listeVisible || sansResultat.statut !== 'Aucun résultat') rouge(`${p.nom} palette sans résultat : état annoncé faux (${JSON.stringify(sansResultat)})`);

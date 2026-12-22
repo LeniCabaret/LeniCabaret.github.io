@@ -300,6 +300,8 @@
       // Sans cela, le premier Échap ne fait qu'effacer le champ de recherche
       else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
     });
+    // Cliquer dans une marge ou sur l'aide ne doit pas retirer le focus du champ : flèches et Entrée n'y feraient plus rien
+    dlg.addEventListener('mousedown', function (e) { if (e.target !== champ) e.preventDefault(); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', function () { if (retourFocus && retourFocus.focus) retourFocus.focus(); });
 
