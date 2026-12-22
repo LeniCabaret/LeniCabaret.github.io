@@ -23,7 +23,7 @@
   section.innerHTML =
     '<div class="fx-console-barre"><span class="fx-console-points" aria-hidden="true"><i></i><i></i><i></i></span>' +
     '<h2 id="fx-console-titre">Console · leni@lc-01</h2></div>' +
-    '<div class="fx-console-sortie" role="log" aria-live="polite" tabindex="0"></div>' +
+    '<div class="fx-console-sortie" role="log" aria-live="polite" aria-label="Sortie de la console" tabindex="0"></div>' +
     '<form class="fx-console-ligne" autocomplete="off">' +
     '<label for="fx-console-champ" class="fx-console-invite">leni@lc-01:~$</label>' +
     '<input id="fx-console-champ" class="fx-console-champ" type="text" spellcheck="false" autocapitalize="off" ' +

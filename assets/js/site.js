@@ -619,6 +619,20 @@
   }
 
   if (dialog && galleryTriggers.length > 0) {
+    // Annonce les changements d'image aux lecteurs d'écran
+    if (viewerCaption) {
+      viewerCaption.setAttribute('aria-live', 'polite');
+      viewerCaption.setAttribute('aria-atomic', 'true');
+    }
+    if (viewerCounter) {
+      viewerCounter.setAttribute('aria-live', 'polite');
+      viewerCounter.setAttribute('aria-atomic', 'true');
+    }
+    if (galleryTriggers.length <= 1) {
+      if (prevBtn) prevBtn.hidden = true;
+      if (nextBtn) nextBtn.hidden = true;
+    }
+
     allTriggers.forEach((trigger) => {
       trigger.addEventListener('click', (e) => {
         e.preventDefault();

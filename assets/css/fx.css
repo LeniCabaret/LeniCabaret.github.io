@@ -115,6 +115,11 @@
   font-size: 16px;
   outline: none;
 }
+.fx-palette-champ:focus-visible,
+.fx-palette-liste:focus-visible {
+  outline: 2px solid var(--accent, #4FB3C9);
+  outline-offset: -2px;
+}
 .fx-palette-liste {
   flex: 1;
   margin: 0;
@@ -266,6 +271,13 @@
   .fx-console-sortie { height: 180px; font-size: 13px; }
   .fx-palette-bouton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .fx-palette-bouton kbd { display: none; }
+}
+
+@media (forced-colors: active) {
+  .fx-palette-item.fx-actif {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

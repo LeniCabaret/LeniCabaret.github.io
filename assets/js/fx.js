@@ -3,7 +3,7 @@
    1. Séquence de démarrage (une fois par session)
    2. Barre de progression du défilement
    3. Titres de section « décryptés » à l'apparition
-   4. Palette de commandes (Ctrl+K ou /) : sections, pages, thèmes, actions
+   4. Palette de commandes (Ctrl+K) : sections, pages, thèmes, actions
    5. Copie de l'adresse e-mail avec notification
    Autonome, sans dépendance. Tout mouvement est coupé en prefers-reduced-motion ;
    démarrage et titres décryptés le sont aussi quand la case « Animations » (themes.js) est décochée.
@@ -210,11 +210,15 @@
     var champ = el('input', 'fx-palette-champ');
     champ.type = 'search';
     champ.placeholder = 'Rechercher une section, une page, un thème…';
+    champ.setAttribute('role', 'combobox');
+    champ.setAttribute('aria-expanded', 'true');
+    champ.setAttribute('aria-autocomplete', 'list');
     champ.setAttribute('aria-label', 'Rechercher une commande');
     champ.setAttribute('aria-controls', 'fx-palette-liste');
     champ.setAttribute('autocomplete', 'off');
     var liste = el('ul', 'fx-palette-liste');
     liste.id = 'fx-palette-liste';
+    liste.tabIndex = 0;
     liste.setAttribute('role', 'listbox');
     liste.setAttribute('aria-label', 'Commandes');
     dlg.appendChild(champ);
@@ -224,24 +228,45 @@
 
     var filtrees = [], actif = 0, retourFocus = null;
     function normaliser(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    function majActif(defiler) {
+      var items = liste.querySelectorAll('.fx-palette-item');
+      if (!items.length) {
+        champ.removeAttribute('aria-activedescendant');
+        return;
+      }
+      items.forEach(function (li, i) {
+        var estActif = i === actif;
+        li.classList.toggle('fx-actif', estActif);
+        li.setAttribute('aria-selected', estActif ? 'true' : 'false');
+      });
+      var courant = items[actif];
+      if (courant) {
+        champ.setAttribute('aria-activedescendant', courant.id);
+        if (defiler !== false) courant.scrollIntoView({ block: 'nearest' });
+      }
+    }
     function rendre() {
       var q = normaliser(champ.value.trim());
       filtrees = commandes.filter(function (c) { return !q || normaliser(c.groupe + ' ' + c.libelle).indexOf(q) !== -1; });
       actif = Math.min(actif, Math.max(0, filtrees.length - 1));
       liste.textContent = '';
-      if (!filtrees.length) { liste.appendChild(el('li', 'fx-palette-vide', 'Aucun résultat')); return; }
+      if (!filtrees.length) {
+        champ.removeAttribute('aria-activedescendant');
+        liste.appendChild(el('li', 'fx-palette-vide', 'Aucun résultat'));
+        return;
+      }
       filtrees.forEach(function (c, i) {
         var li = el('li', 'fx-palette-item' + (i === actif ? ' fx-actif' : ''));
+        li.id = 'fx-palette-opt-' + i;
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', i === actif ? 'true' : 'false');
         li.appendChild(el('span', 'fx-palette-groupe', c.groupe));
         li.appendChild(el('span', '', c.libelle));
         li.addEventListener('click', function () { executer(i); });
-        li.addEventListener('mousemove', function () { if (actif !== i) { actif = i; rendre(); } });
+        li.addEventListener('mousemove', function () { if (actif !== i) { actif = i; majActif(false); } });
         liste.appendChild(li);
       });
-      var a = liste.querySelector('.fx-actif');
-      if (a) a.scrollIntoView({ block: 'nearest' });
+      majActif(true);
     }
     function executer(i) {
       var c = filtrees[i];
@@ -261,8 +286,8 @@
     champ.addEventListener('input', function () { actif = 0; rendre(); });
     champ.addEventListener('keydown', function (e) {
       var n = Math.max(1, filtrees.length);
-      if (e.key === 'ArrowDown') { e.preventDefault(); actif = (actif + 1) % n; rendre(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); actif = (actif - 1 + n) % n; rendre(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); actif = (actif + 1) % n; majActif(true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); actif = (actif - 1 + n) % n; majActif(true); }
       else if (e.key === 'Enter') { e.preventDefault(); executer(actif); }
       // Sans cela, le premier Échap ne fait qu'effacer le champ de recherche
       else if (e.key === 'Escape') { e.preventDefault(); dlg.close(); }
@@ -271,9 +296,7 @@
     dlg.addEventListener('close', function () { if (retourFocus && retourFocus.focus) retourFocus.focus(); });
 
     document.addEventListener('keydown', function (e) {
-      var c = e.target, saisie = c && (c.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName));
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); ouvrir(); }
-      else if (e.key === '/' && !saisie && !dlg.open) { e.preventDefault(); ouvrir(); }
     });
 
     var nav = document.querySelector('.topbar-nav');
