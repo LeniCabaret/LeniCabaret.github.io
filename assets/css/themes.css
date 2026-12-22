@@ -85,7 +85,7 @@ html[data-theme="contraste-eleve"] {
   --on-accent: #000000;
   --success: #00E676;
   --warning: #FFB000;
-  --danger: #FF5C5C;
+  --danger: #FF7F7F;
   --halo-1: transparent;
   --halo-2: transparent;
   --font-mono: Consolas, 'Courier New', monospace;
@@ -107,7 +107,7 @@ html[data-theme="acrylique"] {
   --on-accent: #0D1528;
   --success: #9ECE6A;
   --warning: #E0AF68;
-  --danger: #F7768E;
+  --danger: #F77E94;
   --halo-1: rgba(122, 162, 247, 0.17);
   --halo-2: rgba(187, 154, 247, 0.08);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
@@ -193,8 +193,8 @@ html[data-theme="papier"] {
   --accent: #244E91;
   --accent-end: #244E91;
   --on-accent: #FFFFFF;
-  --success: #2A7249;
-  --warning: #8A5A00;
+  --success: #276943;
+  --warning: #825500;
   --danger: #B3261E;
   --halo-1: rgba(36, 78, 145, 0.10);
   --halo-2: rgba(180, 140, 80, 0.06);
@@ -327,7 +327,7 @@ html[data-theme="noel"] {
   --on-accent: #0A1A00;
   --success: #FFD700;
   --warning: #FFC107;
-  --danger: #FF5C5C;
+  --danger: #FF6666;
   --halo-1: rgba(184, 233, 134, 0.14);
   --halo-2: rgba(255, 107, 107, 0.09);
   --font-mono: 'IBM Plex Mono', Consolas, monospace;
