@@ -315,9 +315,44 @@ try {
         const arrets = await parcoursClavier(page);
         const sans = arrets.filter((a) => a.visible && !a.contour);
         if (sans.length) rouge(`${p.nom} ${vue} : contraste forcé, focus sans contour (${sans.length}) : ${[...new Set(sans.map((a) => a.balise + ' « ' + a.nom + ' »'))].slice(0, 6).join(' ; ')}`);
+        if (p.nom === 'e5' && vue === 'bureau') {
+          const pastille = await page.evaluate(() => {
+            const el = document.querySelector('.pill-checked');
+            return el ? getComputedStyle(el).forcedColorAdjust : null;
+          });
+          if (pastille !== 'none') rouge(`${p.nom} ${vue} : contraste forcé, pastilles .pill-checked non protégées (forced-color-adjust=${pastille})`);
+        }
         if (OPT.captures) await page.screenshot({ path: join(CAPTURES, `${p.nom}-${vue}-contraste-force.png`), fullPage: vue === 'telephone' ? false : true, animations: 'disabled' });
         await ctx.close();
       }
+    }
+
+    // Palette de commandes ouverte (accueil) : WCAG 2.1.4 (pas de raccourci '/'), combobox ARIA et axe AA
+    if (p.nom === 'index') {
+      const { ctx, page } = await ouvrir(p, 'bureau', { theme: 'sombre' });
+      await page.keyboard.press('/');
+      if (await page.evaluate(() => !!document.querySelector('dialog.fx-palette')?.open)) {
+        rouge(`${p.nom} : raccourci d'une seule touche '/' ouvre la palette (WCAG 2.1.4)`);
+      }
+      await page.keyboard.press('Control+k');
+      await page.waitForTimeout(150);
+      const pal = await page.evaluate(() => {
+        const dlg = document.querySelector('dialog.fx-palette');
+        const inp = dlg && dlg.querySelector('.fx-palette-champ');
+        return {
+          open: !!(dlg && dlg.open),
+          role: inp && inp.getAttribute('role'),
+          activeDesc: inp && inp.getAttribute('aria-activedescendant'),
+          cibleOk: !!(inp && inp.getAttribute('aria-activedescendant') && document.getElementById(inp.getAttribute('aria-activedescendant')))
+        };
+      });
+      if (!pal.open) rouge(`${p.nom} : palette de commandes non ouverte par Ctrl+K`);
+      else {
+        if (pal.role !== 'combobox' || !pal.cibleOk) rouge(`${p.nom} : palette sans motif combobox ARIA complet (role=${pal.role}, activeDesc=${pal.activeDesc})`);
+        const vp = await axe(page, REGLES_AA);
+        for (const x of vp) rouge(`${p.nom} palette ouverte : axe ${x.id} (${x.impact}) ${x.aide} → ${x.noeuds.slice(0, 4).map((n) => n.cible).join(' ; ')}`);
+      }
+      await ctx.close();
     }
 
     // Contraste du texte dans les autres thèmes (bureau), changés dans la même page comme le fait le visiteur
@@ -364,6 +399,20 @@ try {
       if (d.length) rouge(`${p.nom} zoom ${zoom} % (${larg} px) : ${d.length} débordement(s) : ${d.slice(0, 6).join(' ; ')}`);
       note(p.nom, 'refusion', { zoom, debordements: d });
       if (OPT.captures && zoom === '400') await page.screenshot({ path: join(CAPTURES, `${p.nom}-zoom400.png`), fullPage: false, animations: 'disabled' });
+      if (p.nom === 'index' && zoom === '400') {
+        await page.click('#theme-toggle-btn');
+        await page.waitForTimeout(200);
+        const pop = await page.evaluate(() => {
+          const el = document.getElementById('theme-popover');
+          const pk = el && el.querySelector('.theme-picker');
+          if (!el || !pk) return null;
+          const r = el.getBoundingClientRect();
+          return { top: Math.round(r.top), overflowY: getComputedStyle(el).overflowY, pickerScrollW: pk.scrollWidth, pickerClientW: pk.clientWidth };
+        });
+        if (!pop || pop.top < 0 || !['auto', 'scroll'].includes(pop.overflowY) || pop.pickerScrollW > pop.pickerClientW + 1) {
+          rouge(`${p.nom} zoom 400 % : panneau thèmes coupé ou en débordement (${JSON.stringify(pop)})`);
+        }
+      }
       await ctx.close();
     }
     // Espacement du texte (1.4.12), en téléphone et en bureau
@@ -397,12 +446,12 @@ try {
   for (const f of existsSync(docs) ? readdirSync(docs) : []) {
     if (!f.endsWith('.pdf')) continue;
     const b = readFileSync(join(docs, f)).toString('latin1');
-    const d = { fichier: f, balise: /\/StructTreeRoot/.test(b), marque: /\/Marked\s*true/.test(b), langue: (b.match(/\/Lang\s*\(([^)]*)\)/) || [])[1] || null, titre: /\/DisplayDocTitle\s*true/.test(b) };
+    const d = { fichier: f, balise: /\/StructTreeRoot/.test(b), marque: /\/Marked\s*true/.test(b), langue: (b.match(/\/Lang\s*\(([^)]*)\)/) || [])[1] || null, titre: /\/DisplayDocTitle\s*true/.test(b), texte: /\/ToUnicode|\/ActualText/.test(b) };
     res.documents.push(d);
     const html = f.replace(/\.pdf$/, '.html');
     const alternative = existsSync(join(DIST, 'documents', html)) || existsSync(join(DIST, html));
-    if (!(d.balise && d.marque && d.langue) && !alternative) rouge(`document ${f} : PDF non balisé (structure ${d.balise}, marqué ${d.marque}, langue ${d.langue}) et sans alternative HTML`);
-    else console.log(`  ✓ ${f} : ${alternative ? 'alternative HTML présente' : 'PDF balisé'}`);
+    if (!(d.balise && d.marque && d.langue && d.texte) && !alternative) rouge(`document ${f} : PDF non balisé ou sans couche texte (structure ${d.balise}, marqué ${d.marque}, langue ${d.langue}, texte ${d.texte}) et sans alternative HTML`);
+    else console.log(`  ✓ ${f} : ${alternative ? 'alternative HTML présente' : 'PDF balisé avec texte'}`);
   }
 } finally {
   await navigateur.close();
@@ -433,6 +482,9 @@ function fin() {
   writeFileSync(join(DOSSIER, 'resultats.json'), JSON.stringify(res, null, 2));
   writeFileSync(join(DOSSIER, 'rapport.md'), `# Audit d'accessibilité du ${res.date}\n\n## Problèmes (${problemes.length})\n\n${problemes.map((p) => '- ' + p).join('\n') || 'Aucun.'}\n\n## À regarder (${attentions.length})\n\n${attentions.map((p) => '- ' + p).join('\n') || 'Rien.'}\n`);
   console.log(`\nRapport : ${DOSSIER}`);
-  console.log(problemes.length ? `BILAN : ROUGE (${problemes.length} problème(s))` : CHOIX.length ? `BILAN PARTIEL VERT (${CHOIX.join(', ')} seulement)` : 'BILAN : TOUT EST VERT');
+  const partiel = [];
+  if (CHOIX.length) partiel.push(`${CHOIX.join(', ')} seulement`);
+  if (SANS_BUILD) partiel.push('sans build');
+  console.log(problemes.length ? `BILAN : ROUGE (${problemes.length} problème(s))` : partiel.length ? `BILAN PARTIEL VERT (${partiel.join(' ; ')})` : 'BILAN : TOUT EST VERT');
   process.exit(problemes.length ? 1 : 0);
 }
