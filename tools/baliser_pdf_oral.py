@@ -4,18 +4,25 @@ sans modifier un seul pixel du rendu visuel, puis prouve l'identité pixel par p
 
 Usage (depuis la racine du dépôt) :
   py tools/baliser_pdf_oral.py <pdf_source_non_balise.pdf> <pdf_sortie.pdf>
+  py tools/baliser_pdf_oral.py --empreintes <pdf.pdf>    empreintes des diapositives, à recopier dans EMPREINTES
+  py tools/baliser_pdf_oral.py --verifier <pdf.pdf>      contrôle d'un PDF publié (appelé par accessibilite.mjs)
 
-À relancer après chaque nouvel export image du diaporama d'oral (en mettant à jour
-SLIDES si le texte ou l'ordre des diapositives a changé).
+À relancer après chaque nouvel export image du diaporama d'oral. Si une diapositive a changé ou bougé, le script
+refuse : relire la diapositive, mettre à jour son texte dans SLIDES, puis son empreinte dans EMPREINTES.
+La sortie n'est remplacée qu'après toutes les vérifications : un échec laisse l'ancien fichier intact.
 """
 
+import hashlib
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 import pymupdf
 
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+for flux in (sys.stdout, sys.stderr):
+    if hasattr(flux, 'reconfigure'):
+        flux.reconfigure(encoding='utf-8', errors='replace')
 
 FONT_FILE = r'C:\Windows\Fonts\tahoma.ttf'
 
@@ -272,22 +279,82 @@ SLIDES = [
 ]
 
 
+# Empreinte de l'aspect de chaque diapositive relue avec son texte dans SLIDES (images et mise en place).
+EMPREINTES = [
+    '61159dbdbfa9fa46c688d978',
+    '4d0d095d95f053e816e80aec',
+    '5e2c8e65c17c2f84713408ec',
+    '5e10907745e7b712e2275f72',
+    '5651f3ce9d889dd63722e991',
+    '19bf656014a717ec77a1835c',
+    '47eab6a08d43b281ef402646',
+    '4193a222d7ca8ac3a2170925',
+    'b49cac686051c6b2728d388b',
+    '510437fcd40e89124a3b7ea6',
+    '88f126445b95ed918c1b86ef',
+    '08b51b829d33c6c8efebf30a',
+    'f9b16ab73db848a6c9e71b1a',
+    'e31004197ada8af697e01323',
+]
+
+
+class ErreurBalisage(Exception):
+    """Vérification en échec : la sortie n'est pas écrite."""
+
+
+def exiger(condition, message):
+    # Pas d'assert : `python -O` les retire
+    if not condition:
+        raise ErreurBalisage(message)
+
+
+def empreinte(doc, page) -> str:
+    """Images de la page et flux qui les placent ; le texte invisible ajouté par ce script n'y entre pas."""
+    h = hashlib.sha256()
+    for x in sorted(page.get_xobjects()):
+        h.update(doc.xref_stream(x[0]))
+    for x in sorted(page.get_images(full=True)):
+        h.update(doc.extract_image(x[0])['image'])
+    return h.hexdigest()[:24]
+
+
+def verifier_empreintes(doc):
+    exiger(len(doc) == len(SLIDES) == len(EMPREINTES), f'Attendu {len(SLIDES)} pages, trouvé {len(doc)}')
+    ecarts = [i + 1 for i, p in enumerate(doc) if empreinte(doc, p) != EMPREINTES[i]]
+    exiger(not ecarts, f'Diapositive(s) {ecarts} différente(s) de celles relues : revoir leur texte dans SLIDES, '
+                       'puis EMPREINTES (option --empreintes)')
+
+
 def pdf_utf16(s: str) -> str:
     """Encode une chaîne Python en hexadécimal UTF-16BE avec BOM (/Alt, /T, /Title)."""
     return '<FEFF' + s.encode('utf-16-be').hex().upper() + '>'
 
 
 def tag_pdf(src_path: Path, dst_path: Path):
+    """Balise dans un fichier voisin, le vérifie, puis remplace la sortie d'un seul coup."""
+    exiger(src_path.is_file(), f'Source introuvable : {src_path}')
+    exiger(not (dst_path.exists() and os.path.samefile(src_path, dst_path)), 'La source et la sortie sont le même fichier')
+    fd, nom = tempfile.mkstemp(suffix='.pdf', prefix='.balisage-', dir=dst_path.resolve().parent)
+    os.close(fd)
+    provisoire = Path(nom)
+    try:
+        ecrire_balise(src_path, provisoire)
+        os.replace(provisoire, dst_path)
+    finally:
+        provisoire.unlink(missing_ok=True)
+
+
+def ecrire_balise(src_path: Path, dst_path: Path):
     raw_src = src_path.read_bytes().decode('latin1')
     if '/StructTreeRoot' in raw_src:
-        raise SystemExit(
-            f'ERREUR : {src_path} est déjà balisé (/StructTreeRoot présent). '
+        raise ErreurBalisage(
+            f'{src_path} est déjà balisé (/StructTreeRoot présent). '
             'Partir du PDF brut non balisé pour éviter un double balisage.'
         )
 
     # 0. Captures de référence avant modification (150 DPI)
     doc_before = pymupdf.open(src_path)
-    assert len(doc_before) == len(SLIDES), f'Attendu {len(SLIDES)} pages, trouvé {len(doc_before)}'
+    verifier_empreintes(doc_before)
     refs = [p.get_pixmap(dpi=150).samples for p in doc_before]
     doc_before.close()
 
@@ -297,12 +364,17 @@ def tag_pdf(src_path: Path, dst_path: Path):
     # 1. Insertion des flux de texte invisibles (render_mode=3)
     doc = pymupdf.open(src_path)
     page_mcids = []
+    deja_artefact = set()
 
     for page_idx, slide in enumerate(SLIDES):
         page = doc[page_idx]
         orig_xrefs = list(page.get_contents())
         # Envelopper le flux d'origine (images raster) dans /Artifact
+        # Un même flux peut servir à toutes les pages : l'envelopper une seule fois
         for ox in orig_xrefs:
+            if ox in deja_artefact:
+                continue
+            deja_artefact.add(ox)
             orig_bytes = doc.xref_stream(ox)
             doc.update_stream(ox, b'/Artifact <</Type /Layout>> BDC\n' + orig_bytes + b'\nEMC\n')
 
@@ -315,34 +387,24 @@ def tag_pdf(src_path: Path, dst_path: Path):
             max_w = bloc[5] if len(bloc) > 5 and bloc[5] else (page.rect.width - x - 24)
             lang = bloc[6] if len(bloc) > 6 else None
 
-            if tag == 'Figure':
-                new_xref = doc.get_new_xref()
-                doc.update_object(new_xref, '<<>>')
-                doc.update_stream(new_xref, f'/Figure <</MCID {mcid}>> BDC\nEMC\n'.encode('ascii'))
-                cur_c = doc.xref_get_key(page.xref, 'Contents')
-                if cur_c[0] == 'array':
-                    inner = cur_c[1].strip()[1:-1].strip()
-                    doc.xref_set_key(page.xref, 'Contents', f'[{inner} {new_xref} 0 R]')
-                else:
-                    doc.xref_set_key(page.xref, 'Contents', f'[{cur_c[1]} {new_xref} 0 R]')
-                mcids.append(('Figure', mcid, text, lang))
-                mcid += 1
-            else:
-                before_c = set(page.get_contents())
-                # Ajuster la taille de police pour tenir dans la zone visuelle [x, x + max_w] sans déborder
-                w_dispo = min(max_w, page.rect.width - x - 16)
-                w_texte = font_mesure.text_length(text, fontsize=fs)
-                tfs = fs if w_texte <= w_dispo else max(2.5, fs * (w_dispo / w_texte) * 0.96)
-                page.insert_text((x, y), text, fontname='fa11y', fontfile=FONT_FILE, fontsize=tfs, render_mode=3, overlay=True)
-                after_c = [cx for cx in page.get_contents() if cx not in before_c]
-                assert len(after_c) >= 1, 'Aucun flux ajouté'
-                sx = after_c[-1]
-                s_bytes = doc.xref_stream(sx)
-                assert b'BT' in s_bytes, f'Flux inattendu : {s_bytes[:60]}'
-                wrapped = f'/{tag} <</MCID {mcid}>> BDC\n'.encode('ascii') + s_bytes + b'\nEMC\n'
-                doc.update_stream(sx, wrapped)
-                mcids.append((tag, mcid, None, lang))
-                mcid += 1
+            # Figure : l'image est fondue dans la diapositive (artefact). Le mot invisible « Image » donne à la balise un
+            # contenu réel, à sa place ; les lecteurs d'écran lisent /Alt à la place de ce mot.
+            visible = 'Image' if tag == 'Figure' else text
+            before_c = set(page.get_contents())
+            # Ajuster la taille de police pour tenir dans la zone visuelle [x, x + max_w] sans déborder
+            w_dispo = min(max_w, page.rect.width - x - 16)
+            w_texte = font_mesure.text_length(visible, fontsize=fs)
+            tfs = fs if w_texte <= w_dispo else max(2.5, fs * (w_dispo / w_texte) * 0.96)
+            page.insert_text((x, y), visible, fontname='fa11y', fontfile=FONT_FILE, fontsize=tfs, render_mode=3, overlay=True)
+            after_c = [cx for cx in page.get_contents() if cx not in before_c]
+            exiger(len(after_c) >= 1, 'Aucun flux ajouté')
+            sx = after_c[-1]
+            s_bytes = doc.xref_stream(sx)
+            exiger(b'BT' in s_bytes, f'Flux inattendu : {s_bytes[:60]}')
+            marque = 'LBody' if tag == 'LI' else tag
+            doc.update_stream(sx, f'/{marque} <</MCID {mcid}>> BDC\n'.encode('ascii') + s_bytes + b'\nEMC\n')
+            mcids.append((tag, mcid, text if tag == 'Figure' else None, lang))
+            mcid += 1
 
         page_mcids.append(mcids)
 
@@ -397,13 +459,18 @@ def tag_pdf(src_path: Path, dst_path: Path):
                 while i < len(mcids) and mcids[i][0] == 'LI':
                     _, l_mcid, _, l_lang = mcids[i]
                     li_xref = doc.get_new_xref()
+                    corps_xref = doc.get_new_xref()
                     lang_part = f' /Lang ({l_lang})' if l_lang else ''
                     doc.update_object(
                         li_xref,
-                        f'<</Type /StructElem /S /LI /P {list_xref} 0 R /Pg {page_xref} 0 R /K {l_mcid}{lang_part}>>'
+                        f'<</Type /StructElem /S /LI /P {list_xref} 0 R /K [{corps_xref} 0 R]>>'
+                    )
+                    doc.update_object(
+                        corps_xref,
+                        f'<</Type /StructElem /S /LBody /P {li_xref} 0 R /Pg {page_xref} 0 R /K {l_mcid}{lang_part}>>'
                     )
                     li_xrefs.append(li_xref)
-                    page_elems_by_mcid[l_mcid] = li_xref
+                    page_elems_by_mcid[l_mcid] = corps_xref
                     i += 1
                 k_list = ' '.join(f'{x} 0 R' for x in li_xrefs)
                 doc.update_object(
@@ -461,50 +528,115 @@ def tag_pdf(src_path: Path, dst_path: Path):
     doc.save(dst_path, garbage=4, deflate=True)
     doc.close()
 
-    # 3. Preuve : 0 pixel changé (150 DPI) + extraction texte fidèle + emprise horizontale + structure
+    # 3. Preuve : 0 pixel changé (150 DPI), puis les mêmes contrôles que --verifier
     doc_after = pymupdf.open(dst_path)
-    total_diff = 0
-    bad_chars = []
-    missing_texts = []
-    for i, p in enumerate(doc_after):
-        samples = p.get_pixmap(dpi=150).samples
-        diff = sum(1 for a, b in zip(refs[i], samples) if a != b)
-        total_diff += diff
-        txt = p.get_text('text')
-        txt_norm = re.sub(r'\s+', ' ', txt).strip()
-        for ch in ('\u00a0', '\u00ad', '\u037e'):
-            if ch in txt:
-                bad_chars.append((i + 1, hex(ord(ch))))
-        for bloc in SLIDES[i]['blocs']:
-            if bloc[0] != 'Figure':
-                expected = re.sub(r'\s+', ' ', bloc[1]).strip()
-                if expected not in txt_norm:
-                    missing_texts.append((i + 1, expected[:70]))
-        words = p.get_text('words')
-        x0 = min((w[0] for w in words), default=0)
-        x1 = max((w[2] for w in words), default=0)
-        print(f'Page {i+1:02d}: pixel_diff={diff}, text_chars={len(txt.strip())}, span_x=[{x0:.0f}..{x1:.0f}]/{p.rect.width:.0f}')
+    exiger(len(doc_after) == len(refs), 'Nombre de pages modifié')
+    changees = [i + 1 for i, p in enumerate(doc_after) if p.get_pixmap(dpi=150).samples != refs[i]]
     doc_after.close()
+    exiger(not changees, f'Rendu visuel modifié, page(s) {changees}')
+    defauts = verifier_pdf(dst_path, oral=True)
+    exiger(not defauts, ' ; '.join(defauts))
+    print(f'{len(refs)} pages au rendu identique (150 dpi), {src_path.stat().st_size / 1024:.0f} Kio → {dst_path.stat().st_size / 1024:.0f} Kio')
 
-    raw_bytes = dst_path.read_bytes().decode('latin1')
-    checks = {
-        'StructTreeRoot': bool(re.search(r'/StructTreeRoot', raw_bytes)),
-        'Marked': bool(re.search(r'/Marked\s*true', raw_bytes)),
-        'Lang': (re.search(r'/Lang\s*\(([^)]*)\)', raw_bytes) or [None, None])[1],
-        'DisplayDocTitle': bool(re.search(r'/DisplayDocTitle\s*true', raw_bytes)),
-        'Figures_with_Alt': len(re.findall(r'/S\s*/Figure[^>]*/Alt\s*<FEFF', raw_bytes)),
-    }
-    print('CHECKS:', checks)
-    print(f'TOTAL_PIXEL_DIFF={total_diff}, SIZE_BEFORE={src_path.stat().st_size/1024:.1f} KiB, SIZE_AFTER={dst_path.stat().st_size/1024:.1f} KiB')
-    print(f'BAD_CHARS={bad_chars}, MISSING_TEXTS={missing_texts}')
-    assert total_diff == 0, f'Rendu visuel modifié : {total_diff} octets différents'
-    assert not bad_chars, f'Caractères parasites détectés : {bad_chars}'
-    assert not missing_texts, f'Textes manquants ou tronqués : {missing_texts}'
-    assert checks['StructTreeRoot'] and checks['Marked'] and checks['Lang'] == 'fr-FR' and checks['DisplayDocTitle']
-    assert checks['Figures_with_Alt'] == 13, f'Attendu 13 figures avec /Alt, trouvé {checks["Figures_with_Alt"]}'
+
+def verifier_pdf(chemin: Path, oral: bool = False) -> list:
+    """Défauts d'un PDF balisé : catalogue, texte de chaque page, arbre de structure. oral=True : comparé aussi à SLIDES."""
+    doc = pymupdf.open(chemin)
+    d = []
+    cat = doc.pdf_catalog()
+    cle = lambda x, k: doc.xref_get_key(x, k)[1]
+    if cle(cat, 'MarkInfo/Marked') != 'true':
+        d.append('MarkInfo/Marked absent')
+    if not cle(cat, 'Lang').lower().startswith('fr'):
+        d.append(f'langue {cle(cat, "Lang")}')
+    if cle(cat, 'ViewerPreferences/DisplayDocTitle') != 'true' or not (doc.metadata.get('title') or '').strip():
+        d.append('titre absent ou non affiché')
+    for i, p in enumerate(doc):
+        txt = p.get_text('text')
+        if not txt.strip():
+            d.append(f'page {i + 1} sans texte')
+        for ch in ('\u00a0', '\u00ad', '\u037e', '\ufffd'):
+            if oral and ch in txt:
+                d.append(f'page {i + 1} : caractère parasite {hex(ord(ch))}')
+    # Arbre de structure : chaque élément qui porte du contenu marqué le retrouve dans sa page
+    racine = doc.xref_get_key(cat, 'StructTreeRoot')
+    if racine[0] != 'xref':
+        return d + ['aucun arbre de structure']
+    marques = {}
+    for p in doc:
+        vus = {}
+        for m in re.finditer(rb'/(\w+)\s*<<[^>]*/MCID (\d+)[^>]*>>\s*BDC(.*?)EMC', p.read_contents(), re.S):
+            vus[int(m[2])] = bool(re.search(rb'T[jJ]|\bDo\b', m[3]))
+        marques[p.xref] = vus
+    types, sans_alt, vides, li_nus = {}, 0, 0, 0
+    pile, faits = [int(racine[1].split()[0])], set()
+    while pile:
+        x = pile.pop()
+        if x in faits:
+            continue
+        faits.add(x)
+        s = cle(x, 'S').lstrip('/')
+        types[s] = types.get(s, 0) + 1
+        genre, k = doc.xref_get_key(x, 'K')
+        enfants = [int(n) for n in re.findall(r'(\d+) 0 R', k)] if genre in ('xref', 'array') else []
+        mcids = [int(k)] if genre == 'int' else ([int(n) for n in re.sub(r'\d+ 0 R', '', k).strip('[] ').split()] if genre == 'array' and '<<' not in k else [])
+        pile += enfants
+        if s == 'Figure' and doc.xref_get_key(x, 'Alt')[1] in ('null', ''):
+            sans_alt += 1
+        if s == 'LI' and mcids:
+            li_nus += 1
+        pg = doc.xref_get_key(x, 'Pg')
+        if mcids and pg[0] == 'xref':
+            page = marques.get(int(pg[1].split()[0]), {})
+            vides += sum(1 for m in mcids if not page.get(m))
+    if sans_alt:
+        d.append(f'{sans_alt} figure(s) sans description')
+    if vides and oral:
+        d.append(f'{vides} balise(s) sans contenu')
+    if li_nus and oral:
+        d.append(f'{li_nus} élément(s) de liste sans LBody')
+    if not types.get('H1'):
+        d.append('aucun titre H1')
+    if oral:
+        try:
+            verifier_empreintes(doc)
+        except ErreurBalisage as e:
+            return d + [str(e)]
+        norme = lambda t: re.sub(r'\s+', ' ', t).strip()
+        for i, p in enumerate(doc):
+            txt = norme(p.get_text('text'))
+            for bloc in SLIDES[i]['blocs']:
+                if bloc[0] != 'Figure' and norme(bloc[1]) not in txt:
+                    d.append(f'page {i + 1} : texte manquant « {bloc[1][:60]} »')
+        attendu = sum(b[0] == 'Figure' for s in SLIDES for b in s['blocs'])
+        if types.get('Figure', 0) != attendu:
+            d.append(f'{types.get("Figure", 0)} figure(s) au lieu de {attendu}')
+    print(f'{chemin.name} : {len(doc)} pages, balises {types}')
+    doc.close()
+    return d
+
+
+def main(args):
+    if len(args) == 2 and args[0] == '--empreintes':
+        doc = pymupdf.open(args[1])
+        for p in doc:
+            print(f"    '{empreinte(doc, p)}',")
+        return 0
+    if len(args) == 2 and args[0] == '--verifier':
+        chemin = Path(args[1])
+        defauts = verifier_pdf(chemin, oral=chemin.name.startswith('Oral-BTS-SIO'))
+        for m in defauts:
+            print('DÉFAUT : ' + m)
+        return 1 if defauts else 0
+    if len(args) != 2 or args[0].startswith('--'):
+        raise SystemExit(__doc__)
+    try:
+        tag_pdf(Path(args[0]), Path(args[1]))
+    except ErreurBalisage as e:
+        print(f'ERREUR : {e}\nSortie laissée telle quelle.', file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        raise SystemExit('Usage : py tools/baliser_pdf_oral.py <source.pdf> <destination.pdf>')
-    tag_pdf(Path(sys.argv[1]), Path(sys.argv[2]))
+    raise SystemExit(main(sys.argv[1:]))
