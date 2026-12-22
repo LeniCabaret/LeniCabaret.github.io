@@ -1720,6 +1720,10 @@ dialog.image-viewer::backdrop {
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
+.viewer-nav-btn[hidden] {
+  display: none;
+}
+
 .viewer-nav-btn:hover {
   border-color: var(--accent);
   color: var(--accent);

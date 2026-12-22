@@ -355,6 +355,36 @@ try {
       await ctx.close();
     }
 
+    // Visionneuse avec une seule capture : flèches réellement masquées (display: none) et focus sur « Fermer »
+    if (p.nom === 'analyse-sony' || p.nom === 'parsec-multiview') {
+      const { ctx, page } = await ouvrir(p, 'bureau', { theme: 'sombre' });
+      const declencheur = page.locator('[data-gallery-src]').first();
+      if (await declencheur.count()) {
+        await declencheur.click();
+        await page.waitForTimeout(150);
+        const vis = await page.evaluate(() => {
+          const dlg = document.getElementById('image-viewer');
+          const prev = document.querySelector('[data-viewer-prev]');
+          const next = document.querySelector('[data-viewer-next]');
+          const close = document.querySelector('[data-viewer-close]');
+          return {
+            open: !!(dlg && dlg.open),
+            prevDisplay: prev ? getComputedStyle(prev).display : null,
+            nextDisplay: next ? getComputedStyle(next).display : null,
+            focusSurFermer: !!(close && document.activeElement === close)
+          };
+        });
+        if (!vis.open) rouge(`${p.nom} : visionneuse non ouverte au clic`);
+        else {
+          if (vis.prevDisplay !== 'none' || vis.nextDisplay !== 'none') {
+            rouge(`${p.nom} : visionneuse 1 image, flèches encore visibles (prev=${vis.prevDisplay}, next=${vis.nextDisplay})`);
+          }
+          if (!vis.focusSurFermer) rouge(`${p.nom} : visionneuse 1 image, le focus à l'ouverture n'est pas sur « Fermer »`);
+        }
+      }
+      await ctx.close();
+    }
+
     // Contraste du texte dans les autres thèmes (bureau), changés dans la même page comme le fait le visiteur
     {
       const { ctx, page } = await ouvrir(p, 'bureau', { theme: 'sombre' });
