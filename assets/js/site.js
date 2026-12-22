@@ -719,11 +719,20 @@
       }
     }
 
+    // Résumé de validation effacé quand plus aucun champ n'est signalé (les messages d'envoi, eux, restent)
+    const RESUME_VALIDATION = 'Vérifiez les champs indiqués ci-dessus avant d\'envoyer.';
+    function majResume() {
+      const statusEl = contactForm.querySelector('[data-form-status]');
+      if (!statusEl || statusEl.textContent !== RESUME_VALIDATION || contactForm.querySelector('[aria-invalid="true"]')) return;
+      statusEl.textContent = '';
+      statusEl.className = 'form-status';
+    }
+
     if (emailEl) {
-      emailEl.addEventListener('input', () => majErreurChamp(emailEl, emailErrEl, '', ''));
+      emailEl.addEventListener('input', () => { majErreurChamp(emailEl, emailErrEl, '', ''); majResume(); });
     }
     if (messageEl) {
-      messageEl.addEventListener('input', () => majErreurChamp(messageEl, messageErrEl, 'c-message-aide', ''));
+      messageEl.addEventListener('input', () => { majErreurChamp(messageEl, messageErrEl, 'c-message-aide', ''); majResume(); });
     }
 
     contactForm.addEventListener('submit', async (e) => {
@@ -758,7 +767,7 @@
         if (errMsg && !premierInvalide) premierInvalide = messageEl;
       }
       if (premierInvalide) {
-        statusEl.textContent = 'Vérifiez les champs indiqués ci-dessus avant d\'envoyer.';
+        statusEl.textContent = RESUME_VALIDATION;
         statusEl.className = 'form-status error';
         premierInvalide.focus();
         return;

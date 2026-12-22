@@ -218,11 +218,17 @@
     champ.setAttribute('autocomplete', 'off');
     var liste = el('ul', 'fx-palette-liste');
     liste.id = 'fx-palette-liste';
-    liste.tabIndex = 0;
+    // Hors tabulation : le focus reste dans le champ, les flèches choisissent (aria-activedescendant). Sans -1, Chrome
+    // rend focalisable au clavier toute zone qui défile.
+    liste.tabIndex = -1;
     liste.setAttribute('role', 'listbox');
     liste.setAttribute('aria-label', 'Commandes');
     dlg.appendChild(champ);
     dlg.appendChild(liste);
+    // Toujours présent, vide : un lecteur d'écran n'annonce que les changements d'un statut déjà dans la page
+    var vide = el('p', 'fx-palette-vide');
+    vide.setAttribute('role', 'status');
+    dlg.appendChild(vide);
     dlg.appendChild(el('p', 'fx-palette-aide', '↑ ↓ pour choisir · Entrée pour valider · Échap pour fermer'));
     document.body.appendChild(dlg);
 
@@ -250,9 +256,11 @@
       filtrees = commandes.filter(function (c) { return !q || normaliser(c.groupe + ' ' + c.libelle).indexOf(q) !== -1; });
       actif = Math.min(actif, Math.max(0, filtrees.length - 1));
       liste.textContent = '';
+      liste.hidden = !filtrees.length;
+      champ.setAttribute('aria-expanded', filtrees.length ? 'true' : 'false');
+      vide.textContent = filtrees.length ? '' : 'Aucun résultat';
       if (!filtrees.length) {
         champ.removeAttribute('aria-activedescendant');
-        liste.appendChild(el('li', 'fx-palette-vide', 'Aucun résultat'));
         return;
       }
       filtrees.forEach(function (c, i) {
