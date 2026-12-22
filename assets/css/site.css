@@ -1965,6 +1965,7 @@ html:not(.js) .stat-histogram .hist-bar {
     display: none;
   }
   .heatmap-cell.active,
+  .pill-checked,
   .gantt-bar,
   .stat-histogram .hist-bar,
   .voyant,
@@ -2543,9 +2544,7 @@ section[id] {
   .radar-scan-line,
   .topbar,
   .subpage-back-bar,
-  .btn-group,
-  .projects-table th:last-child,
-  .projects-table td:last-child {
+  .btn-group {
     display: none !important;
   }
 

@@ -1482,10 +1482,11 @@
   function ajouterChoixFond(popover) {
     var pied = popover.querySelector('.theme-popover-footer');
     if (!pied || !modeWorker || document.getElementById('theme-fond-select')) return;
+    var ligne = document.createElement('div');
+    ligne.className = 'theme-toggle-label';
     var label = document.createElement('label');
-    label.className = 'theme-toggle-label';
     label.setAttribute('for', 'theme-fond-select');
-    label.innerHTML = '<span>Fond animé <span class="theme-toggle-aide">suit la case « Animations »</span></span>';
+    label.innerHTML = 'Fond animé <span class="theme-toggle-aide">suit la case « Animations »</span>';
     var select = document.createElement('select');
     select.id = 'theme-fond-select';
     select.className = 'theme-fond-select';
@@ -1496,8 +1497,9 @@
       select.appendChild(o);
     });
     select.value = styleFond;
-    label.appendChild(select);
-    pied.appendChild(label);
+    ligne.appendChild(label);
+    ligne.appendChild(select);
+    pied.appendChild(ligne);
     select.addEventListener('change', function () {
       styleFond = select.value;
       try { window.localStorage.setItem(CLE_STOCKAGE_FOND, styleFond); } catch (err2) { /* non enregistré */ }
@@ -1509,10 +1511,11 @@
   function ajouterChoixCurseur(popover) {
     var pied = popover.querySelector('.theme-popover-footer');
     if (!pied || !aUneSouris() || document.getElementById('theme-curseur-select')) return;
+    var ligne = document.createElement('div');
+    ligne.className = 'theme-toggle-label';
     var label = document.createElement('label');
-    label.className = 'theme-toggle-label';
     label.setAttribute('for', 'theme-curseur-select');
-    label.innerHTML = '<span>Contour de la souris <span class="theme-toggle-aide">suit la case « Animations »</span></span>';
+    label.innerHTML = 'Contour de la souris <span class="theme-toggle-aide">suit la case « Animations »</span>';
     var select = document.createElement('select');
     select.id = 'theme-curseur-select';
     select.className = 'theme-fond-select';
@@ -1523,8 +1526,9 @@
       select.appendChild(o);
     });
     select.value = animationCurseur;
-    label.appendChild(select);
-    pied.appendChild(label);
+    ligne.appendChild(label);
+    ligne.appendChild(select);
+    pied.appendChild(ligne);
     select.addEventListener('change', function () {
       animationCurseur = select.value;
       try {

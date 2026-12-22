@@ -436,8 +436,8 @@ html[data-theme="contraste-eleve"] .fx-cursor-halo {
    -------------------------------------------------------------------------- */
 .theme-picker {
   display: grid;
-  grid-template-columns: repeat(6, 44px);
-  gap: 4px;
+  grid-template-columns: repeat(auto-fit, 44px);
+  gap: 2px;
   justify-content: center;
   align-items: center;
   padding: 8px 0;
@@ -552,6 +552,9 @@ html[data-theme="contraste-eleve"] .fx-cursor-halo {
   z-index: 1000;
   width: 312px;
   max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -615,6 +618,10 @@ html[data-theme="contraste-eleve"] .fx-cursor-halo {
   color: var(--text);
   cursor: var(--cur-main, pointer);
   user-select: none;
+}
+
+.theme-toggle-label label {
+  cursor: inherit;
 }
 
 .theme-fond-select {
@@ -726,6 +733,7 @@ html.lecture-facilitee * {
     right: 12px;
     width: calc(100vw - 24px);
     max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 84px);
     padding: 12px;
   }
 }
