@@ -871,8 +871,13 @@ h1 {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-auto-rows: auto;
   gap: 10px;
+}
+
+/* Texte long : toute la largeur, pour ne pas étirer les tuiles voisines */
+.alt-fiche-item--large {
+  grid-column: 1 / -1;
 }
 
 .alt-fiche-item {

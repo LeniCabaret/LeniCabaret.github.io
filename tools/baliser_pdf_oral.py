@@ -87,7 +87,7 @@ SLIDES = [
             ('LI', 'Préparer les postes et les comptes Active Directory', 388, 264, 9, 305),
             ('H2', 'Périmètre chiffré', 48, 314, 9, 300),
             ('LI', '10 + 5 : ateliers et sites de distribution dépannés à distance', 48, 340, 10, 310),
-            ('LI', '≈ 2 000 : postes concernés par l\'étude de double authentification', 370, 340, 10, 320),
+            ('LI', '≈ 2 000 : postes dans le parc informatique de l\'entreprise', 370, 340, 10, 320),
             ('P', 'LÉNI CABARET – ORAL BTS SIO SISR — Diapositive 03 / 11', 48, 384, 8, 640),
         ],
     },
@@ -283,7 +283,7 @@ SLIDES = [
 EMPREINTES = [
     '66e6ad6ddfa80cce8a22d0d0',
     '7be593eca32056b63c4ad973',
-    '1bddb6926c19b44d26abf2a0',
+    'bfe257c733df7bdcfebbd0aa',
     '8dca58ceaf461ebf0d305abe',
     'fb402572e7c6592caad834f8',
     'c8090e496a4872d9030cf437',
