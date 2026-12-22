@@ -12,7 +12,8 @@
       pas deux liens de même nom vers des adresses différentes, pas de lien au nom vague (« ici », « en savoir plus ») ;
    3. textes collés : deux éléments séparés à l'écran (marge, flex, grille) dont les mots se touchent pour un lecteur
       d'écran (« 28ans », « Projets7 projets ») ;
-   4. parcours au clavier (Tab) : chaque arrêt est visible, nommé, hors d'un bloc aria-hidden, avec un indicateur de focus ;
+   4. parcours au clavier (Tab) : chaque arrêt est visible, nommé, hors d'un bloc aria-hidden, avec un indicateur de focus,
+      et tout élément focalisable est atteint ;
    5. fenêtres : palette de commandes, visionneuse, paramètres d'affichage : nom, focus placé dedans, contrôles nommés,
       état aria-expanded du bouton des paramètres.
 
@@ -171,12 +172,16 @@ const textesColles = () => {
 async function parcoursClavier(page, ici) {
   const arrets = [];
   let fin = 'limite';
-  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
+  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); window.__arretsClavier = new Set(); });
   for (let i = 0; i < 400; i++) {
     await page.keyboard.press('Tab');
+    // Laisser la page réagir au défilement avant le Tab suivant, comme avec un visiteur : « Retour en haut » n'apparaît
+    // qu'après défilement (site.js, requestAnimationFrame) et était sauté une fois sur quatre environ
+    await page.evaluate(() => new Promise((ok) => { let n = 4; const image = () => (n-- ? requestAnimationFrame(image) : ok()); image(); }));
     const a = await page.evaluate(() => {
       const e = document.activeElement;
       if (!e || e === document.body) return null;
+      window.__arretsClavier.add(e);
       const r = e.getBoundingClientRect();
       const s = getComputedStyle(e);
       const nom = (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(' ').map((id) => document.getElementById(id)?.textContent || '').join(' ')
@@ -214,11 +219,13 @@ async function parcoursClavier(page, ici) {
     arrets.push(a);
   }
   if (fin === 'limite') rouge(`${ici} : parcours au clavier sans fin après 400 Tab (piège ou boucle)`);
-  // Après le dernier arrêt, Tab sort de la page (body) puis revient au premier : le dernier arrêt doit être le dernier élément focalisable
-  if (fin === 'body') {
-    const reste = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
-      .filter((e) => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert], dialog:not([open])')).length);
-    if (reste > arrets.length) attention(`${ici} : parcours au clavier arrêté sur body après ${arrets.length} arrêt(s) alors que ${reste} élément(s) semblent focalisables`);
+  // Fin du tour (body, ou retour au premier arrêt) : tout élément focalisable doit avoir été atteint. Un retour au premier arrêt
+  // sans avoir tout parcouru est aussi un piège (Tab bloqué sur le tout premier élément, par exemple).
+  if (fin === 'body' || fin === 'boucle') {
+    const manques = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
+      .filter((e) => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert], dialog:not([open])') && !window.__arretsClavier.has(e))
+      .map((e) => `${e.tagName.toLowerCase()} « ${(e.getAttribute('aria-label') || e.innerText || e.id || '').trim().replace(/\s+/g, ' ').slice(0, 40)} »`));
+    if (manques.length) rouge(`${ici} : ${manques.length} élément(s) jamais atteint(s) avec Tab (${arrets.length} arrêt(s)) : ${manques.slice(0, 5).join(', ')}`);
   }
   for (const a of arrets) {
     const quoi = `${a.balise} « ${a.nom.slice(0, 60)} »`;
