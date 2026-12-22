@@ -13,7 +13,7 @@
    3. textes collés : deux éléments séparés à l'écran (marge, flex, grille) dont les mots se touchent pour un lecteur
       d'écran (« 28ans », « Projets7 projets ») ;
    4. parcours au clavier (Tab) : chaque arrêt est visible, nommé, hors d'un bloc aria-hidden, avec un indicateur de focus,
-      et tout élément focalisable est atteint ;
+      toute commande affichée est atteinte et Tab finit par sortir de la page ;
    5. fenêtres : palette de commandes, visionneuse, paramètres d'affichage : nom, focus placé dedans, contrôles nommés,
       état aria-expanded du bouton des paramètres.
 
@@ -22,7 +22,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ICI, PAGES, VUES, ARGS_RENDU, dependances, construire, demarrerServeur, horodatage, nouvellePage, charger, ecouterErreurs } from './commun.mjs';
+import { ICI, PAGES, VUES, ARGS_RENDU, dependances, construire, demarrerServeur, horodatage, nouvellePage, charger, ecouterErreurs, parcourirClavier, defautsParcours } from './commun.mjs';
 
 if (!dependances()) { console.error('ERREUR : npm ci a échoué'); process.exit(2); }
 const { chromium } = await import('playwright-core');
@@ -168,75 +168,6 @@ const textesColles = () => {
   return trouves;
 };
 
-// Parcours au clavier : un arrêt par Tab jusqu'au retour au début
-async function parcoursClavier(page, ici) {
-  const arrets = [];
-  let fin = 'limite';
-  await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement && document.activeElement.blur && document.activeElement.blur(); window.__arretsClavier = new Set(); });
-  for (let i = 0; i < 400; i++) {
-    await page.keyboard.press('Tab');
-    // Laisser la page réagir au défilement avant le Tab suivant, comme avec un visiteur : « Retour en haut » n'apparaît
-    // qu'après défilement (site.js, requestAnimationFrame) et était sauté une fois sur quatre environ
-    await page.evaluate(() => new Promise((ok) => { let n = 4; const image = () => (n-- ? requestAnimationFrame(image) : ok()); image(); }));
-    const a = await page.evaluate(() => {
-      const e = document.activeElement;
-      if (!e || e === document.body) return null;
-      window.__arretsClavier.add(e);
-      const r = e.getBoundingClientRect();
-      const s = getComputedStyle(e);
-      const nom = (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(' ').map((id) => document.getElementById(id)?.textContent || '').join(' ')
-        || (e.labels && e.labels[0] && e.labels[0].textContent) || e.innerText || e.getAttribute('title') || e.getAttribute('alt')
-        || (e.querySelector('img[alt]') && e.querySelector('img[alt]').alt) || '').trim().replace(/\s+/g, ' ');
-      return {
-        cle: e.tagName + '#' + (e.id || '') + '|' + (e.getAttribute('href') || '') + '|' + nom + '|' + Math.round(r.top + window.scrollY) + '|' + Math.round(r.left),
-        balise: e.tagName.toLowerCase(), nom,
-        visible: r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && s.visibility !== 'hidden' && +s.opacity > 0,
-        cache: !!e.closest('[aria-hidden="true"]'),
-        // Indicateur de focus : contour, ombre, bordure ou fond qui changent sur l'élément ou son parent (focus-within)
-        avecFocus: [e, e.parentElement].map((x) => { const c = getComputedStyle(x); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor].join('|'); }),
-      };
-    });
-    if (a) {
-      // Même relevé sans le focus, puis focus remis sur le même élément pour que le Tab suivant avance proprement
-      // (Shift+Tab depuis body après blur() ramenait parfois sur le dernier élément #theme-toggle-btn en faux piège)
-      const sans = await page.evaluate(() => {
-        const e = document.activeElement;
-        e.blur();
-        const r = [e, e.parentElement].map((x) => { const c = getComputedStyle(x); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor].join('|'); });
-        e.focus({ preventScroll: true });
-        return r;
-      });
-      a.indicateur = a.avecFocus.some((v, k) => v !== sans[k]);
-      delete a.avecFocus;
-    }
-    if (!a) {
-      // Focus retombé sur body : normal seulement en fin de tour (après le dernier élément, avant de revenir au premier)
-      if (!arrets.length) continue;
-      fin = 'body'; break;
-    }
-    if (arrets.length && a.cle === arrets[0].cle) { fin = 'boucle'; break; } // retour au premier arrêt
-    if (arrets.length > 3 && arrets.slice(-3).some((x) => x.cle === a.cle)) { rouge(`${ici} : piège au clavier près de « ${a.nom} »`); fin = 'piege'; break; }
-    arrets.push(a);
-  }
-  if (fin === 'limite') rouge(`${ici} : parcours au clavier sans fin après 400 Tab (piège ou boucle)`);
-  // Fin du tour (body, ou retour au premier arrêt) : tout élément focalisable doit avoir été atteint. Un retour au premier arrêt
-  // sans avoir tout parcouru est aussi un piège (Tab bloqué sur le tout premier élément, par exemple).
-  if (fin === 'body' || fin === 'boucle') {
-    const manques = await page.evaluate(() => [...document.querySelectorAll('a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])')]
-      .filter((e) => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert], dialog:not([open])') && !window.__arretsClavier.has(e))
-      .map((e) => `${e.tagName.toLowerCase()} « ${(e.getAttribute('aria-label') || e.innerText || e.id || '').trim().replace(/\s+/g, ' ').slice(0, 40)} »`));
-    if (manques.length) rouge(`${ici} : ${manques.length} élément(s) jamais atteint(s) avec Tab (${arrets.length} arrêt(s)) : ${manques.slice(0, 5).join(', ')}`);
-  }
-  for (const a of arrets) {
-    const quoi = `${a.balise} « ${a.nom.slice(0, 60)} »`;
-    if (!a.nom) rouge(`${ici} : arrêt au clavier sans nom (${a.balise})`);
-    if (a.cache) rouge(`${ici} : arrêt au clavier dans un bloc aria-hidden : ${quoi}`);
-    if (!a.visible) rouge(`${ici} : arrêt au clavier invisible à l'écran : ${quoi}`);
-    if (!a.indicateur) rouge(`${ici} : pas d'indicateur de focus visible sur ${quoi}`);
-  }
-  return arrets;
-}
-
 // Fenêtre ouverte : nom, focus dedans, contrôles nommés ; arbre de la fenêtre ajouté à la lecture
 async function verifierFenetre(page, ici, nom, selecteur) {
   const d = page.locator(selecteur).first();
@@ -271,7 +202,9 @@ for (const p of PAGES) {
       ligne.textesColles = colles.length;
       for (const c of colles) rouge(`${ici} : textes collés pour un lecteur d'écran : ${c}`);
 
-      const arrets = await parcoursClavier(page, ici);
+      const parcours = await parcourirClavier(page);
+      for (const m of defautsParcours(parcours)) rouge(`${ici} : ${m}`);
+      const { arrets } = parcours;
       ligne.arretsClavier = arrets.length;
       lecture += '\n\n=== Parcours au clavier (Tab) ===\n' + arrets.map((a, i) => `${i + 1}. ${a.balise} : ${a.nom}`).join('\n');
 

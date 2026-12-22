@@ -189,3 +189,94 @@ export async function comparerImages(page, a, b, seuil = 2) {
     return { taille: [ia.width, ia.height, ib.width, ib.height], n, total: w * h, zone: n ? [x0, y0, x1, y1] : null, png };
   }, [a.toString('base64'), b.toString('base64'), seuil]);
 }
+
+// Parcours au clavier, commun à accessibilite.mjs et lecteur-ecran.mjs : un arrêt par Tab jusqu'à la sortie de la page (body).
+// Renvoie { arrets, fin, manques } ; fin = 'sortie' (normal), 'piege' (un élément revient avant la sortie, même après un tour
+// complet : Tab ne quitte jamais la page), 'limite' (400 Tab) ou 'vide' (Tab n'atteint rien).
+// manques : commandes utilisables à un moment du parcours (affichées, actives) et jamais atteintes. Un tabindex="-1" sur une
+// commande compte comme un manque, sauf dans un composant à navigation interne (un bouton radio par groupe, liste de choix).
+export async function parcourirClavier(page, max = 400) {
+  await page.evaluate(() => {
+    const COMMANDES = 'a[href], area[href], button, input:not([type="hidden"]), textarea, select, summary, iframe, audio[controls], video[controls], [contenteditable=""], [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+    const suivi = window.__clavier = { vus: new Set(), attendus: new Set() };
+    suivi.inventaire = () => {
+      for (const e of document.querySelectorAll(COMMANDES)) {
+        if (e.disabled || e.closest('[inert], dialog:not([open]), [role="listbox"]') || !e.getClientRects().length || !e.checkVisibility({ visibilityProperty: true })) continue;
+        if (e.type === 'radio' && e.name && !e.checked && document.querySelector(`input[type="radio"][name="${CSS.escape(e.name)}"]:checked`)) continue;
+        suivi.attendus.add(e);
+      }
+    };
+    // Ce qui est réellement peint : un contour de largeur nulle, sans style ou transparent ne compte pas
+    suivi.peint = (x) => {
+      const c = getComputedStyle(x), opaque = (v) => !/^transparent$|, 0\)$|\/ 0\)$/.test(v);
+      const contour = c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 && opaque(c.outlineColor);
+      const bords = ['Top', 'Right', 'Bottom', 'Left'].map((k) => (c[`border${k}Style`] !== 'none' && parseFloat(c[`border${k}Width`]) > 0 ? c[`border${k}Color`] : '')).join();
+      return { contour, signature: [contour ? [c.outlineStyle, c.outlineWidth, c.outlineColor].join() : '', c.boxShadow, bords, c.backgroundColor].join('|') };
+    };
+    window.scrollTo(0, 0);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    suivi.inventaire();
+  });
+  const arrets = [];
+  let fin = 'limite';
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press('Tab');
+    // Laisser la page réagir au défilement avant le Tab suivant, comme avec un visiteur : « Retour en haut » n'apparaît
+    // qu'après défilement (site.js, requestAnimationFrame) et était sauté une fois sur quatre environ
+    await page.evaluate(() => new Promise((ok) => { let n = 4; const image = () => (n-- ? requestAnimationFrame(image) : ok()); image(); }));
+    const a = await page.evaluate(() => {
+      const suivi = window.__clavier, e = document.activeElement;
+      suivi.inventaire();
+      if (!e || e === document.body || e === document.documentElement) return null;
+      const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+      const nom = (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') || '').split(' ').map((id) => document.getElementById(id)?.textContent || '').join(' ')
+        || (e.labels && e.labels[0] && e.labels[0].textContent) || e.innerText || e.getAttribute('title') || e.getAttribute('alt')
+        || (e.querySelector('img[alt]') && e.querySelector('img[alt]').alt) || '').trim().replace(/\s+/g, ' ');
+      const deja = suivi.vus.has(e);
+      suivi.vus.add(e);
+      // Bandeau collant ou bouton fixe : l'élément est-il entièrement caché derrière (2.4.11) ?
+      const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 2, r.top + 2], [r.right - 2, r.bottom - 2]];
+      const devant = pts.map(([x, y]) => (x >= 0 && y >= 0 && x < innerWidth && y < innerHeight) ? document.elementFromPoint(x, y) : null);
+      // Couvert par un élément collant ou fixe (barre du haut, boutons ronds) : chercher un ancêtre fixed/sticky
+      const fixe = (d) => { for (let x = d; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+      const masque = devant.every((d) => d && d !== e && !e.contains(d) && !d.contains(e) && fixe(d));
+      // AAA 2.4.12 : aucune partie cachée (les quatre coins aussi)
+      const coins = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]];
+      // Élément plus haut que l'écran (moins la barre du haut et les boutons du bas) : il ne peut pas tenir entier, exception
+      const partiel = !masque && r.height < innerHeight - 160 && coins.some(([x, y]) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false; const d = document.elementFromPoint(x, y); return d && d !== e && !e.contains(d) && !d.contains(e) && fixe(d); });
+      const visible = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && s.visibility !== 'hidden' && +s.opacity > 0;
+      const cache = !!e.closest('[aria-hidden="true"]');
+      // Indicateur de focus : contour, ombre, bordure ou fond peints qui changent sur l'élément ou son parent (focus-within).
+      // Même relevé sans le focus, puis focus remis sur le même élément pour que le Tab suivant avance proprement
+      // (Shift+Tab depuis body après blur() ramenait parfois sur le dernier élément #theme-toggle-btn en faux piège)
+      const releve = () => [e, e.parentElement].filter(Boolean).map(suivi.peint);
+      const avec = releve();
+      e.blur();
+      const sans = releve();
+      e.focus({ preventScroll: true });
+      return { nom, deja, balise: e.tagName.toLowerCase(), visible, cache, masque, partiel, contour: avec[0].contour, indicateur: avec.some((v, k) => v.signature !== sans[k].signature) };
+    });
+    if (!a) { if (arrets.length) { fin = 'sortie'; break; } if (i >= 3) { fin = 'vide'; break; } continue; }
+    if (a.deja) { fin = 'piege'; arrets.piege = a.nom; break; }
+    arrets.push(a);
+  }
+  const manques = await page.evaluate(() => [...window.__clavier.attendus].filter((e) => !window.__clavier.vus.has(e))
+    .map((e) => `${e.tagName.toLowerCase()} « ${(e.getAttribute('aria-label') || e.innerText || e.id || '').trim().replace(/\s+/g, ' ').slice(0, 40)} »`));
+  return { arrets, fin, manques };
+}
+
+// Défauts du parcours lui-même, en phrases ; mêmes règles dans les deux contrôles
+export function defautsParcours({ arrets, fin, manques }) {
+  const d = [];
+  if (fin === 'piege') d.push(`piège au clavier : Tab revient sur « ${arrets.piege} » sans sortir de la page`);
+  if (fin === 'limite') d.push('parcours au clavier sans fin après 400 Tab (piège ou boucle)');
+  if (manques.length) d.push(`${manques.length} commande(s) jamais atteinte(s) avec Tab (${arrets.length} arrêt(s)) : ${manques.slice(0, 5).join(', ')}`);
+  for (const a of arrets) {
+    const quoi = `${a.balise} « ${a.nom.slice(0, 60)} »`;
+    if (!a.nom) d.push(`arrêt au clavier sans nom (${a.balise})`);
+    if (a.cache) d.push(`arrêt au clavier dans un bloc aria-hidden : ${quoi}`);
+    if (!a.visible) d.push(`arrêt au clavier invisible ou hors de l'écran : ${quoi}`);
+    if (!a.indicateur) d.push(`pas d'indicateur de focus visible sur ${quoi}`);
+  }
+  return d;
+}

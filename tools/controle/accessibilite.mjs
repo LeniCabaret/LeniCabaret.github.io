@@ -28,7 +28,8 @@
 
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ICI, PAGES, VUES, THEMES, DIST, ARGS_RENDU, comparerImages, dependances, construire, demarrerServeur, horodatage, nouvellePage, charger, ecouterErreurs } from './commun.mjs';
+import { spawnSync } from 'node:child_process';
+import { ICI, RACINE, PAGES, VUES, THEMES, DIST, ARGS_RENDU, comparerImages, dependances, construire, demarrerServeur, horodatage, nouvellePage, charger, ecouterErreurs, parcourirClavier, defautsParcours } from './commun.mjs';
 
 const OPT = { lighthouse: process.argv.includes('--lighthouse'), captures: process.argv.includes('--captures') };
 if (!dependances()) { console.error('ERREUR : npm ci a échoué'); process.exit(2); }
@@ -127,47 +128,6 @@ function cibles44() {
   return [...new Set(petites)];
 }
 
-// ---------- 6 : parcours clavier ----------
-async function parcoursClavier(page) {
-  {
-    const arrets = [];
-    const premier = [];
-    await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
-    for (let i = 0; i < 400; i++) {
-      await page.keyboard.press('Tab');
-      await page.waitForTimeout(20);
-      const a = await page.evaluate(() => {
-        const e = document.activeElement;
-        if (!e || e === document.body) return null;
-        const r = e.getBoundingClientRect();
-        const s = getComputedStyle(e);
-        // Bandeau collant ou bouton fixe : l'élément est-il entièrement caché derrière (2.4.11) ?
-        let masque = false;
-        const pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 2, r.top + 2], [r.right - 2, r.bottom - 2]];
-        const devant = pts.map(([x, y]) => (x >= 0 && y >= 0 && x < innerWidth && y < innerHeight) ? document.elementFromPoint(x, y) : null);
-        // Couvert par un élément collant ou fixe (barre du haut, boutons ronds) : chercher un ancêtre fixed/sticky
-        const fixe = (d) => { for (let x = d; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
-        masque = devant.every((d) => d && d !== e && !e.contains(d) && !d.contains(e) && fixe(d));
-        // AAA 2.4.12 : aucune partie cachée (les quatre coins aussi)
-        const coins = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]];
-        // Élément plus haut que l'écran (moins la barre du haut et les boutons du bas) : il ne peut pas tenir entier, exception
-        const partiel = !masque && r.height < innerHeight - 160 && coins.some(([x, y]) => { if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false; const d = document.elementFromPoint(x, y); return d && d !== e && !e.contains(d) && !d.contains(e) && fixe(d); });
-        const indicateur = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || (s.boxShadow && s.boxShadow !== 'none');
-        const contour = s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0;
-        const nom = (e.getAttribute('aria-label') || e.textContent || e.value || e.title || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 60);
-        const id = e.id || nom;
-        return { id, nom, partiel, balise: e.tagName.toLowerCase(), visible: r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0', dansEcran: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, masque, indicateur, contour };
-      });
-      if (!a) { if (arrets.length) break; continue; }
-      const cle = a.id + '|' + a.balise;
-      if (premier.length && premier[0] === cle && arrets.length > 1) break;
-      premier.push(cle);
-      arrets.push(a);
-    }
-    return arrets;
-  }
-}
-
 // ---------- 5 : espacement du texte ----------
 const ESPACEMENT = `*:not(svg *) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 p { margin-bottom: 2em !important; }`;
@@ -264,14 +224,13 @@ try {
           const champs = await page.evaluate(() => [...document.querySelectorAll('input, textarea')].filter((c) => /mail|nom|name/i.test(c.name + c.id + c.type) && c.type !== 'search' && !c.autocomplete && c.type !== 'hidden' && c.type !== 'checkbox').map((c) => c.name || c.id));
           if (champs.length) rouge(`${ici} : 1.3.5 champs sans autocomplete : ${champs.join(', ')}`);
           // Clavier
-          const arrets = await parcoursClavier(page);
+          const parcours = await parcourirClavier(page);
+          const { arrets } = parcours;
           note(p.nom, 'clavier', { vue, arrets: arrets.length });
-          if (arrets.length >= 400) rouge(`${ici} : clavier : parcours sans fin (piège)`);
-          for (const a of arrets) {
-            if (!a.visible) rouge(`${ici} : clavier : arrêt invisible ${a.balise} « ${a.nom} »`);
-            else if (a.masque) rouge(`${ici} : 2.4.11 focus caché sous un élément fixe : ${a.balise} « ${a.nom} »`);
+          for (const m of defautsParcours(parcours)) rouge(`${ici} : clavier : ${m}`);
+          for (const a of arrets.filter((x) => x.visible)) {
+            if (a.masque) rouge(`${ici} : 2.4.11 focus caché sous un élément fixe : ${a.balise} « ${a.nom} »`);
             else if (a.partiel) rouge(`${ici} : AAA 2.4.12 focus en partie caché sous un élément fixe : ${a.balise} « ${a.nom} »`);
-            if (a.visible && !a.indicateur) rouge(`${ici} : clavier : pas d'indicateur de focus sur ${a.balise} « ${a.nom} »`);
           }
           // Mouvement sans préférence (animations permises) : une animation infinie doit pouvoir s'arrêter (case « Animations »)
           const ctlAnim = await page.evaluate(() => !!document.querySelector('input[type=checkbox][id*=anim], [data-animations], #toggle-animations, [aria-label*="nimation"]'));
@@ -312,7 +271,7 @@ try {
       // Contraste forcé (Windows) : indicateur de focus en contour (les ombres sont retirées par le navigateur)
       {
         const { ctx, page } = await ouvrir(p, vue, { theme: 'sombre' }, { media: { forcedColors: 'active' } });
-        const arrets = await parcoursClavier(page);
+        const { arrets } = await parcourirClavier(page);
         const sans = arrets.filter((a) => a.visible && !a.contour);
         if (sans.length) rouge(`${p.nom} ${vue} : contraste forcé, focus sans contour (${sans.length}) : ${[...new Set(sans.map((a) => a.balise + ' « ' + a.nom + ' »'))].slice(0, 6).join(' ; ')}`);
         if (p.nom === 'e5' && vue === 'bureau') {
@@ -351,6 +310,33 @@ try {
         if (pal.role !== 'combobox' || !pal.cibleOk) rouge(`${p.nom} : palette sans motif combobox ARIA complet (role=${pal.role}, activeDesc=${pal.activeDesc})`);
         const vp = await axe(page, REGLES_AA);
         for (const x of vp) rouge(`${p.nom} palette ouverte : axe ${x.id} (${x.impact}) ${x.aide} → ${x.noeuds.slice(0, 4).map((n) => n.cible).join(' ; ')}`);
+
+        // Contraste palette ouverte (commande active sur fond teinté) : 7:1 en Clair, Sombre et Contraste élevé, 4,5:1 ailleurs
+        await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+        for (const theme of THEMES) {
+          await page.evaluate((t) => window.PortfolioThemes.appliquer(t), theme);
+          await page.waitForTimeout(100);
+          const aaa = [...THEMES_A11Y, 'contraste-eleve'].includes(theme);
+          for (const x of await axe(page, aaa ? REGLES_AAA : REGLES_CONTRASTE)) rouge(`${p.nom} palette ouverte, thème ${theme} : contraste ${aaa ? '7:1' : '4,5:1'} → ${x.noeuds.slice(0, 6).map((n) => n.cible + ' [' + (n.resume.match(/contrast of ([\d.]+)/) || [])[1] + ']').join(' ; ')}`);
+        }
+        await page.evaluate(() => window.PortfolioThemes.appliquer('sombre'));
+
+        // Tab ne doit pas mener à une liste muette ; puis recherche sans résultat, et retour des commandes
+        const etat = () => page.evaluate(() => {
+          const c = document.querySelector('.fx-palette-champ'), l = document.getElementById('fx-palette-liste');
+          return { focusListe: document.activeElement === l, ouverte: c.getAttribute('aria-expanded'), actif: c.getAttribute('aria-activedescendant'), listeVisible: l.checkVisibility(), options: l.querySelectorAll('[role="option"]').length, statut: document.querySelector('.fx-palette [role="status"]')?.textContent || '' };
+        });
+        await page.keyboard.press('Tab');
+        if ((await etat()).focusListe) rouge(`${p.nom} palette : Tab s'arrête sur la liste, où les flèches et Entrée ne font rien`);
+        const champ = page.locator('.fx-palette-champ');
+        await champ.focus();
+        await champ.fill('zzzxxx');
+        const sansResultat = await etat();
+        if (sansResultat.ouverte !== 'false' || sansResultat.actif || sansResultat.listeVisible || sansResultat.statut !== 'Aucun résultat') rouge(`${p.nom} palette sans résultat : état annoncé faux (${JSON.stringify(sansResultat)})`);
+        for (const x of await axe(page, REGLES_AA)) rouge(`${p.nom} palette sans résultat : axe ${x.id} (${x.impact}) ${x.aide} → ${x.noeuds.slice(0, 4).map((n) => n.cible).join(' ; ')}`);
+        await champ.fill('');
+        const retour = await etat();
+        if (retour.ouverte !== 'true' || !retour.actif || !retour.options || retour.statut) rouge(`${p.nom} palette : commandes mal rétablies après une recherche sans résultat (${JSON.stringify(retour)})`);
       }
       await ctx.close();
     }
@@ -358,9 +344,10 @@ try {
     // Visionneuse avec une seule capture : flèches réellement masquées (display: none) et focus sur « Fermer »
     if (p.nom === 'analyse-sony' || p.nom === 'parsec-multiview') {
       const { ctx, page } = await ouvrir(p, 'bureau', { theme: 'sombre' });
-      const declencheur = page.locator('[data-gallery-src]').first();
-      if (await declencheur.count()) {
-        await declencheur.click();
+      const sources = await page.evaluate(() => [...new Set([...document.querySelectorAll('[data-gallery-src]')].map((e) => e.getAttribute('data-gallery-src')))]);
+      if (sources.length !== 1) rouge(`${p.nom} : ${sources.length} image(s) à agrandir au lieu d'une seule : le contrôle « visionneuse 1 image » ne prouve plus rien`);
+      else {
+        await page.locator('[data-gallery-src]').first().click();
         await page.waitForTimeout(150);
         const vis = await page.evaluate(() => {
           const dlg = document.getElementById('image-viewer');
@@ -475,13 +462,16 @@ try {
   const docs = join(DIST, 'assets', 'docs');
   for (const f of existsSync(docs) ? readdirSync(docs) : []) {
     if (!f.endsWith('.pdf')) continue;
-    const b = readFileSync(join(docs, f)).toString('latin1');
-    const d = { fichier: f, balise: /\/StructTreeRoot/.test(b), marque: /\/Marked\s*true/.test(b), langue: (b.match(/\/Lang\s*\(([^)]*)\)/) || [])[1] || null, titre: /\/DisplayDocTitle\s*true/.test(b), texte: /\/ToUnicode|\/ActualText/.test(b) };
-    res.documents.push(d);
+    // Lu par un vrai analyseur PDF (pymupdf) : catalogue, texte de chaque page, arbre de structure ; le PDF d'oral est aussi
+    // comparé au texte et aux empreintes des diapositives relues.
+    const v = spawnSync('py', ['tools/baliser_pdf_oral.py', '--verifier', join(docs, f)], { cwd: RACINE, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    const defauts = ((v.stdout || '').match(/^DÉFAUT : .*$/gm) || []).map((l) => l.slice(9).trim());
+    if (v.status !== 0 && !defauts.length) defauts.push(`contrôle impossible : ${v.error ? v.error.message : (v.stderr || '').trim().split('\n').pop()}`);
+    res.documents.push({ fichier: f, defauts });
     const html = f.replace(/\.pdf$/, '.html');
     const alternative = existsSync(join(DIST, 'documents', html)) || existsSync(join(DIST, html));
-    if (!(d.balise && d.marque && d.langue && d.texte) && !alternative) rouge(`document ${f} : PDF non balisé ou sans couche texte (structure ${d.balise}, marqué ${d.marque}, langue ${d.langue}, texte ${d.texte}) et sans alternative HTML`);
-    else console.log(`  ✓ ${f} : ${alternative ? 'alternative HTML présente' : 'PDF balisé avec texte'}`);
+    if (defauts.length && !alternative) rouge(`document ${f}, sans alternative HTML : ${defauts.join(' ; ')}`);
+    else console.log(`  ✓ ${f} : ${defauts.length ? 'alternative HTML présente' : 'PDF balisé avec texte'}`);
   }
 } finally {
   await navigateur.close();
